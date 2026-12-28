@@ -1,6 +1,8 @@
 ﻿; The two beginnings that nearly every way from the hive has: to the ramp at the red end of the hives, and from there into the red cannon.
 ; For walks only, see modules\walking.ahk. The hives stand in a row, 9.2 tiles from one to the next, the first one beside the ramp.
 
+#Include "WalkView.ahk"
+
 CoordMode "Mouse", "Screen"
 CoordMode "Pixel", "Screen"
 
@@ -13,6 +15,23 @@ dm_gotoRamp() {
 	dm_Walk(5, FwdKey), dm_Walk(4, BackKey)
 	dm_Walk(along, RightKey)
 	dm_Walk(4, FwdKey)
+}
+
+; from the foot of the ramp over the wooden step beside it, and so many tiles on to the right. Many ways to the red side begin like this.
+; When the hop came too short, the character stands before the step and nothing moves any more: then it begins again from there
+dm_overStep(tiles) {
+	Send "{" RightKey " down}"
+	Loop 4 {
+		view := WalkView(), stuck := 0
+		Hop()
+		Walk(2)
+		dm_Walk(1.8, FwdKey)
+		Walk(tiles, , Stopped)
+	} until !stuck
+	Send "{" RightKey " up}"
+
+	; the first 16 tiles are free of walls
+	Stopped(done) => stuck := done < 16 && view.Still() && view.StillTime >= 500
 }
 
 ; from the foot of the ramp onto the cannon, until the game offers to enter it. After a miss it begins again from the hive
