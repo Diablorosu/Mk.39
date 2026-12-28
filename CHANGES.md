@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.16: New code of our own for the planters, reconnecting and claiming a hive, the boosters, Auto Field Boost, Wind Shrine, Sticker Stack, and for walking: starting a walk, measuring its way, the ramp and the cannon, and going to fields, machines and quest givers. The pattern Kettle is drawn anew. After placing the sprinklers the macro reads whether the game says that it is not in a field, and then walks there again once. With "public fallback" off it no longer joins a public server.
 - 1.27.15: With the path and the AI, the character slowly moved to the side where the tokens lay and could end up outside the field. It now makes up
   for what it was short of its place after each token, and fetching one no longer cuts a stretch of the path short.
 - 1.27.14: The AI was trained on more pictures from both accounts, now also from Clover, Cactus, Pumpkin and Pineapple. It finds more tokens

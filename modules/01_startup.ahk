@@ -14,6 +14,11 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "StackTime.ahk"
 #Include "JSON.ahk"
 #Include "Trails.ahk"
+#Include "GameFacts.ahk"
+#Include "PlanterPlan.ahk"
+#Include "FieldCheck.ahk"
+#Include "Legs.ahk"
+#Include "Stride.ahk"
 #Include "Roblox.ahk"
 #Include "InputGuard.ahk"
 #Include "FeedBox.ahk"
@@ -107,7 +112,7 @@ OnMessage(0x5561, dm_BotAsk)
 OnMessage(0x0020, dm_WM_SETCURSOR)
 
 ; set version identifier
-VersionID := "1.27.15"
+VersionID := "1.27.16"
 global OwnHive := 0, AntPassNum := 2, RoboPassNum := 1, BalloonTried := 0, StayEnded := "", BloomTrips := 0, FieldAt := "" ; how many the character has, as far as known (collect.ahk, trips.ahk)
 LatestVer := VersionID ; no automatic updates
 

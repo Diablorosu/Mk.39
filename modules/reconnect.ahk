@@ -1,603 +1,413 @@
 ﻿/*
-Diablo Macro
-This file is based on Natro Macro v1.1.2 (https://github.com/NatroTeam/NatroMacro), Copyright (C) Natro Team.
-Modified for Diablo Macro on 2026-12-23; see CHANGES.md.
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
+Diablo Macro - closing the game, coming back into a server, and claiming a hive.
+What is on the screen (loading, loaded, disconnected) is told by dm_GameState in detection.ahk; the pauses after many failures too.
 */
 
-dm_Move(MoveTime, MoveKey1, MoveKey2:="None"){
-	PrevKeyDelay:=A_KeyDelay
+; holds one or two keys down for a time in ms
+dm_Move(time, key, second := "None") {
+	local before := A_KeyDelay, both := (second = "None") ? [key] : [key, second], one
 	SetKeyDelay 5
-	Send "{" MoveKey1 " down}"
-	if(MoveKey2!="None")
-		Send "{" MoveKey2 " down}"
-	DllCall("Sleep","UInt",MoveTime)
-	Send "{" MoveKey1 " up}"
-	if(MoveKey2!="None")
-		Send "{" MoveKey2 " up}"
-	SetKeyDelay PrevKeyDelay
+	for one in both
+		Send "{" one " down}"
+	DllCall("Sleep", "UInt", time) ; more exact than Sleep, and nothing else runs meanwhile
+	for one in both
+		Send "{" one " up}"
+	SetKeyDelay before
 }
-CloseRoblox()
-{
-	; if roblox exists, activate it and send Esc+L+Enter
-	if (hwnd := GetRobloxHWND())
-	{
+
+; Leaves the server in the game's own menu, closes the window, and ends what is left of the program
+CloseRoblox() {
+	global windowHeight, KeyDelay, SC_Esc, SC_L, SC_Enter
+	local hwnd, before, mine := 0, process
+	if (hwnd := GetRobloxHWND()) {
 		GetRobloxClientPos(hwnd)
-		if (windowHeight >= 500) ; requirement for L to activate "Leave"
-		{
+		if (windowHeight >= 500) { ; the menu has no key for Leave in a smaller window
 			ActivateRoblox()
-			PrevKeyDelay := A_KeyDelay
-			SetKeyDelay 250+KeyDelay
-			send "{" SC_Esc "}{" SC_L "}{" SC_Enter "}"
-			SetKeyDelay PrevKeyDelay
+			before := A_KeyDelay
+			SetKeyDelay 250 + KeyDelay
+			Send "{" SC_Esc "}{" SC_L "}{" SC_Enter "}"
+			SetKeyDelay before
 		}
-		; close the game window only, never another window with Roblox in its title (e.g. a browser tab)
-		try WinClose "ahk_id " hwnd
-		Sleep 500
-		try WinClose "ahk_id " hwnd
-		Sleep 4500 ;Delay to prevent Roblox Error Code 264
+		; this window only: a browser tab can have Roblox in its title too
+		Loop 2 {
+			try WinClose "ahk_id " hwnd
+			Sleep (A_Index = 1) ? 500 : 4500 ; joining again too soon brings error 264
+		}
 	}
-	; kill any remnant processes
-	DllCall("ProcessIdToSessionId", "UInt", DllCall("GetCurrentProcessId"), "UInt*", &session := 0)
-	try
-	{
-		for p in ComObjGet("winmgmts:").ExecQuery("SELECT * FROM Win32_Process WHERE Name LIKE '%Roblox%' OR CommandLine LIKE '%ROBLOXCORPORATION%'")
-			if (p.SessionId = session) ; not the Roblox of another Windows account that is logged in at the same time
-				ProcessClose p.ProcessID
-	}
-	catch as e ; the list of programs isn't there on every Windows, for example when its service is off
+	; only of this Windows session: another account can be playing on the same computer
+	DllCall("ProcessIdToSessionId", "UInt", ProcessExist(), "UInt*", &mine)
+	try {
+		for process in ComObjGet("winmgmts:").ExecQuery("SELECT ProcessId, SessionId FROM Win32_Process WHERE Name LIKE '%Roblox%' OR CommandLine LIKE '%RobloxCorporation%'")
+			if (process.SessionId = mine)
+				ProcessClose process.ProcessId
+	} catch as e ; the list of programs isn't there on every Windows
 		dm_NoteError(e)
 	dm_FixRobloxSettings()
 }
-DisconnectCheck(testCheck := 0)
-{
-	global LastClock, LastGingerbread, HiveSlot, PrivServer, TotalDisconnects, SessionDisconnects, ReconnectMethod, PublicFallback, resetTime
-		, PlanterName1, PlanterName2, PlanterName3, PlanterHarvestTime1, PlanterHarvestTime2, PlanterHarvestTime3
-		, MacroState, ReconnectDelay
-		, FallbackServer1, FallbackServer2, FallbackServer3, beesmasActive
-	static ServerLabels := Map(0,"Public Server", 1,"Private Server", 2,"Fallback Server 1", 3,"Fallback Server 2", 4,"Fallback Server 3")
 
-	; return if not disconnected or crashed
-	if ((hwnd := GetRobloxHWND()) && dm_IsMinimised(hwnd))
-		try WinRestore "ahk_id " hwnd
-	ActivateRoblox(1)
-	GetRobloxClientPos()
-	if ((windowWidth > 0) && !WinExist("Roblox Crash")) {
-		pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2 "|" windowY+windowHeight//2 "|200|80")
-		if (Gdip_ImageSearch(pBMScreen, bitmaps["disconnected"], , , , , , 2) != 1) {
-			Gdip_DisposeImage(pBMScreen)
-			return 0
-		}
-		Gdip_DisposeImage(pBMScreen)
-	}
-
-	; end any residual movement and set reconnect start time
+; Is the game gone, or does it say that it was disconnected? Then this comes back only when the character is in a server again and has a
+; hive. Returns 0 when nothing was wrong, 1 after a reconnect. `testing`: without claiming a hive
+DisconnectCheck(testing := 0) {
+	global
+	local began, servers, nr, try_, result, seconds
+	if !dm_GameGone()
+		return 0
 	Click "Up"
 	dm_endWalk()
-	ReconnectStart := nowUnix()
+	began := nowUnix()
 	dm_updateAction("Reconnect")
-
-	; wait for any requested delay time (e.g. from remote control or daily reconnect)
-	if (ReconnectDelay) {
+	if ReconnectDelay { ; asked for, for example from Discord
 		dm_setStatus("Waiting", ReconnectDelay " seconds before Reconnect")
-		Sleep 1000*ReconnectDelay
-		ReconnectDelay := 0
-	}
-	else if (MacroState = 2) {
-		TotalDisconnects:=TotalDisconnects+1
-		SessionDisconnects:=SessionDisconnects+1
+		seconds := ReconnectDelay, ReconnectDelay := 0
+		Sleep 1000 * seconds
+	} else if (MacroState = 2) {
+		TotalDisconnects++, SessionDisconnects++
 		PostSubmacroMessage("StatMonitor", 0x5555, 6, 1)
 		IniWrite TotalDisconnects, "settings\dm_config.ini", "Status", "TotalDisconnects"
 		IniWrite SessionDisconnects, "settings\dm_config.ini", "Status", "SessionDisconnects"
 		dm_setStatus("Disconnected", "Reconnecting")
 	}
-
-	; obtain link codes from Private Server and Fallback Server links
-	PossibleServers := Map()
-	for index,server in ["PrivServer", "FallbackServer1", "FallbackServer2", "FallbackServer3"] {
-		if (%server% && (StrLen(%server%) > 0)) {
-			(PossibleServers[index] := Map()).CaseSense := 0, PossibleServers[index]["link"] := %server% ;httplink used for browser reconnect
-			if RegexMatch(%server%, "i)(?<=privateServerLinkCode=)(.{32})", &linkCode)
-				PossibleServers[index]["code"] := linkCode[0], PossibleServers[index]["type"] := "LinkCode"
-			else if RegexMatch(%server%, "i)(?<=share\?code=)(.{32})(?=&type=Server)", &ShareCode)
-				PossibleServers[index]["code"] :=  ShareCode[0], PossibleServers[index]["type"] := "ShareCode"
-			else
-				dm_setStatus("Error", ServerLabels[index] " Invalid")
-		}
-	}
-	; public server
-	PossibleServers[0] := Map("type", "None", "code", "")
-
-	; main reconnect loop
-	usingBrowser := false
+	servers := dm_Servers()
 	Loop {
-		;Decide Server
-		server := ((A_Index <= 20) && PossibleServers.Has(n := (A_Index-1)//5 + 1)) ? n : ((PublicFallback = 0) && (n := ObjMinIndex(PossibleServers))) ? n : 0
-		;tooltip(reconnect_debug := "server: " server "(" ServerLabels[server] " : " PossibleServers[server]["type"] "): [" A_Index "]`n" PossibleServers[server]["code"])
-		;Wait For Success
-		i := A_Index, success := 0
-		Loop 5 {
-			;Close browser tabs if browser was used
-			if usingBrowser
-				CloseBrowserTabs()
-			usingBrowser := false
-			;START
-			switch (ReconnectMethod = "Browser") ? 0 : Mod(i, 5) {
-				case 1,2:
-				;Close Roblox
-				CloseRoblox()
-				;Run Server Deeplink
-				dm_setStatus("Attempting", ServerLabels[server])
-				RunDeeplink(PossibleServers[server]["type"], PossibleServers[server]["code"])
-
-				case 3,4:
-				;Run Server Deeplink (without closing)
-				dm_setStatus("Attempting", ServerLabels[server])
-				RunDeeplink(PossibleServers[server]["type"], PossibleServers[server]["code"])
-
-				default:
-				if server {
-					;Close Roblox
-					CloseRoblox()
-					;Run Server Link (legacy method w/ browser)
-					dm_setStatus("Attempting", ServerLabels[server] " (Browser)")
-					RunBrowser(PossibleServers[server]["link"])
-					usingBrowser := true
-				} else {
-					;Close Roblox
-					(i = 1) && CloseRoblox()
-					;Run Server Link (spam deeplink method)
-					RunDeeplink()
-				}
+		try_ := A_Index, nr := dm_ServerFor(try_, servers)
+		result := dm_JoinServer(try_, servers[nr])
+		if !result {
+			if (seconds := dm_ReconnectWait(try_)) {
+				dm_setStatus("Waiting", seconds " seconds before next Reconnect attempt")
+				Sleep 1000 * seconds
 			}
-			;STAGE 1 - wait for Roblox window
-			Loop 240 {
-				if GetRobloxHWND() {
-					ActivateRoblox()
-					dm_setStatus("Detected", "Roblox Open")
-					break
-				}
-				if (A_Index = 240) {
-					dm_setStatus("Error", "No Roblox Found`nRetry: " i)
-					break 2
-				}
-				Sleep 1000 ; timeout 4 mins, wait for any Roblox update to finish
-			}
-			;STAGE 2 - wait for loading screen (or loaded game)
-			opened := 0
-			Loop 180 {
-				ActivateRoblox()
-				switch dm_GameState(&method) {
-					case "none":
-					dm_setStatus("Warning", "Roblox closed during Reconnect")
-					continue 2
-
-					case "minimised":
-					try WinRestore "ahk_id " GetRobloxHWND()
-
-					case "loading":
-					dm_setStatus("Detected", "Game Open")
-					opened := 1
-					break
-
-					case "loaded":
-					dm_setStatus("Detected", "Game Loaded`nSeen by: " method)
-					success := 1
-					break 2
-
-					case "disconnected":
-					dm_setStatus("Warning", "Disconnected during Reconnect")
-					continue 2
-				}
-				Sleep 1000 ; timeout 3 mins, slow loading
-			}
-			if !opened {
-				(Mod(i, 25) = 1) && dm_SaveDiagnostics("game-not-recognised")
-				dm_setStatus("Error", "No BSS Found`nRetry: " i)
-				break
-			}
-			;STAGE 3 - wait for loaded game (the loading screen going away counts, as long as Roblox is still there)
-			gone := 0
-			Loop 180 {
-				ActivateRoblox()
-				switch dm_GameState(&method) {
-					case "none":
-					dm_setStatus("Warning", "Roblox closed during Reconnect")
-					continue 2
-
-					case "minimised":
-					try WinRestore "ahk_id " GetRobloxHWND()
-
-					case "disconnected":
-					dm_setStatus("Warning", "Disconnected during Reconnect")
-					continue 2
-
-					case "loading":
-					gone := 0
-
-					case "loaded":
-					dm_setStatus("Detected", "Game Loaded`nSeen by: " method)
-					success := 1
-					break 2
-
-					case "unknown":
-					if (++gone >= 3) {
-						dm_setStatus("Detected", "Game Loaded`nSeen by: loading screen ended")
-						success := 1
-						break 2
-					}
-				}
-				Sleep 1000 ; timeout 3 mins, slow loading
-			}
-			dm_SaveDiagnostics("load-timeout")
-			dm_setStatus("Error", "BSS Load Timeout`nRetry: " i)
-			break
-		}
-
-		;Repeated failures: wait longer between attempts
-		if (!success && (wait := dm_ReconnectWait(i))) {
-			dm_setStatus("Waiting", wait " seconds before next Reconnect attempt")
-			Sleep 1000*wait
-		}
-
-		;Successful Reconnect
-		if (success = 1)
-		{
-			if usingBrowser
-				CloseBrowserTabs(), Sleep(1000) ;addition sleep, prevent not tabbing back to roblox
-			ActivateRoblox()
-			GetRobloxClientPos()
-			MouseMove windowX + windowWidth//2, windowY + windowHeight//2
-			duration := DurationFromSeconds(ReconnectDuration := (nowUnix() - ReconnectStart), "mm:ss")
-			dm_setStatus("Completed", "Reconnect`nTime: " duration " - Attempts: " i)
-			Sleep 500
-
-			dm_ClaimWaitSet("Clock", nowUnix()+3600) ; the Wealth Clock can be used after an hour in the server
-			if (beesmasActive)
-			{
-				LastGingerbread += ReconnectDuration ? ReconnectDuration : 300
-				IniWrite LastGingerbread, "settings\dm_config.ini", "Collect", "LastGingerbread"
-			}
-			Loop 3 {
-				PlanterHarvestTime%A_Index% += PlanterName%A_Index% ? (ReconnectDuration ? ReconnectDuration : 300) : 0
-				IniWrite PlanterHarvestTime%A_Index%, "settings\dm_config.ini", "Planters", "PlanterHarvestTime" A_Index
-			}
-
-			if (server > 1) ; swap PrivServer and FallbackServer - original PrivServer probably has an issue
-			{
-				n := server - 1
-				temp := PrivServer, PrivServer := FallbackServer%n%, FallbackServer%n% := temp
-				MainGui["PrivServer"].Value := PrivServer
-				MainGui["FallbackServer" n].Value := FallbackServer%n%
-				IniWrite PrivServer, "settings\dm_config.ini", "Settings", "PrivServer"
-				IniWrite FallbackServer%n%, "settings\dm_config.ini", "Settings", "FallbackServer" n
-				PostSubmacroMessage("Status", 0x5553, 10, 6)
-			}
-			PostSubmacroMessage("Status", 0x5552, 221, (server = 0))
-
-			if (testCheck || (dm_claimHiveSlot() = 1))
-				return 1
-		}
-
-		RunDeeplink(type:="", code:=""){
-			switch type {
-				case "LinkCode":
-					try Run '"roblox://placeID=1537690962&linkcode=' code '"'
-				case "ShareCode":
-					try Run '"roblox://navigation/share_links?code=' code '&type=Server"'
-				default:
-					try Run '"roblox://placeID=1537690962"'
-			}
-		}
-
-		RunBrowser(url){
-			static cmd := Buffer(512), init := (DllCall("shlwapi\AssocQueryString", "Int",0, "Int",1, "Str","http", "Str","open", "Ptr",cmd.Ptr, "IntP",512),
-			DllCall("Shell32\SHEvaluateSystemCommandTemplate", "Ptr",cmd.Ptr, "PtrP",&pEXE:=0,"Ptr",0,"PtrP",&pPARAMS:=0))
-			, exe := (pEXE > 0) ? StrGet(pEXE) : ""
-			, params := (pPARAMS > 0) ? StrGet(pPARAMS) : ""
-
-			;seems like ShellRun is less consistent
-			if ((StrLen(exe) > 0) && (StrLen(params) > 0)) {
-				ShellRun(exe, StrReplace(params, "%1", url))
-				;tooltip(reconnect_debug . "`nShellRun")
-			}
-			else {
-				Run('"' url '"')
-				;tooltip(reconnect_debug . "`nRun")
-			}
-		}
-
-		CloseBrowserTabs(){
-			for hwnd in WinGetList(,, "Program Manager")
-			{
-				p := WinGetProcessName("ahk_id " hwnd)
-				if !(p ~= "i)^(chrome|msedge|firefox|zen|brave|opera|vivaldi|librewolf|waterfox|arc)\.exe$")
-					continue ; only browsers
-				title := WinGetTitle("ahk_id " hwnd)
-				if (title = "")
-					continue ; skip empty title windows
-				s := WinGetStyle("ahk_id " hwnd)
-				if ((s & 0x8000000) || !(s & 0x10000000))
-					continue ; skip NoActivate and invisible windows
-				s := WinGetExStyle("ahk_id " hwnd)
-				if ((s & 0x80) || (s & 0x40000) || (s & 0x8))
-					continue ; skip ToolWindow and AlwaysOnTop windows
-				try
-				{
-					WinActivate "ahk_id " hwnd
-					Sleep 500
-					if WinActive("ahk_id " hwnd)
-						SendEvent "^{w}"
-				}
-				break
-			}
-		}
-	}
-}
-/*
-ShellRun by Lexikos
-	requires: AutoHotkey v1.1
-	license: http://creativecommons.org/publicdomain/zero/1.0/
-Credit for explaining this method goes to BrandonLive:
-http://brandonlive.com/2008/04/27/getting-the-shell-to-run-an-application-for-you-part-2-how/
-
-Shell.ShellExecute(File [, Arguments, Directory, Operation, Show])
-http://msdn.microsoft.com/en-us/library/windows/desktop/gg537745
-*/
-;Note might have to use for deeplinking if we have roblox admin issues
-ShellRun(prms*)
-{
-	shellWindows := ComObject("Shell.Application").Windows
-	desktop := shellWindows.FindWindowSW(0, 0, 8, 0, 1) ; SWC_DESKTOP, SWFO_NEEDDISPATCH
-
-	; Retrieve top-level browser object.
-	tlb := ComObjQuery(desktop,
-		"{4C96BE40-915C-11CF-99D3-00AA004AE837}", ; SID_STopLevelBrowser
-		"{000214E2-0000-0000-C000-000000000046}") ; IID_IShellBrowser
-
-	; IShellBrowser.QueryActiveShellView -> IShellView
-	ComCall(15, tlb, "ptr*", sv := ComValue(13, 0)) ; VT_UNKNOWN
-
-	; Define IID_IDispatch.
-	NumPut("int64", 0x20400, "int64", 0x46000000000000C0, IID_IDispatch := Buffer(16))
-
-	; IShellView.GetItemObject -> IDispatch (object which implements IShellFolderViewDual)
-	ComCall(15, sv, "uint", 0, "ptr", IID_IDispatch, "ptr*", sfvd := ComValue(9, 0)) ; VT_DISPATCH
-
-	; Get Shell object.
-	shell := sfvd.Application
-
-	; IShellDispatch2.ShellExecute
-	shell.ShellExecute(prms*)
-}
-dm_claimHiveSlot(){
-	global KeyDelay, FwdKey, RightKey, LeftKey, BackKey, ZoomOut, HiveSlot, HiveConfirmed, SC_E, SC_Esc, SC_R, SC_Enter, bitmaps
-	GetBitmap() {
-		pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-200 "|" windowY+offsetY "|400|125")
-		loop 20 {
-			for , bitmap in bitmaps["FriendJoin"] {
-				if (Gdip_ImageSearch(pBMScreen, bitmap, , , , , , 6) = 1) {
-					Gdip_DisposeImage(pBMScreen)
-					MouseMove windowX+windowWidth//2-3, windowY+24
-					Click
-					MouseMove windowX+350, windowY+offsetY+100
-					Sleep 500
-					pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-200 "|" windowY+offsetY "|400|125")
-				}
-			}
-		}
-		return pBMScreen
-	}
-
-	DetectHiveslots := 1
-	Loop 5
-	{
-		ActivateRoblox()
-		hwnd := GetRobloxHWND()
-		offsetY := GetYOffset(hwnd)
-		GetRobloxClientPos(hwnd)
-		MouseMove windowX+350, windowY+offsetY+100
-
-		;reset
-		if (A_Index > 1)
-		{
-			resetTime:=nowUnix()
-			PostSubmacroMessage("background", 0x5554, 1, resetTime)
-			ActivateRoblox()
-			PrevKeyDelay := A_KeyDelay
-			SetKeyDelay 250+KeyDelay
-			dm_PressReset()
-			SetKeyDelay PrevKeyDelay
-			n := 0
-			while ((n < 2) && (A_Index <= (n ? 80 : 25)))
-			{
-				Sleep 100
-				GetRobloxClientPos(hwnd)
-				pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|50")
-				n += (Gdip_ImageSearch(pBMScreen, bitmaps["emptyhealth"], , , , , , 10) = (n = 0))
-				Gdip_DisposeImage(pBMScreen)
-			}
-			Sleep 1000
-		}
-
-		; detect unclaimed hive slots.
-		if DetectHiveslots {
-			preferred := (ClaimMethod = "Detect") ? 0 : HiveSlot
-			if ClaimMethod = "Detect" {
-				slots := dm_detectHiveSlots()
-				for i, slot in slots {
-					if (HiveSlot = slot.HiveSlot && slot.Claimed = "Empty") {
-						preferred := HiveSlot
-						break
-					}
-				}
-
-				if (!preferred) {
-					for i, slot in slots {
-						if (slot.Claimed = "Empty") {
-							preferred := slot.HiveSlot
-							break
-						}
-					}
-				}
-			}
-			if (preferred) {
-				movement := dm_spawnMoveTo(slotMove[preferred])
-				dm_createWalk(movement)
-				KeyWait "F14", "D T5 L"
-				KeyWait "F14", "T20 L"
-				dm_endWalk()
-				sleep 500
-				pBMScreen := GetBitmap()
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["claimhive"], , , , , , 2, , 6) = 1) {
-					Gdip_DisposeImage(pBMScreen)
-					Send "{" SC_E " down}"
-					sleep 100
-					Send "{" SC_E " up}"
-					HiveConfirmed := 1
-					HiveSlot := preferred
-					MainGui["HiveSlot"].Text := HiveSlot
-					IniWrite HiveSlot, "settings\dm_config.ini", "Settings", "HiveSlot"
-					dm_setStatus("Claimed", "Hive Slot " HiveSlot)
-					MouseMove windowX+350, windowY+offsetY+100
-					return 1
-				}
-				Gdip_DisposeImage(pBMScreen)
-			}
-			DetectHiveslots := 0
 			continue
 		}
-
-		; old system
-		
-		;go to slot 1
-		Sleep 500
-		GetRobloxClientPos(hwnd)
-		MouseMove windowX+350, windowY+offsetY+100
-		send "{" ZoomOut " 8}"
-
-		movement :=
-		(
-		'Send "{' RightKey ' down}"
-		Walk(4)
-		Send "{' FwdKey ' down}"
-		Walk(20)
-		Send "{' RightKey ' up}{' FwdKey ' up}"'
-		)
-		dm_createWalk(movement)
-		KeyWait "F14", "D T5 L"
-		KeyWait "F14", "T20 L"
-		dm_endWalk()
-
-		;check slots 1 to old HiveSlot
-		slots := Map()
-		movement := dm_Walk(9.2, LeftKey)
-		Loop HiveSlot
-		{
-			if (A_Index > 1)
-			{
-				dm_createWalk(movement)
-				KeyWait "F14", "D T5 L"
-				KeyWait "F14", "T20 L"
-				dm_endWalk()
-			}
-
-			Sleep 500
-			pBMScreen := GetBitmap()
-			if (Gdip_ImageSearch(pBMScreen, bitmaps["claimhive"], , , , , , 2, , 6) = 1)
-				slots[A_Index] := 1
-			Gdip_DisposeImage(pBMScreen)
-		}
-
-		if (slots.Has(HiveSlot) && (slots[HiveSlot] = 1))
-			break
-		else
-		{
-			if ((slot := ObjMinIndex(slots)) > 0)
-			{
-				movement := dm_Walk((HiveSlot - slot) * 9.2, RightKey)
-				dm_createWalk(movement)
-				KeyWait "F14", "D T5 L"
-				KeyWait "F14", "T20 L"
-				dm_endWalk()
-
-				Sleep 500
-				pBMScreen := GetBitmap()
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["claimhive"], , , , , , 2, , 6) = 1) {
-					Gdip_DisposeImage(pBMScreen)
-					HiveSlot := slot
-					break
-				}
-				Gdip_DisposeImage(pBMScreen)
-			}
-			else {
-				Loop (6 - HiveSlot)
-				{
-					dm_createWalk(movement)
-					KeyWait "F14", "D T5 L"
-					KeyWait "F14", "T20 L"
-					dm_endWalk()
-
-					Sleep 500
-					pBMScreen := GetBitmap()
-					if (Gdip_ImageSearch(pBMScreen, bitmaps["claimhive"], , , , , , 2, , 6) = 1) {
-						Gdip_DisposeImage(pBMScreen)
-						HiveSlot += A_Index
-						break 2
-					}
-					Gdip_DisposeImage(pBMScreen)
-				}
-			}
-		}
-
-		dm_setStatus("Failed", "Claim Hive Slot" ((A_Index > 1) ? (" (Attempt " A_Index ")") : ""))
-		if (A_Index = 5)
-			return 0
+		dm_AfterReconnect(nr, nowUnix() - began, try_)
+		if (testing || dm_claimHiveSlot())
+			return 1
 	}
+}
 
+dm_GameGone() {
+	global windowX, windowY, windowWidth, windowHeight, bitmaps
+	local hwnd := GetRobloxHWND(), view, said
+	if (hwnd && dm_IsMinimised(hwnd))
+		try WinRestore "ahk_id " hwnd
+	ActivateRoblox(1)
+	GetRobloxClientPos()
+	if (windowWidth <= 0 || WinExist("Roblox Crash"))
+		return 1
+	view := Gdip_BitmapFromScreen(windowX + windowWidth // 2 "|" windowY + windowHeight // 2 "|200|80")
+	said := Gdip_ImageSearch(view, bitmaps["disconnected"], , , , , , 2) = 1
+	Gdip_DisposeImage(view)
+	return said
+}
+
+; the servers from the settings: 1 = the private one, 2 to 4 = the fallback ones, 0 = any public one.
+; A link carries either the code of the server itself or a code for sharing it
+dm_Servers() {
+	global PrivServer, FallbackServer1, FallbackServer2, FallbackServer3
+	local servers := Map(0, {name: "Public Server", link: "", address: "roblox://placeID=1537690962"}), nr, link, code, name
+	for nr, link in [PrivServer, FallbackServer1, FallbackServer2, FallbackServer3] {
+		if (link = "")
+			continue
+		name := (nr = 1) ? "Private Server" : "Fallback Server " (nr - 1)
+		if RegExMatch(link, "i)privateServerLinkCode=([\w-]{32})", &code)
+			servers[nr] := {name: name, link: link, address: "roblox://placeID=1537690962&linkcode=" code[1]}
+		else if RegExMatch(link, "i)share\?code=([\w-]{32})&type=Server", &code)
+			servers[nr] := {name: name, link: link, address: "roblox://navigation/share_links?code=" code[1] "&type=Server"}
+		else
+			dm_setStatus("Error", name " Invalid")
+	}
+	return servers
+}
+; five tries for each of the four, then public ones. With "public fallback" off it stays with the first private one that there is
+dm_ServerFor(try_, servers) {
+	global PublicFallback
+	local nr := (try_ - 1) // 5 + 1
+	if servers.Has(nr) ; 5 and higher don't exist
+		return nr
+	if !PublicFallback
+		Loop 4
+			if servers.Has(A_Index)
+				return A_Index
+	return 0
+}
+
+; one try at a server, started again up to five times when the game closes or disconnects on the way. Returns 1 when the game is loaded
+dm_JoinServer(try_, server) {
+	global ReconnectMethod
+	local browser := 0, result, how := (ReconnectMethod = "Browser") ? 0 : Mod(try_, 5)
+	Loop 5 {
+		if browser
+			dm_CloseRobloxTab()
+		; of five tries: two that close the game first, two on top of the open one, and one through the browser
+		browser := how = 0 && server.link != ""
+		if (how = 1 || how = 2 || browser || (how = 0 && try_ = 1))
+			CloseRoblox()
+		if (how || browser)
+			dm_setStatus("Attempting", server.name (browser ? " (Browser)" : ""))
+		if browser
+			dm_OpenLink(server.link)
+		else
+			try Run '"' server.address '"'
+		result := dm_WaitForGame(try_)
+		if (result != "again")
+			break
+	}
+	if (browser && result = "in") {
+		dm_CloseRobloxTab()
+		Sleep 1000
+	}
+	return result = "in"
+}
+
+; "in": the game is loaded, "again": it closed or disconnected meanwhile, "no": it didn't come
+dm_WaitForGame(try_) {
+	local open := 0, seen := "", away := 0, started := 0, limit
+	Loop 240 { ; four minutes: Roblox may update itself first
+		if (open := GetRobloxHWND())
+			break
+		Sleep 1000
+	}
+	if !open {
+		dm_setStatus("Error", "No Roblox Found`nRetry: " try_)
+		return "no"
+	}
+	ActivateRoblox()
+	dm_setStatus("Detected", "Roblox Open")
+	limit := nowUnix() + 180 ; three minutes until the loading screen, three more until it is gone
+	while (nowUnix() < limit) {
+		ActivateRoblox()
+		switch dm_GameState(&seen) {
+			case "none":
+				dm_setStatus("Warning", "Roblox closed during Reconnect")
+				return "again"
+			case "disconnected":
+				dm_setStatus("Warning", "Disconnected during Reconnect")
+				return "again"
+			case "minimised":
+				try WinRestore "ahk_id " GetRobloxHWND()
+			case "loaded":
+				dm_setStatus("Detected", "Game Loaded`nSeen by: " seen)
+				return "in"
+			case "loading":
+				if !started
+					dm_setStatus("Detected", "Game Open"), started := 1, limit := nowUnix() + 180
+				away := 0
+			default: ; nothing known: after the loading screen that means that the game is there, when it stays so for three looks
+				if (started && ++away >= 3) {
+					dm_setStatus("Detected", "Game Loaded`nSeen by: loading screen ended")
+					return "in"
+				}
+		}
+		Sleep 1000
+	}
+	if started
+		dm_SaveDiagnostics("load-timeout")
+	else if (Mod(try_, 25) = 1)
+		dm_SaveDiagnostics("game-not-recognised")
+	dm_setStatus("Error", (started ? "BSS Load Timeout" : "No BSS Found") "`nRetry: " try_)
+	return "no"
+}
+
+; opens a link in the browser the way a click on the desktop would, so without the macro's own rights
+dm_OpenLink(url) {
+	try
+		Run 'explorer.exe "' url '"'
+	catch
+		try Run url
+}
+; the topmost browser window shows the page that started the game
+dm_CloseRobloxTab() {
+	local hwnd, style, extra
+	for hwnd in WinGetList() {
+		try {
+			if !(WinGetProcessName(hwnd) ~= "i)^(chrome|msedge|firefox|zen|brave|opera|vivaldi|librewolf|waterfox|arc)\.exe$") || WinGetTitle(hwnd) = ""
+				continue
+			style := WinGetStyle(hwnd), extra := WinGetExStyle(hwnd)
+			; visible, can be activated, and neither a tool window nor one that always lies on top
+			if (!(style & 0x10000000) || style & 0x8000000 || extra & 0x40088)
+				continue
+			WinActivate hwnd
+			Sleep 500
+			if WinActive(hwnd)
+				SendEvent "^w"
+			return
+		}
+	}
+}
+
+; what waiting in the game means for the times: the hive and its planters stood still while nobody was in the server
+dm_AfterReconnect(nr, seconds, tries) {
+	global
+	local lost := seconds ? seconds : 300, old
+	ActivateRoblox()
+	GetRobloxClientPos()
+	MouseMove windowX + windowWidth // 2, windowY + windowHeight // 2
+	dm_setStatus("Completed", "Reconnect`nTime: " DurationFromSeconds(seconds, "mm:ss") " - Attempts: " tries)
+	Sleep 500
+	dm_ClaimWaitSet("Clock", nowUnix() + 3600) ; the Wealth Clock works after an hour in the server
+	if beesmasActive {
+		LastGingerbread += lost
+		IniWrite LastGingerbread, "settings\dm_config.ini", "Collect", "LastGingerbread"
+	}
+	Loop 3
+		if (PlanterName%A_Index% != "None") {
+			PlanterHarvestTime%A_Index% += lost
+			IniWrite PlanterHarvestTime%A_Index%, "settings\dm_config.ini", "Planters", "PlanterHarvestTime" A_Index
+		}
+	if (nr > 1) { ; a fallback server worked and the private one didn't: they change places
+		nr--, old := PrivServer, PrivServer := FallbackServer%nr%, FallbackServer%nr% := old
+		MainGui["PrivServer"].Value := PrivServer, MainGui["FallbackServer" nr].Value := old
+		IniWrite PrivServer, "settings\dm_config.ini", "Settings", "PrivServer"
+		IniWrite old, "settings\dm_config.ini", "Settings", "FallbackServer" nr
+		PostSubmacroMessage("Status", 0x5553, 10, 6), nr++
+	}
+	PostSubmacroMessage("Status", 0x5552, 221, nr = 0) ; whether it is a public server
+}
+
+;;;;;;;; the hive
+
+; The hives stand in a row, number 1 at the right, 9.2 tiles from one to the next. First the way straight to one of them; when that finds
+; no free one, along the row. Returns 1 when one is claimed
+dm_claimHiveSlot() {
+	global
+	local want, free, step := 9.2, i, at
+	; straight to one
+	dm_HiveView()
+	if (want := dm_HiveToClaim()) {
+		dm_WalkCode(dm_spawnMoveTo(slotMove[want]))
+		if dm_ClaimSign()
+			return dm_HiveTake(want)
+	}
+	; along the row, each time from the start
+	Loop 4 {
+		dm_HiveView()
+		dm_StartOver()
+		Sleep 500
+		Send "{" ZoomOut " 8}"
+		dm_WalkCode('Send "{' RightKey ' down}"`nWalk(4)`nSend "{' FwdKey ' down}"`nWalk(20)`nSend "{' RightKey ' up}{' FwdKey ' up}"')
+		free := 0, at := 1
+		Loop 6 {
+			i := A_Index
+			if (i > 1)
+				dm_WalkCode(dm_Walk(step, LeftKey))
+			at := i
+			if dm_ClaimSign() {
+				if (i >= HiveSlot) ; the set one, or the first free one behind it
+					return dm_HiveTake(i)
+				if !free
+					free := i
+			}
+			if (i = HiveSlot && free) { ; the set one is taken: back to one on the way
+				dm_WalkCode(dm_Walk((at - free) * step, RightKey))
+				if dm_ClaimSign()
+					return dm_HiveTake(free)
+				break
+			}
+		}
+		dm_setStatus("Failed", "Claim Hive Slot" (A_Index > 1 ? " (Attempt " A_Index ")" : ""))
+	}
+	return 0
+}
+dm_HiveView() {
+	global windowX, windowY
+	local hwnd
+	ActivateRoblox()
+	hwnd := GetRobloxHWND()
+	GetRobloxClientPos(hwnd)
+	MouseMove windowX + 350, windowY + GetYOffset(hwnd) + 100
+}
+; the hive to go to: the set one, or with "Detect" one that looks free, the set one if it does. 0: none seen
+dm_HiveToClaim() {
+	global ClaimMethod, HiveSlot
+	local first := 0, one
+	if (ClaimMethod != "Detect")
+		return HiveSlot
+	for one in dm_detectHiveSlots()
+		if (one.Claimed = "Empty") {
+			if (one.HiveSlot = HiveSlot)
+				return HiveSlot
+			if !first
+				first := one.HiveSlot
+		}
+	return first
+}
+dm_WalkCode(code) {
+	dm_createWalk(code)
+	KeyWait "F14", "D T5 L" ; F14 is down for as long as the character walks
+	KeyWait "F14", "T20 L"
+	dm_endWalk()
+}
+; resets the character and waits until its health is gone and back
+dm_StartOver() {
+	global
+	local before := A_KeyDelay, gone := 0, view, empty, hwnd := GetRobloxHWND()
+	resetTime := nowUnix()
+	PostSubmacroMessage("background", 0x5554, 1, resetTime)
+	ActivateRoblox()
+	SetKeyDelay 250 + KeyDelay
+	dm_PressReset()
+	SetKeyDelay before
+	Loop 105 {
+		Sleep 100
+		GetRobloxClientPos(hwnd)
+		view := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|50")
+		empty := Gdip_ImageSearch(view, bitmaps["emptyhealth"], , , , , , 10) = 1
+		Gdip_DisposeImage(view)
+		if (empty)
+			gone := 1
+		else if (gone || A_Index >= 25) ; back again, or it was never seen
+			break
+	}
+	Sleep 1000
+}
+; is there "Claim Hive" at the top? A note that a friend has joined can cover it: it is clicked away
+dm_ClaimSign() {
+	global windowX, windowY, windowWidth, bitmaps
+	local hwnd := GetRobloxHWND(), below := GetYOffset(hwnd), view, note, covered, there
+	Sleep 500
+	Loop 20 {
+		GetRobloxClientPos(hwnd)
+		view := Gdip_BitmapFromScreen(windowX + windowWidth // 2 - 200 "|" windowY + below "|400|125"), covered := 0
+		for , note in bitmaps["FriendJoin"]
+			covered := covered || Gdip_ImageSearch(view, note, , , , , , 6) = 1
+		there := Gdip_ImageSearch(view, bitmaps["claimhive"], , , , , , 2, , 6) = 1
+		Gdip_DisposeImage(view)
+		if (there || !covered)
+			return there
+		MouseMove windowX + windowWidth // 2 - 3, windowY + 24
+		Click
+		MouseMove windowX + 350, windowY + below + 100
+		Sleep 500
+	}
+	return 0
+}
+dm_HiveTake(nr) {
+	global
 	dm_SendInput "{" SC_E " down}"
 	Sleep 100
 	dm_SendInput "{" SC_E " up}"
-	HiveConfirmed := 1
-	;update hive slot
-	MainGui["HiveSlot"].Text := HiveSlot
-	IniWrite HiveSlot, "settings\dm_config.ini", "Settings", "HiveSlot"
-	dm_setStatus("Claimed", "Hive Slot " HiveSlot)
-	MouseMove windowX+350, windowY+offsetY+100
-
+	HiveConfirmed := 1, HiveSlot := nr
+	MainGui["HiveSlot"].Text := nr
+	IniWrite nr, "settings\dm_config.ini", "Settings", "HiveSlot"
+	dm_setStatus("Claimed", "Hive Slot " nr)
+	dm_HiveView()
 	return 1
 }
-dm_activeHoney(){
-	global HiveBees, GameFrozenCounter
-	if (hwnd := GetRobloxHWND()) {
-		GetRobloxClientPos(hwnd)
-		offsetY := GetYOffset(hwnd)
-		x1 := windowX + windowWidth//2 - 90
-		y1 := windowY + offsetY
+
+; Is honey being made? Its counter at the top is yellow then. With under 25 bees that is rare, and the white of the pollen counter counts too
+dm_activeHoney() {
+	global windowX, windowY, windowWidth, HiveBees, GameFrozenCounter
+	local hwnd := GetRobloxHWND(), top, x, y
+	if !hwnd
+		return 0
+	GetRobloxClientPos(hwnd), top := windowY + GetYOffset(hwnd)
+	Seen(left, colour) {
+		local x, y
+		left += windowX + windowWidth // 2
 		try
-			result := PixelSearch(&bx2, &by2, x1, y1, x1+70, y1+34, 0xFFE280, 20)
-		catch
-			result := 0
-		if (result = 1){
-			GameFrozenCounter:=0
-			return 1
-		} else {
-			if(HiveBees<25){
-				x1 := windowX + windowWidth//2 + 210
-				y1 := windowY + offsetY
-				try
-					result := PixelSearch(&bx2, &by2, x1, y1, x1+70, y1+34, 0xFFFFFF, 20)
-				catch
-					result := 0
-				return result
-			} else {
-				return 0
-			}
-		}
-	} else {
+			return PixelSearch(&x, &y, left, top, left + 70, top + 34, colour, 20)
 		return 0
 	}
+	if Seen(-90, 0xFFE280)
+		return (GameFrozenCounter := 0, 1)
+	return HiveBees < 25 && Seen(210, 0xFFFFFF)
 }
