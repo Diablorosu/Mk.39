@@ -17,10 +17,9 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "InputGuard.ahk"
 #Include "FeedBox.ahk"
 #Include "AmuletBox.ahk"
-#Include "DurationFromSeconds.ahk"
-#Include "nowUnix.ahk"
+#Include "Time.ahk"
 #Include "ErrorHandling.ahk"
-#Include "HashFile.ahk"
+#Include "FileCheck.ahk"
 #Include "ImageCache.ahk"
 #Include "BloomSearch.ahk"
 #Include "ui_theme.ahk"
@@ -107,7 +106,7 @@ OnMessage(0x5561, dm_BotAsk)
 OnMessage(0x0020, dm_WM_SETCURSOR)
 
 ; set version identifier
-VersionID := "1.27.9"
+VersionID := "1.27.10"
 global OwnHive := 0, AntPassNum := 2, RoboPassNum := 1, BalloonTried := 0, StayEnded := "", BloomTrips := 0, FieldAt := "" ; how many the character has, as far as known (collect.ahk, trips.ahk)
 LatestVer := VersionID ; no automatic updates
 
