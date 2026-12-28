@@ -1477,13 +1477,18 @@ dm_Feed(food){
 	dm_Reset(0,0,0,1)
 	dm_setStatus("Feeding", food)
 	;feed
-	dm_InventorySearch(food)
+	if !dm_InventorySearch(food)
+	{
+		dm_setStatus("Missing", food)
+		dm_OpenMenu()
+		return 0
+	}
 	hwnd := GetRobloxHWND()
 	offsetY := GetYOffset(hwnd)
 	Loop 10
 	{
 		GetRobloxClientPos(hwnd)
-		pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+150 "|" (54*windowWidth)//100-50 "|" Max(480, windowHeight-offsetY-150))
+		pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+150 "|306|" Max(480, windowHeight-offsetY-150))
 
 		if (A_Index = 1)
 		{
@@ -1504,50 +1509,115 @@ dm_Feed(food){
 					{
 						Sleep 50
 						Gdip_DisposeImage(pBMScreen)
-						pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+150 "|" (54*windowWidth)//100-50 "|" Max(480, windowHeight-offsetY-150))
+						pBMScreen := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+150 "|306|" Max(480, windowHeight-offsetY-150))
 					}
 				}
 			}
 		}
 
-		if ((Gdip_ImageSearch(pBMScreen, bitmaps[food], &pos, , , 306, , 10, , 5) != 1) || (Gdip_ImageSearch(pBMScreen, bitmaps["feed"], , (54*windowWidth)//100-300, , , , 2, , 2) = 1)) {
-			Gdip_DisposeImage(pBMScreen)
-			break
-		}
+		; the list is dark behind the box that asks how many, so the food is no longer found then either
+		found := Gdip_ImageSearch(pBMScreen, bitmaps[food], &pos, , , 306, , 10, , 5)
 		Gdip_DisposeImage(pBMScreen)
+		if ((found != 1) || dm_FeedBox(&x, &y))
+			break
 
 		dm_Drag(windowX+30, windowY+SubStr(pos, InStr(pos, ",")+1)+190, windowX+windowWidth//2, windowY+41*windowHeight//100-10*(A_Index-1), 5)
 		Sleep 500
 	}
+	fed := 0
 	Loop 20 {
 		Sleep 100
-		pBMScreen := Gdip_BitmapFromScreen(windowX+(54*windowWidth)//100-300 "|" windowY+offsetY+(46*windowHeight)//100-59 "|250|100")
-		if (Gdip_ImageSearch(pBMScreen, bitmaps["feed"], &pos, , , , , 2, , 2) = 1) {
-			Gdip_DisposeImage(pBMScreen)
-			MouseMove windowX+(54*windowWidth)//100-300+SubStr(pos, 1, InStr(pos, ",")-1)+140, windowY+offsetY+(46*windowHeight)//100-59+SubStr(pos, InStr(pos, ",")+1)+5 ; Number
+		if dm_FeedBox(&x, &y) {
+			MouseMove x+200, y ; Number
 			Sleep 100
 			Click
 			Sleep 100
 			Send "{Text}100"
 			Sleep 1000
-			MouseMove windowX+(54*windowWidth)//100-300+SubStr(pos, 1, InStr(pos, ",")-1), windowY+offsetY+(46*windowHeight)//100-59+SubStr(pos, InStr(pos, ",")+1) ; Feed
+			MouseMove x+60, y ; Feed
 			Sleep 100
 			Click
-			dm_setStatus("Completed", "Feed " food)
-			break
-		} else {
-			Gdip_DisposeImage(pBMScreen)
-			if (A_Index = 20) {
-				MouseMove windowX+(54*windowWidth)//100-300+SubStr(pos, 1, InStr(pos, ",")-1), windowY+offsetY+(46*windowHeight)//100-59+SubStr(pos, InStr(pos, ",")+1)+64 ; Cancel
+			Sleep 100
+			MouseMove x+60, y-100 ; off the button, which may change colour under the mouse
+			Loop 20 { ; fed when the box closes
 				Sleep 100
-				Click
-				dm_setStatus("Failed", "Feed " food)
+				if (fed := !dm_FeedBox(&x, &y))
+					break
 			}
+			break
 		}
+	}
+	if fed
+		dm_setStatus("Completed", "Feed " food)
+	else {
+		if dm_FeedBox(&x, &y) {
+			MouseMove x+60, y+66 ; Cancel
+			Sleep 100
+			Click
+			Sleep 500
+		}
+		dm_setStatus("Failed", "Feed " food)
 	}
 	MouseMove windowX+350, windowY+offsetY+100
 	;close inventory
 	dm_OpenMenu()
+	return fed
+}
+; the box "How many ... will you feed to ... Bee?" in the middle of the game: x is the left side of its green Feed button and y the middle, on the screen.
+; By its colours, because Roblox now draws the word Feed too differently from bitmaps["feed"]
+dm_FeedBox(&x, &y)
+{
+	if !GetRobloxClientPos()
+		return 0
+	left := windowX+windowWidth//2-300, top := windowY+windowHeight//2-250
+	pBMScreen := Gdip_BitmapFromScreen(left "|" top "|600|500")
+	if (found := dm_FeedBoxIn(pBMScreen, &x, &y))
+		x += left, y += top
+	Gdip_DisposeImage(pBMScreen)
+	return found
+}
+; a green button with a red one (Cancel) below it, both on light blue
+dm_FeedBoxIn(pBitmap, &x, &y)
+{
+	x := y := 0, Gdip_GetImageDimensions(pBitmap, &w, &h)
+	if Gdip_LockBits(pBitmap, 0, 0, w, h, &stride, &scan, &data, 1)
+		return 0
+	Loop w//6
+	{
+		col := 6*(A_Index-1), green := red := gap := 0
+		Loop h//3
+		{
+			row := 3*(A_Index-1), c := Color(col, row)
+			if (c = "green")
+				(gap || red) ? (green := 1, gap := red := 0) : green++, last := gap ? last : row
+			else if (green < 7)
+				green := 0
+			else if (c = "red")
+				red++
+			else if red
+				green := red := gap := 0
+			else if (++gap > 15)
+				green := gap := 0
+			if (red >= 7)
+			{
+				Loop 10 ; the light blue to the left of the button
+					if ((col >= 3*A_Index) && (Color(col-3*A_Index, last) = "blue"))
+					{
+						x := col, y := last-3*(green-1)//2
+						break 3
+					}
+				break
+			}
+		}
+	}
+	Gdip_UnlockBits(pBitmap, &data)
+	return x ? 1 : 0
+
+	Color(px, py)
+	{
+		c := NumGet(scan, py*stride + 4*px, "UInt"), r := (c >> 16) & 0xFF, g := (c >> 8) & 0xFF, b := c & 0xFF
+		return (g > 90 && g < 160 && r < 70 && b < 80) ? "green" : (r > 160 && g < 75 && b < 75) ? "red" : (b > 215 && g > 95 && g < 165 && r < 95) ? "blue" : ""
+	}
 }
 
 ; to a quest giver and back to the hive: a visit that worked ends with its own reset (dm_gotoQuestgiver)
