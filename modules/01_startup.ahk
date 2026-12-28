@@ -91,7 +91,7 @@ CloseScripts(hb:=0) {
 			try WinClose "ahk_id " hwnd
 }
 DetectHiddenWindows 1
-CloseScripts(1)
+CloseScripts(1), dm_CloseStrayWalks()
 if !WinExist("HeartbeatDiablo.ahk ahk_class AutoHotkey")
 	dm_RunHeartbeat()
 DetectHiddenWindows 0
@@ -113,7 +113,7 @@ OnMessage(0x5561, dm_BotAsk)
 OnMessage(0x0020, dm_WM_SETCURSOR)
 
 ; set version identifier
-VersionID := "1.27.18"
+VersionID := "1.27.19"
 global OwnHive := 0, AntPassNum := 2, RoboPassNum := 1, BalloonTried := 0, StayEnded := "", BloomTrips := 0, FieldAt := "" ; how many the character has, as far as known (collect.ahk, trips.ahk)
 LatestVer := VersionID ; no automatic updates
 

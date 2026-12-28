@@ -55,6 +55,25 @@ class dm_Text
 		return best
 	}
 
+	; Names in the inventory can be nearly the same, such as Red Clay Planter and Blue Clay Planter. 1 when the line at this height of the
+	; list shows the name of another item better than this one
+	static Mistaken(pHay, bitmaps, item, y)
+	{
+		static names := 0
+		if !(bitmaps.Has(item) && this.Needles.Has(bitmaps[item]))
+			return 0
+		if !names
+		{
+			names := []
+			for name, p in bitmaps
+				if (IsInteger(p) && this.Needles.Has(p) && this.Needles[p] = 330)
+					names.Push(name)
+		}
+		Gdip_GetImageDimensions(bitmaps[item], &w, &h), Gdip_GetImageDimensions(pHay, &wide, &tall)
+		best := this.Best(pHay, bitmaps, names, 0, y - 8, wide, y + h + 8, 330)
+		return best != "" && bitmaps[best] != bitmaps[item]
+	}
+
 	; how different (0-1000) the word on the screen may be for a picture file, 0 if the picture isn't a word
 	static FileLimit(name)
 	{
