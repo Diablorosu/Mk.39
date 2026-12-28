@@ -184,12 +184,7 @@ dm_ReportWanted()
 		|| ((discordMode = 1) && (ReportChannelCheck = 1) && (ReportChannelID || MainChannelID)))
 }
 dm_RunReport() => Run('"' exe_path64 '" /script "' A_WorkingDir '\submacros\StatMonitorDiablo.ahk" "' VersionID '"')
-dm_RunBackground()
-{
-	global ; the settings
-	Run '"' exe_path32 '" /script "' A_WorkingDir '\submacros\backgroundDiablo.ahk" "' 0 '" "' 0 '" "' StingerCheck '" "' 0 '" "'
-		. AnnounceGuidingStar '" "' ReconnectInterval '" "' ReconnectHour '" "' ReconnectMin '" "' EmergencyBalloonPingCheck '" "' ConvertBalloon '" "' NightMemoryMatchCheck '" "' 0 '"'
-}
+dm_RunBackground() => Run('"' exe_path32 '" /script "' A_WorkingDir '\submacros\backgroundDiablo.ahk" 1')
 
 ; before a settings file is read: a good one is copied, a damaged one is replaced by that copy. A file that isn't there stays away, so deleting it
 ; still means starting over

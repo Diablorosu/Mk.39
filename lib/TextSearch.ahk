@@ -34,8 +34,8 @@ class dm_Text
 			this.Needles[bitmaps[name]] := limit
 	}
 
-	; which of the words is in the picture: names is an array of keys of bitmaps. Returns the closest one, or "" if none is close enough
-	static Best(pHay, bitmaps, names, x1, y1, x2, y2, limit)
+	; which of the words is in the picture: names is an array of keys of bitmaps. Returns the closest one, or "" if none is close enough. foundX, foundY: its place
+	static Best(pHay, bitmaps, names, x1, y1, x2, y2, limit, &foundX := 0, &foundY := 0)
 	{
 		best := "", Gdip_GetImageDimensions(pHay, &w, &h)
 		if Gdip_LockBits(pHay, 0, 0, w, h, &stride, &scan, &data, 1)
@@ -48,7 +48,7 @@ class dm_Text
 			if Gdip_LockBits(p, 0, 0, nw, nh, &ns, &nscan, &ndata, 1)
 				continue
 			if this.Find({scan: scan, stride: stride, w: w, h: h}, {scan: nscan, stride: ns, w: nw, h: nh}, &x, &y, x1, y1, x2, y2, limit)
-				best := name, limit := this.Last
+				best := name, limit := this.Last, foundX := x, foundY := y
 			Gdip_UnlockBits(p, &ndata)
 		}
 		Gdip_UnlockBits(pHay, &data)

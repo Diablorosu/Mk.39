@@ -35,7 +35,6 @@ hBitmapsSBT := Map(), hBitmapsSBT.CaseSense := 0
 #Include "stickerprinter\bitmaps.ahk"
 #Include "memorymatch\bitmaps.ahk"
 #include "reset\bitmaps.ahk"
-#include "night\bitmaps.ahk"
 dm_Text.Register(bitmaps)
 
 (hBitmapsSB := Map()).CaseSense := 0
