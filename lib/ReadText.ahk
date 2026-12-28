@@ -42,6 +42,8 @@ class dm_Ocr
 		if !this.Ready()
 			return lines
 		Gdip_GetImageDimensions(pBitmap, &w, &h)
+		if !(w && h) ; no picture, such as while the game's window is gone
+			return lines
 		zoom := Min(zoom, this.MaxSize / w, this.MaxSize / h)
 		pBig := Gdip_CreateBitmap(Round(w*zoom), Round(h*zoom)), g := Gdip_GraphicsFromImage(pBig), Gdip_SetInterpolationMode(g, 7)
 		Gdip_DrawImage(g, pBitmap, 0, 0, Round(w*zoom), Round(h*zoom), 0, 0, w, h), Gdip_DeleteGraphics(g)

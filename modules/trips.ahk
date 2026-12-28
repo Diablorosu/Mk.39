@@ -100,6 +100,8 @@ dm_PetalStep()
 	try quest := %RotateQuest%Quest
 	catch
 		return 0
+	if (quest = "Petals" && RotateQuest = "Bucko") ; "Catch 15 Blue Bloom Petals in the Clover Field": all three steps ask for blue ones
+		return "Blue"
 	return (steps.Has(quest) && steps[quest].Has(QuestGatherFieldSlot)) ? steps[quest][QuestGatherFieldSlot] : 0
 }
 dm_QuestAside(quest, seconds?)
