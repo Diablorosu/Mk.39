@@ -625,12 +625,21 @@ dm_importConfig()
 	if (QuestStuckMins = "")
 		QuestStuckMins := QuestTries ? 10 : 0
 
+	; notes about planters that are only kept in the file: without this they were lost at every start
+	local kept := ""
+	if FileExist(inipath)
+		Loop Parse IniRead(inipath, "Planters", , ""), "`n", "`r"
+			if RegExMatch(A_LoopField, "^(PlanterPlaced[1-3]|PlanterPending|Where\w+Planter|WherePlanterOfPlenty)=.")
+				kept .= A_LoopField "`r`n"
+
 	local ini := ""
 	for k,v in config ; overwrite any existing .ini with updated one with all new keys and old values
 	{
 		ini .= "[" k "]`r`n"
 		for i in v
 			ini .= i "=" %i% "`r`n"
+		if (k = "Planters")
+			ini .= kept
 		ini .= "`r`n"
 	}
 
