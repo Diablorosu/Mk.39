@@ -1,0 +1,11 @@
+# Made by the macro on each PC. Can hold the Discord token, webhook and private server link: never commit
+/settings/
+/app/
+/Mk.39 Settings*/
+*.ini
+*.log
+debug_log*.txt
+
+# Built files
+/Diablo Macro.exe
+*.zip
