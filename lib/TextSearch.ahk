@@ -14,7 +14,7 @@ class dm_Text
 			this.Add(bitmaps, name, 280)
 		for name in ["makehoney", "collectpollen", "claimhive", "redcannon", "yes", "no", "keep", "feed", "colhey", "passnone"]
 			this.Add(bitmaps, name, 180)
-		this.Add(bitmaps, "passcooldown", 120) ; "Fre" is close to "Flo"
+		this.Add(bitmaps, "passcooldown", 240)
 		this.Add(bitmaps, "passfull", 240)
 		this.Add(bitmaps, "MMTitle", 300)
 		this.Add(bitmaps, "vbattack", 420), this.Add(bitmaps, "vbdefeated", 340)
