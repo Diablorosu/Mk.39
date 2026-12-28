@@ -262,6 +262,23 @@ dm_gotoCollect(location, waitEnd := 1){
 		dm_endWalk()
 	}
 }
+; the character may stop just beside a machine, where neither its sign to press E nor the red one shows. Takes the given small steps, such as
+; [[4, FwdKey], [3, RightKey]], until one of them does. Returns what dm_imgSearch found for the E
+dm_StepCloser(steps){
+	local step, ret := dm_imgSearch("e_button.png",30,"high")
+	for step in steps
+	{
+		if (ret[1] = 0 || dm_SignRed())
+			break
+		dm_createWalk(dm_Walk(step*))
+		KeyWait "F14", "D T5 L"
+		KeyWait "F14", "T20 L"
+		dm_endWalk()
+		Sleep 300
+		ret := dm_imgSearch("e_button.png",30,"high")
+	}
+	return ret
+}
 dm_gotoBooster(booster){
 	global HiveConfirmed:=0
 	path := paths["gtb"][booster]

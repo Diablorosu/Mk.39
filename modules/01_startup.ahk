@@ -16,6 +16,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "Roblox.ahk"
 #Include "InputGuard.ahk"
 #Include "FeedBox.ahk"
+#Include "AmuletBox.ahk"
 #Include "DurationFromSeconds.ahk"
 #Include "nowUnix.ahk"
 #Include "ErrorHandling.ahk"
@@ -98,6 +99,7 @@ OnMessage(0x5553, dm_setGlobalStr, 255)
 OnMessage(0x5555, dm_backgroundEvent, 255)
 OnMessage(0x5556, dm_sendHeartbeat)
 OnMessage(0x5557, dm_ForceReconnect)
+AmuletOpen := "" ; an amulet window that is still open, see dm_AmuletPrompt
 OnMessage(0x5558, dm_AmuletPrompt)
 OnMessage(0x5559, dm_FindItem)
 OnMessage(0x5560, dm_copyDebugLog)
@@ -105,7 +107,7 @@ OnMessage(0x5561, dm_BotAsk)
 OnMessage(0x0020, dm_WM_SETCURSOR)
 
 ; set version identifier
-VersionID := "1.27.6"
+VersionID := "1.27.7"
 global OwnHive := 0, AntPassNum := 2, RoboPassNum := 1, BalloonTried := 0, StayEnded := "", BloomTrips := 0, FieldAt := "" ; how many the character has, as far as known (collect.ahk, trips.ahk)
 LatestVer := VersionID ; no automatic updates
 
