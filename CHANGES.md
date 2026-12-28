@@ -3,6 +3,8 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.15: With the path and the AI, the character slowly moved to the side where the tokens lay and could end up outside the field. It now makes up
+  for what it was short of its place after each token, and fetching one no longer cuts a stretch of the path short.
 - 1.27.14: The AI was trained on more pictures from both accounts, now also from Clover, Cactus, Pumpkin and Pineapple. It finds more tokens
   and takes fewer other things for a token.
 - 1.27.13: The gathering patterns that come with the macro are drawn anew, in one file (lib\Trails.ahk). They keep their names and reach as far as before, and each now ends exactly where it began, so that the character stays in its field longer.
