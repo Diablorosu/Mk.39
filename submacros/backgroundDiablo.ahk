@@ -1,497 +1,137 @@
-﻿/*
-Diablo Macro
-This file is based on Natro Macro v1.1.2 (https://github.com/NatroTeam/NatroMacro), Copyright (C) Natro Team.
-Modified for Diablo Macro on 2026-12-23; see CHANGES.md.
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
-*/
-
-;//todo: Lots of inefficient code here. Switch to PostMessages instead of writing to dm_config and general rewrites
+﻿; Looks at the game once a second and tells the other scripts what it sees: deaths, stars, night, the bag, and when it is time to reconnect.
+; What it looks for is in lib\Observer.ahk, how it finds that in one picture of the game is in Eyes below.
+#MaxThreads 255
 #SingleInstance Force
 #NoTrayIcon
-#MaxThreads 255
-
 #Include "%A_ScriptDir%\..\lib"
-#Include "Gdip_All.ahk"
-#Include "Gdip_ImageSearch.ahk"
-#Include "Roblox.ahk"
 #Include "Time.ahk"
 #Include "ErrorHandling.ahk"
+#Include "GameWindow.ahk"
+#Include "Gdip_All.ahk"
+#Include "Gdip_ImageSearch.ahk"
 #Include "ImageCache.ahk"
-SetWorkingDir A_ScriptDir "\.."
-
-if (A_Args.Length = 0)
-{
-	msgbox "This script needs to be run by Mk.39 Macro! You are not supposed to run it manually."
-	ExitApp
+#Include "Shot.ahk"
+#Include "BagBar.ahk"
+#Include "NightSky.ahk"
+#Include "Signals.ahk"
+#Include "Observer.ahk"
+SetWorkingDir(A_ScriptDir "\..")
+if !A_Args.Length {
+	MsgBox("The macro starts this script by itself.", "Mk.39 Macro")
+	ExitApp()
 }
 
-;initialization
-resetTime:=LastState:=LastConvertBalloon:=nowUnix()
-state:=0
-MacroState:=2
-;NightLastDetected := A_Args[1] not in use
-;VBLastKilled := A_Args[2] not in use
-StingerCheck := A_Args[3]
-;StingerDailyBonusCheck := A_Args[4] not in use
-AnnounceGuidingStar := A_Args[5]
-ReconnectInterval := A_Args[6]
-ReconnectHour := A_Args[7]
-ReconnectMin := A_Args[8]
-EmergencyBalloonPingCheck := A_Args[9]
-ConvertBalloon := A_Args[10]
-NightMemoryMatchCheck := A_Args[11]
-;LastNightMemoryMatch := A_Args[12] not in use
-
-pToken := Gdip_Startup()
-bitmaps := Map(), bitmaps.CaseSense := 0
-#Include "%A_ScriptDir%\..\dm_image_assets\offset\bitmaps.ahk"
-#Include "%A_ScriptDir%\..\dm_image_assets\night\bitmaps.ahk"
-
-CoordMode "Pixel", "Screen"
-DetectHiddenWindows 1
-
-;OnMessages
-OnExit((*) => ProcessClose(DllCall("GetCurrentProcessId")))
-OnMessage(0x5552, dm_setGlobalInt, 255)
-OnMessage(0x5553, dm_setGlobalStr, 255)
-OnMessage(0x5554, dm_setGlobalNum, 255)
-OnMessage(0x5555, dm_setState, 255)
-OnMessage(0x5556, dm_sendHeartbeat)
-
-loop {
-	try
-	{
-		hwnd := GetRobloxHWND(), GetRobloxClientPos(hwnd), offsetY := GetYOffset(hwnd)
-		view := dm_Picture(windowX, windowY, windowWidth, windowHeight) ; one picture of the game for all checks
-		for check in [dm_deathCheck, dm_guidCheck, dm_popStarCheck, dm_CheckNight, dm_backpackPercentFilter, dm_guidingStarDetect, dm_dailyReconnect, dm_EmergencyBalloon]
-			try check() ; an error in one of them doesn't end the others
-			catch as e
-				dm_NoteError(e)
+CoordMode("Pixel", "Screen"), Gdip_Startup()
+watch := Observer(Eyes, Teller, nowUnix())
+OnMessage(Signals.setting, (which, value, *) => (which = Signals.settings["MacroState"] && watch.playing := value, 0))
+OnMessage(Signals.event, (doing, since, *) => (watch.doing := doing, 0))
+OnMessage(Signals.number, Told)
+OnMessage(Signals.alive, (*) => (Signals.Post(Signals.guard, Signals.alive, 2), 0))
+Loop {
+	try {
+		ReadSettings()
+		if Eyes.Open()
+			watch.Look(nowUnix(), dm_NoteError)
 	}
 	catch as e
 		dm_NoteError(e)
-	view := 0
-	sleep 1000
+	Sleep(1000)
 }
 
-dm_setGlobalNum(wParam, lParam, *){
-	Critical
-	global resetTime, StingerCheck, LastConvertBalloon, NightMemoryMatchCheck
-	static arr:=["resetTime", 0, 0, "StingerCheck", 0, "LastConvertBalloon", "NightMemoryMatchCheck", 0]
-
-	try var := arr[wParam], %var% := lParam
+Told(which, value, *) {
+	if (which = Signals.numbers["resetTime"])
+		watch.reset := value
+	else if (which = Signals.numbers["LastConvertBalloon"])
+		watch.balloon := value
 	return 0
 }
 
-dm_setState(wParam, lParam, *){
-	Critical
-	global state, lastState
-	state := wParam, LastState := lParam
-	return 0
+; from the settings file, whenever it was written
+ReadSettings() {
+	static read := "", parts := Map("StingerCheck", "Collect", "NightMemoryMatchCheck", "Collect", "AnnounceGuidingStar", "Settings"
+		, "EmergencyBalloonPingCheck", "Status", "ConvertBalloon", "Settings", "ReconnectInterval", "Settings", "ReconnectHour", "Settings", "ReconnectMin", "Settings")
+	file := "settings\dm_config.ini"
+	if (!FileExist(file) || read = (written := FileGetTime(file)))
+		return
+	fresh := {}
+	for name, part in parts
+		fresh.%name% := IniRead(file, part, name, Observer.nothing.%name%)
+	watch.set := fresh, read := written
 }
 
-dm_deathCheck(){
-	static LastDeathDetected:=0
-	if (((nowUnix()-resetTime)>15) && ((nowUnix()-LastDeathDetected)>10)) {
-		try
-			result := dm_ImageSearch(&FoundX, &FoundY, windowX+windowWidth//2, windowY+windowHeight//2, windowX+windowWidth, windowY+windowHeight, "*50", "died.png", view)
-		catch
-			return
-		if (result = 1) {
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5555, 1, 1
-				Send_WM_COPYDATA("You Died", "diablo_macro ahk_class AutoHotkey")
-			}
-			LastDeathDetected := nowUnix()
-		}
-	}
-}
+; finds things in one picture of the game
+class Eyes {
+	static shot := 0, view := 0, top := 0
 
-dm_guidCheck(){
-	global windowX, windowY, windowWidth, windowHeight, offsetY, state
-	static LastFieldGuidDetected:=1, FieldGuidDetected:=0, confirm:=0
-	try
-		result := dm_ImageSearch(&FoundX, &FoundY, windowX, windowY+offsetY+30, windowX+windowWidth, windowY+offsetY+90, "*50", "boostguidingstar.png", view)
-	catch
-		return
-	if (result = 1) { ;Guid Detected
-		confirm:=0
-		if ((FieldGuidDetected = 0) && (state = 1)) {
-			FieldGuidDetected := 1
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5555, 6, 1
-				Send_WM_COPYDATA("Detected: Guiding Star Active", "diablo_macro ahk_class AutoHotkey")
-			}
-			LastFieldGuidDetected := nowUnix()
+	; takes the picture. Returns 0 when there is no game to look at
+	static Open() {
+		if !(handle := GameWindow.Handle())
+			return 0
+		area := GameWindow.Area(handle)
+		if (area.w < 400 || area.h < 300)
+			return 0
+		if (!this.shot || this.shot.width != area.w || this.shot.height != area.h) {
+			if this.view
+				Gdip_DisposeImage(this.view.bitmap)
+			this.shot := Shot(area.w, area.h)
+			; the same memory once more as a picture for the search, so nothing has to be copied
+			DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", area.w, "Int", area.h, "Int", area.w * 4, "Int", 0x22009, "Ptr", this.shot.pixels, "Ptr*", &bitmap := 0)
+			this.view := {x: 0, y: 0, w: area.w, h: area.h, bitmap: bitmap}
 		}
-	}
-	else if ((nowUnix() - LastFieldGuidDetected > 5) && FieldGuidDetected){
-		confirm++
-		if (confirm >= 5) {
-			confirm:=0
-			FieldGuidDetected := 0
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5555, 6, 0
-			}
-		}
-	}
-}
-
-dm_popStarCheck(){
-	static HasPopStar:=0, PopStarActive:=0
-	try
-		result := dm_ImageSearch(&FoundX, &FoundY, windowX + windowWidth//2 - 275, windowY + 3*windowHeight//4, windowX + windowWidth//2 + 275, windowY + windowHeight, "*30", "popstar_counter.png", view)
-	catch
-		return
-	if (result = 1) { ;Has Pop
-		if (HasPopStar = 0){
-			HasPopStar := 1
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5555, 7, 1
-			}
-		}
-		if (HasPopStar && (PopStarActive = 1)){
-			PopStarActive := 0
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5555, 8, 0
-			}
-			if WinExist("StatMonitorDiablo.ahk ahk_class AutoHotkey") {
-				PostMessage 0x5556, 1, 0
-			}
-		}
-	} else {
-		if (HasPopStar && (PopStarActive = 0) && (state = 1)){
-			PopStarActive := 1
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5555, 8, 1
-				;Send_WM_COPYDATA("Detected: Pop Star Active", "diablo_macro ahk_class AutoHotkey")
-			}
-			if WinExist("StatMonitorDiablo.ahk ahk_class AutoHotkey") {
-				PostMessage 0x5556, 1, 1
-			}
-		}
-	}
-}
-
-dm_CheckNight() {
-	static nightConfidence := 0, NightLastDetected := 0, LastNightState := 0
-	; 0 = day, 1 = night, 2 = dusk
-	night := 0
-
-
-	if !StingerCheck && !NightMemoryMatchCheck
-		return
-
-	if (view.bitmap <= 0)
-		return
-	; both checks look at the lower half of the game
-	pBMScreen := view.bitmap, half := windowHeight - windowHeight//2
-	if !CheckBitmap("day", 6) {
-		; a shadow has a little of the same colours by day
-		if (nightConfidence < 6 && ColorShare(pBMScreen, [0x17481F, 0x11471D], , , half) >= 7)
-			nightConfidence++
-		else if  nightConfidence > 1
-			nightConfidence -= 2
+		this.top := 24 + GameWindow.TopOffset(handle), this.shot.Take(area.x, area.y)
+		return 1
 	}
 
-	; max confidence (first trigger) or within 5 mins of last detection means night
-	night := (nightConfidence >= 6 || nowUnix()-NightLastDetected < 300) ? 1 : (nightConfidence > 1 ? 2 : 0)
-	;tooltip "confidence: " nightConfidence "`nnight: " night "/" LastNightState
-	if night = 1 {
-		nightConfidence := 0
-		if (nowUnix()-NightLastDetected > 300 || nowUnix()-NightLastDetected < 0) {
-			NightLastDetected := nowUnix()
-			if WinExist("diablo_macro ahk_class AutoHotkey") {
-				PostMessage 0x5552, 368, night
-				Send_WM_COPYDATA("Detected: Night", "diablo_macro ahk_class AutoHotkey")
-			}
+	; where each of them can be: parts of the width and height, or pixels from the top
+	static Sees(name) {
+		w := this.shot.width, h := this.shot.height
+		switch name {
+			case "you died": return this.Has("died", w // 2, h // 2, w, h)
+			case "guiding star": return this.Has("boostguidingstar", 0, this.top + 6, w, this.top + 66)
+			case "pop star": return this.Has("popstar_counter", w // 2 - 275, h * 3 // 4, w // 2 + 275, h, 30)
 		}
-	}
-
-	if (WinExist("PlanterTimersDiablo.ahk ahk_class AutoHotkey") && (LastNightState != night))
-		PostMessage 0x5552, 367, night
-
-	; prevent excessive postmessages
-	LastNightState := night
-
-	CheckBitmap(time, variation){
-		for , v in bitmaps[time]
-			if (Gdip_ImageSearch(pBMScreen, v, , , half, , , 4) = 1)
-				return 1
 		return 0
 	}
-}
+	static Has(file, left, top, right, bottom, near := 50) {
+		if (this.view.bitmap <= 0)
+			return 0
+		return dm_ImageSearch(&x, &y, Max(0, left), top, right, bottom, "*" near, file ".png", this.view) = 1
+	}
+	static Bag() => BagBar.Read(this.shot, this.shot.width // 2, this.top)
+	static IsNight() => NightSky.Is(this.shot)
 
-dm_backpackPercent(){
-	static LastBackpackPercent:=""
-	;WinGetPos , windowX, windowY, windowWidth, windowHeight, Roblox
-	;UpperLeft X1 = windowWidth/2+59
-	;UpperLeft Y1 = 3
-	;LowerRight X2 = windowWidth/2+59+220
-	;LowerRight Y2 = 3+5
-	;Bar = 220 pixels wide = 11 pixels per 5%
-	backpackColor := view.Color(windowX+windowWidth//2+59+3, windowY+offsetY+6)
-	BackpackPercent:=0
-
-	if((backpackColor & 0xFF0000 <= 0x690000)) { ;less or equal to 50%
-		if(backpackColor & 0xFF0000 <= 0x4B0000) { ;less or equal to 25%
-			if(backpackColor & 0xFF0000 <= 0x420000) { ;less or equal to 10%
-				if((backpackColor & 0xFF0000 <= 0x410000) && (backpackColor & 0x00FFFF <= 0x00FF80) && (backpackColor & 0x00FFFF > 0x00FF86)) { ;less or equal to 5%
-					BackpackPercent:=0
-				} else if((backpackColor & 0xFF0000 > 0x410000) && (backpackColor & 0x00FFFF <= 0x00FF80) && (backpackColor & 0x00FFFF > 0x00FC85)) { ;greater than 5%
-					BackpackPercent:=5
-				} else {
-					BackpackPercent:=0
-				}
-			} else { ;greater than 10%
-				if((backpackColor & 0xFF0000 <= 0x470000)) { ;less or equal to 20%
-					if((backpackColor & 0xFF0000 <= 0x440000) && (backpackColor & 0x00FFFF <= 0x00FE85) && (backpackColor & 0x00FFFF > 0x00F984)) { ;less or equal to 15%
-						BackpackPercent:=10
-					} else if((backpackColor & 0xFF0000 > 0x440000) && (backpackColor & 0x00FFFF <= 0x00FB84) && (backpackColor & 0x00FFFF > 0x00F582)) { ;greater than 15%
-						BackpackPercent:=15
-					} else {
-						BackpackPercent:=0
-					}
-				} else if((backpackColor & 0xFF0000 > 0x470000) && (backpackColor & 0x00FFFF <= 0x00F782) && (backpackColor & 0x00FFFF > 0x00F080)) { ;greater than 20%
-					BackpackPercent:=20
-				} else {
-					BackpackPercent:=0
-				}
+	static lines := Map()
+	; the line at the bottom right names the field; it always starts with the star
+	static fields := ["PineTree", "Stump", "Bamboo", "BlueFlower", "MountainTop", "Cactus", "Coconut", "Pineapple", "Spider", "Pumpkin", "Dandelion"
+		, "Sunflower", "Clover", "Pepper", "Rose", "Strawberry", "Mushroom"]
+	static StarField() {
+		w := this.shot.width, h := this.shot.height
+		if !(this.Has("guiding_star_icon1", w // 2, h // 2, w, h) || this.Has("guiding_star_icon2", w // 2, h // 2, w, h))
+			return ""
+		; the first 150 dots of the line are the same for every field. They are looked for first, then the field that fits best behind them.
+		; the long name of Mountain Top makes the whole line smaller, so it has a beginning of its own
+		if !this.lines.Count
+			for field in this.fields {
+				whole := Gdip_CreateBitmapFromFile("dm_image_assets\guiding_star_" field ".png"), Gdip_GetImageDimensions(whole, &wide, &tall)
+				if (A_Index = 1)
+					this.lines["same"] := Gdip_CloneBitmapArea(whole, 0, 0, 150, tall)
+				if (field = "MountainTop")
+					this.lines["small"] := Gdip_CloneBitmapArea(whole, 0, 0, wide, tall)
+				this.lines[field] := Gdip_CloneBitmapArea(whole, 150, 0, wide - 150, tall), Gdip_DisposeImage(whole)
 			}
-		} else { ;greater than 25%
-			if(backpackColor & 0xFF0000 <= 0x5B0000) { ;less or equal to 40%
-				if((backpackColor & 0xFF0000 <= 0x4F0000) && (backpackColor & 0x00FFFF <= 0x00F280) && (backpackColor & 0x00FFFF > 0x00EA7D)) { ;less or equal to 30%
-					BackpackPercent:=25
-				} else { ;greater than 30%
-					if((backpackColor & 0xFF0000 <= 0x550000) && (backpackColor & 0x00FFFF <= 0x00EC7D) && (backpackColor & 0x00FFFF > 0x00E37A)) { ;less or equal to 35%
-						BackpackPercent:=30
-					} else if((backpackColor & 0xFF0000 > 0x550000) && (backpackColor & 0x00FFFF <= 0x00E57A) && (backpackColor & 0x00FFFF > 0x00DA76)) { ;greater than 35%
-						BackpackPercent:=35
-					} else {
-						BackpackPercent:=0
-					}
-				}
-			} else { ;greater than 40%
-				if((backpackColor & 0xFF0000 <= 0x620000) && (backpackColor & 0x00FFFF <= 0x00DC76) && (backpackColor & 0x00FFFF > 0x00D072)) { ;less or equal to 45%
-					BackpackPercent:=40
-				} else if((backpackColor & 0xFF0000 > 0x620000) && (backpackColor & 0x00FFFF <= 0x00D272) && (backpackColor & 0x00FFFF > 0x00C66D)) { ;greater than 45%
-					BackpackPercent:=45
-				} else {
-					BackpackPercent:=0
-				}
-			}
-		}
-	} else { ;greater than 50%
-		if(backpackColor & 0xFF0000 <= 0x9C0000) { ;less or equal to 75%
-			if(backpackColor & 0xFF0000 <= 0x850000) { ;less or equal to 65%
-				if(backpackColor & 0xFF0000 <= 0x7B0000) { ;less or equal to 60%
-					if((backpackColor & 0xFF0000 <= 0x720000) && (backpackColor & 0x00FFFF <= 0x00C86D) && (backpackColor & 0x00FFFF > 0x00BA68)) { ;less or equal to 55%
-						BackpackPercent:=50
-					} else if((backpackColor & 0xFF0000 > 0x720000) && (backpackColor & 0x00FFFF <= 0x00BC68) && (backpackColor & 0x00FFFF > 0x00AD62)) { ;greater than 55%
-						BackpackPercent:=55
-					} else {
-						BackpackPercent:=0
-					}
-				} else if((backpackColor & 0xFF0000 > 0x7B0000) && (backpackColor & 0x00FFFF <= 0x00AF62) && (backpackColor & 0x00FFFF > 0x009E5C)) { ;greater than 60%
-					BackpackPercent:=60
-				} else {
-					BackpackPercent:=0
-				}
-			} else { ;greater than 65%
-				if((backpackColor & 0xFF0000 <= 0x900000) && (backpackColor & 0x00FFFF <= 0x00A05C) && (backpackColor & 0x00FFFF > 0x008F55)) { ;less or equal to 70%
-					BackpackPercent:=65
-				} else if((backpackColor & 0xFF0000 > 0x900000) && (backpackColor & 0x00FFFF <= 0x009155) && (backpackColor & 0x00FFFF > 0x007E4E)) { ;greater than 70%
-					BackpackPercent:=70
-				} else {
-					BackpackPercent:=0
-				}
-			}
-		} else { ;greater than 75%
-			if((backpackColor & 0xFF0000 <= 0xC40000)) { ;less or equal to 90%
-				if((backpackColor & 0xFF0000 <= 0xA90000) && (backpackColor & 0x00FFFF <= 0x00804E) && (backpackColor & 0x00FFFF > 0x006C46)) { ;less or equal to 80%
-					BackpackPercent:=75
-				} else { ;greater than 80%
-					if((backpackColor & 0xFF0000 <= 0xB60000) && (backpackColor & 0x00FFFF <= 0x006E46) && (backpackColor & 0x00FFFF > 0x005A3F)) { ;less or equal to 85%
-						BackpackPercent:=80
-					} else if((backpackColor & 0xFF0000 > 0xB60000) && (backpackColor & 0x00FFFF <= 0x005D3F) && (backpackColor & 0x00FFFF > 0x004637)){ ;greater than 85%
-						BackpackPercent:=85
-					} else {
-						BackpackPercent:=0
-					}
-				}
-			} else { ;greater than 90%
-				if((backpackColor & 0xFF0000 <= 0xD30000) && (backpackColor & 0x00FFFF <= 0x004A37) && (backpackColor & 0x00FFFF > 0x00322E)) { ;less or equal to 95%
-					BackpackPercent:=90
-				} else { ;greater than 95%
-					if((backpackColor = 0xF70017) || ((backpackColor & 0xFF0000 >= 0xE00000) && (backpackColor & 0x00FFFF <= 0x002427) && (backpackColor & 0x00FFFF > 0x001000))) { ;is equal to 100%
-						BackpackPercent:=100
-					} else if((backpackColor & 0x00FFFF <= 0x00342E)){
-						BackpackPercent:=95
-					} else {
-						BackpackPercent:=0
-					}
-				}
-			}
-		}
-	}
-	if ((BackpackPercent != LastBackpackPercent) && WinExist("diablo_macro ahk_class AutoHotkey")) {
-		PostMessage 0x5555, 4, BackpackPercent
-		LastBackpackPercent := BackpackPercent
-	}
-	Return BackpackPercent
-}
-
-dm_backpackPercentFilter(){
-	static PackFilterArray:=[], LastBackpackPercentFiltered:="", i:=0, samplesize:=6 ;6 seconds (6 samples @ 1 sec intervals)
-
-	;make room for new sample
-	if(PackFilterArray.Length=samplesize){
-		PackFilterArray.Pop()
-	}
-	;get new sample
-	PackFilterArray.InsertAt(1, dm_backpackPercent())
-	;calculate rolling average
-	sum:=0
-	for val in PackFilterArray {
-		sum+=val
-	}
-	BackpackPercentFiltered:=Round(sum/PackFilterArray.Length)
-	if ((i=0) && WinExist("StatMonitorDiablo.ahk ahk_class AutoHotkey")) {
-		PostMessage 0x5557, BackpackPercentFiltered, 60 * A_Min + A_Sec
-	}
-	i:=Mod(i+1, 6)
-	if (BackpackPercentFiltered != LastBackpackPercentFiltered) {
-		if WinExist("diablo_macro ahk_class AutoHotkey") {
-			PostMessage 0x5555, 5, BackpackPercentFiltered
-		}
-		LastBackpackPercentFiltered := BackpackPercentFiltered
+		if ((begin := dm_Text.Best(this.view.bitmap, this.lines, ["same", "small"], w // 2, h // 2, w, h, 330, &x, &y)) != "same")
+			return begin = "small" ? "MountainTop" : ""
+		return dm_Text.Best(this.view.bitmap, this.lines, this.fields, x + 140, y - 4, Min(w, x + 270), y + 20, 400)
 	}
 }
 
-dm_guidingStarDetect(){
-	static LastGuidDetected:=0, fieldnames := ["PineTree", "Stump", "Bamboo", "BlueFlower", "MountainTop", "Cactus", "Coconut", "Pineapple", "Spider", "Pumpkin", "Dandelion", "Sunflower", "Clover", "Pepper", "Rose", "Strawberry", "Mushroom"]
-
-	if ((AnnounceGuidingStar=0) || (nowUnix()-LastGuidDetected<10))
-		return
-
-	xi:=windowX+windowWidth//2
-	yi:=windowY+windowHeight//2
-	ww:=windowX+windowWidth
-	wh:=windowY+windowHeight
-
-	GSfound:=0
-	Loop 2 {
-		try
-			result := dm_ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*50", "guiding_star_icon" A_Index ".png", view)
-		catch
-			return
-		if (result = 1) {
-			GSfound:=1
-			break
-		}
-	}
-
-	if(GSfound){
-		for value in fieldnames {
-			try
-				result := dm_ImageSearch(&FoundX, &FoundY, xi, yi, ww, wh, "*50", "guiding_star_" value ".png", view)
-			catch
-				return
-			if (result = 1) {
-				if WinExist("diablo_macro ahk_class AutoHotkey") {
-					Send_WM_COPYDATA(value, "diablo_macro ahk_class AutoHotkey", 1)
-					LastGuidDetected := nowUnix()
-					break
-				}
-			}
-		}
-	}
-}
-
-dm_dailyReconnect(){
-	static LastDailyReconnect := 0
-	if ((ReconnectHour = "") || (ReconnectMin = "") || (ReconnectInterval = "") || (nowUnix() - LastDailyReconnect < 60))
-		return
-	RChourUTC := Number(FormatTime(A_NowUTC, "HH"))
-	RCminUTC := Number(FormatTime(A_NowUTC, "mm"))
-	HourReady:=0
-	Loop 24//ReconnectInterval
-	{
-		if (Mod(ReconnectHour+ReconnectInterval*(A_Index-1), 24)=RChourUTC)
-		{
-			HourReady:=1
-			break
-		}
-	}
-	if((Number(ReconnectMin)=RCminUTC) && HourReady && (MacroState = 2)) {
-		LastDailyReconnect := nowUnix()
-		if WinExist("diablo_macro ahk_class AutoHotkey") {
-			Send_WM_COPYDATA("Closing: Roblox, Daily Reconnect", "diablo_macro ahk_class AutoHotkey")
-			PostMessage 0x5557, 60
-		}
-	}
-}
-
-dm_EmergencyBalloon(){
-	static LastEmergency:=0
-	if ((EmergencyBalloonPingCheck = 1) && (ConvertBalloon != "Never") && (nowUnix() - LastEmergency > 60) && ((time := nowUnix() - LastConvertBalloon) > 2700) && (time < 3600))
-	{
-		if WinExist("diablo_macro ahk_class AutoHotkey") {
-			duration := DurationFromSeconds(time, "m'm' ss's'")
-			Send_WM_COPYDATA("Detected: No Balloon Convert in " duration, "diablo_macro ahk_class AutoHotkey")
-			LastEmergency := nowUnix()
-		}
-	}
-}
-
-dm_sendHeartbeat(*){
-	Critical
-	if WinExist("HeartbeatDiablo.ahk ahk_class AutoHotkey") {
-		PostMessage 0x5556, 2
-	}
-	return 0
-}
-
-dm_setGlobalInt(wParam, lParam, *)
-{
-	global
-	Critical
-	; enumeration
-	#Include "%A_ScriptDir%\..\lib\enum\EnumInt.ahk"
-
-	local var := arr[wParam]
-	try %var% := lParam
-	return 0
-}
-
-dm_setGlobalStr(wParam, lParam, *)
-{
-	global
-	Critical
-	; enumeration
-	#Include "%A_ScriptDir%\..\lib\enum\EnumStr.ahk"
-	static sections := ["Boost","Collect","Gather","Planters","Quests","Settings","Status","Blender","Shrine","Trips"]
-
-	local var := arr[wParam], section := sections[lParam]
-	try %var% := IniRead("settings\dm_config.ini", section, var)
-	return 0
-}
-
-Send_WM_COPYDATA(StringToSend, TargetScriptTitle, wParam:=0)
-{
-    CopyDataStruct := Buffer(3*A_PtrSize)
-    SizeInBytes := (StrLen(StringToSend) + 1) * 2
-    NumPut("Ptr", SizeInBytes
-		, "Ptr", StrPtr(StringToSend)
-		, CopyDataStruct, A_PtrSize)
-
-	try
-		s := SendMessage(0x004A, wParam, CopyDataStruct,, TargetScriptTitle)
-	catch
-		return -1
-	else
-		return s
+; passes news on to the other scripts
+class Teller {
+	static Event(name, value) => Signals.Tell(name, value)
+	static Line(text, kind := 0) => Signals.Say(Signals.main, text, kind)
+	static Night(state, began) => began ? Signals.Post(Signals.main, Signals.setting, Signals.settings["night"], state)
+		: Signals.Post(Signals.planters, Signals.setting, Signals.settings["night for the planter window"], state)
+	static Report(name, value) => (name = "bag") ? Signals.Post(Signals.report, Signals.sample, value, 60 * A_Min + A_Sec)
+		: Signals.Post(Signals.report, Signals.alive, 1, value)
+	static Reconnect() => Signals.Post(Signals.main, Signals.sample, 60)
 }
