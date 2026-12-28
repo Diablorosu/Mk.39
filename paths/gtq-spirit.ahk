@@ -1,13 +1,6 @@
 ﻿; to spirit, written for Diablo Macro 2026-12-26
 dm_gotoramp()
-Send "{space down}{" RightKey " down}"
-Sleep 100
-Send "{space up}"
-Walk(2)
-Send "{" FwdKey " down}"
-Walk(1.8)
-Send "{" FwdKey " up}"
-Walk(30)
+dm_overStep(30)
 send "{" RightKey " up}{space down}"
 HyperSleep(300)
 send "{space up}"
