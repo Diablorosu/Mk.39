@@ -337,6 +337,10 @@ WalkwithVBCheck(movement, search:=true, vars:=""){
     while (GetKeyState("F14") && nowUnix()-start <= 20) ;20sec timeout
     {
         vic := dm_VBCheck()
+		if (youDied && vic.result != VBResults.dead) { ; before the rest: the line about the attack stays in the chat, and hid this
+			dm_endWalk()
+			return {result: VBResults.retry, reason: VBReasons.youDied}
+		}
 		switch {
 			case vic.result:
 				if (!search && vic.result = VBResults.found) ; we dont care if VB is detected during atk phase
