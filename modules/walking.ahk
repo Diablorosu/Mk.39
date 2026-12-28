@@ -66,8 +66,12 @@ dm_endWalk() {
 	global currentWalk
 	if (pid := currentWalk.pid) {
 		DetectHiddenWindows 1
-		try WinClose "ahk_class AutoHotkey ahk_pid " pid ; it lets go of its keys by itself
-		catch ; over already, or not begun yet: then it must not begin any more, as nobody would end it
+		try closed := (WinClose("ahk_class AutoHotkey ahk_pid " pid), !ProcessWaitClose(pid, 2)) ; it lets go of its keys by itself
+		catch
+			closed := 0
+		; no window: over already, or not begun yet, and then it must not begin any more, as nobody would end it. Or it hangs,
+		; for example behind an error window that would cover the game
+		if !closed
 			try if (ProcessGetName(pid) ~= "i)^AutoHotkey") {
 				ProcessClose pid
 				for key in [FwdKey, BackKey, LeftKey, RightKey, SC_Space, "F14"]
@@ -76,6 +80,11 @@ dm_endWalk() {
 		DetectHiddenWindows 0
 	}
 	currentWalk.pid := currentWalk.name := ""
+}
+; error windows that walks of an earlier start have left over the game. A walk is called * because it has no file
+dm_CloseStrayWalks() {
+	for window in WinGetList("* ahk_class #32770 ahk_exe " exe_path64)
+		try ProcessClose WinGetPID(window)
 }
 
 ; waits until the walk is over, for so many seconds at most

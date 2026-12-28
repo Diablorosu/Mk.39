@@ -76,12 +76,12 @@
 		}
 
 		if (Gdip_ImageSearch(pBMScreen, bitmaps[item], &pos, , , , , 10, , 5) = 1) {
-			if Still()
+			if (!dm_Text.Mistaken(pBMScreen, bitmaps, item, Integer(StrSplit(pos, ",")[2])) && Still())
 			{
 				Gdip_DisposeImage(pBMScreen)
 				break ; item found
 			}
-			pos := "" ; it slid out of sight at the edge of the list: go on scrolling
+			pos := "" ; another item, or it slid out of sight at the edge of the list: go on scrolling
 		}
 
 		; does the list still move? The game ignores the wheel now and then, and after the last item there is nothing left to look at

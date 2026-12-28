@@ -44,7 +44,7 @@ class BuffRow {
 		DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", width, "Int", 30, "Int", width * 4, "Int", 0x22009, "Ptr", dots, "Ptr*", &bitmap := 0)
 		this.bitmap := bitmap
 	}
-	__Delete() => (Gdip_DisposeImage(this.bitmap), SelectObject(this.dc, this.before), DeleteObject(this.dib), DeleteDC(this.dc))
+	; Nothing is given back at the end: the walk is over then, GDI+ is closed already, and asking it once more brought up an error window
 
 	Take(x, y) {
 		screen := GetDC()
