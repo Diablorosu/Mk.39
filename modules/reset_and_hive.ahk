@@ -10,6 +10,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 
 dm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 	global resetTime, youDied, KeyDelay, SC_E, SC_Esc, SC_R, SC_Enter, RotRight, RotLeft, RotUp, RotDown, ZoomOut, objective, AFBrollingDice, AFBuseGlitter, AFBuseBooster, currentField, HiveConfirmed, GameFrozenCounter, bitmaps
+	global AmuletOpen, KingBeetleAmuletMode, ShellAmuletMode
 	global FieldAt := "", BeesAsleep, OwnHive ; see routes.ahk
 	;check for game frozen conditions
 	if (GameFrozenCounter>=3) { ;3 strikes
@@ -20,6 +21,8 @@ dm_Reset(checkAll:=1, wait:=2000, convert:=1, force:=0){
 	DisconnectCheck()
 	dm_setShiftLock(0)
 	dm_OpenMenu()
+	if (AmuletOpen || (KingBeetleAmuletMode = 1 && ShellAmuletMode = 1)) ; every amulet is kept: a window that is still open, also from before a restart
+		dm_AmuletPrompt(1, AmuletOpen)
 	died := youDied && !(instr(objective, "mondo") || CheckNight) ; after a death it waits for the bees, except when fighting bosses
 	;mondo, or the crab in the coconut field, likely killed you here! skip over this field if possible
 	if(youDied && (currentField="mountain top" || currentField="coconut"))
@@ -483,8 +486,9 @@ dm_setShiftLock(state, *){
 	return (ShiftLockEnabled := result)
 }
 ; decision: "keep", 1; "replace", 2; "obtained", 3 // returns 0 - no prompt, 1 - prompt exists, 2 - no roblox window
+; decision 1: keeps the old amulet and makes sure that the window closes, because nothing can be claimed while it is open
 dm_AmuletPrompt(decision:=0, type:=0, *){
-	global bitmaps, ShiftLockEnabled
+	global bitmaps, ShiftLockEnabled, AmuletOpen
 
 	Prev_ShiftLock := ShiftLockEnabled
 	dm_setShiftLock(0)
@@ -495,35 +499,47 @@ dm_AmuletPrompt(decision:=0, type:=0, *){
 	else
 		ActivateRoblox()
 	offsetY := GetYOffset()
-	pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY "|500|" windowHeight)
 
-	if (Gdip_ImageSearch(pBMScreen, bitmaps["keep"], &pos, , , , , 2, , 2) = 1)
+	if dm_AmuletAt(&x, &y, &xReplace)
 	{
 		switch decision, 0
 		{
 			case "keep",1:
 			if type = "Ant" || type = "King Beetle" || type = "Shell"
 				dm_setStatus("Keeping", type " Amulet")	
-			Gdip_DisposeImage(pBMScreen)
-			loop 10
+			Click "Up" ; still held down from collecting
+			AmuletOpen := type || "Amulet", gone := 0
+			loop 12
 			{
 				MouseMove windowX+350, windowY+offsetY+100
-				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY "|500|" windowHeight)
-				if (Gdip_ImageSearch(pBMScreen, bitmaps["keep"], &pos, , , , , 2, , 2) = 1)
+				Sleep 150
+				if dm_AmuletAt(&x, &y, &xReplace)
 				{
-					MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1)+10, windowY+SubStr(pos, InStr(pos, ",")+1)+10, 5
+					gone := 0
+					MouseMove x, y, 5
 					Sleep 200
-					Click
-				} 
-				Gdip_DisposeImage(pBMScreen)
+					MouseMove 2, 1, 2, "R" ; the game only notices the mouse on the button when it moves there
+					Sleep 50
+					Click "Down"
+					Sleep 80
+					Click "Up"
+					Sleep 300 ; moved away at once, the click was lost when the game ran slowly
+				}
+				else if (++gone = 2) ; closed
+				{
+					AmuletOpen := ""
+					break
+				}
 			}
+			if AmuletOpen
+				dm_setStatus("Failed", "The amulet window is still open, trying again before the next trip")
 			dm_setShiftLock(Prev_ShiftLock)
 			return 1
 
 			case "replace",2:
-			MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1)+190, windowY+SubStr(pos, InStr(pos, ",")+1)+10, 5
+			MouseMove xReplace, y, 5
+			Sleep 100
 			Click
-			Gdip_DisposeImage(pBMScreen)
 			Loop 25
 			{
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY "|500|" windowHeight)
@@ -542,22 +558,31 @@ dm_AmuletPrompt(decision:=0, type:=0, *){
 
 			case "obtained",3:
 			dm_setStatus("Obtained", type " Amulet")
-			Gdip_DisposeImage(pBMScreen)
 			dm_setShiftLock(Prev_ShiftLock)
 			return 1
 
 			default:
-			Gdip_DisposeImage(pBMScreen)
 			dm_setShiftLock(Prev_ShiftLock)
 			return 1
 		}
 	}
 	else
 	{
-		Gdip_DisposeImage(pBMScreen)
+		AmuletOpen := ""
 		dm_setShiftLock(Prev_ShiftLock)
 		return 0
 	}
+}
+; the middle of Keep Old and of Replace on the screen, by their colours, and by the word Keep if that finds nothing. Returns 0 if the window isn't open
+dm_AmuletAt(&x, &y, &xReplace){
+	left := windowX+windowWidth//2-250
+	pBMScreen := Gdip_BitmapFromScreen(left "|" windowY "|500|" windowHeight)
+	if !(found := dm_AmuletBox(pBMScreen, &x, &y, &xReplace))
+		if (found := (Gdip_ImageSearch(pBMScreen, bitmaps["keep"], &pos, , , , , 2, , 2) = 1))
+			x := SubStr(pos, 1, InStr(pos, ",")-1)+10, y := SubStr(pos, InStr(pos, ",")+1)+10, xReplace := x+180
+	Gdip_DisposeImage(pBMScreen)
+	x += left, y += windowY, xReplace += left
+	return found
 }
 dm_FindItem(chosenItem, *) {
 	global shiftLockEnabled, bitmaps

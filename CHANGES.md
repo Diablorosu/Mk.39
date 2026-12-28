@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.7: The window "Keep Old / Replace" of an amulet is found by its colours, clicked until it has closed, and looked for again before every trip. It could stay open for half an hour, and nothing can be claimed then. Gingerbread House and Extreme Memory Match: takes a few small steps closer when the character stopped beside the circle.
 - 1.27.6: The macro remembers across a restart where and when each planter was placed. These notes were lost at every start.
 - 1.27.5: Blue Flower: the character stays in the field. The pattern that came with this field needs the walls of a corner, but began in the center, and walked out of the field; settings that still have it get Diamonds. Bucko's Petals quest: only blooms with blue petals are visited, because it asks for blue ones, and a bloom behind one with the wrong petals is seen too. Once at a bloom, the character stays until it is gone, also when bees cover its petals. Planters: the question whether to harvest early is waited for longer, and a planter that can't be found in the inventory is looked for once in the field where it was placed last. Reading text no longer stops with an error when there is no picture.
 - 1.27.4: The Bitterberry Auto-Feeder recognises the box that asks how many to feed in the same way as the quests do.

@@ -899,7 +899,7 @@ dm_GingerbreadHouse(){
 
 			dm_gotoCollect("gingerbread")
 
-			searchRet := dm_imgSearch("e_button.png",30,"high")
+			searchRet := dm_StepCloser([[4, FwdKey], [3, FwdKey]])
 			if ((searchRet[1] || dm_SignRed()) && dm_ClaimBlocked("Gingerbread")) ; found, but not ready yet
 				break
 			if (searchRet[1] = 0 && dm_ClaimPress("Gingerbread")) {
@@ -1136,6 +1136,8 @@ dm_MemoryMatch(MemoryMatchGame) {
 				break
 		}
 		dm_endWalk()
+		if (success = 1 && MemoryMatchGame = "Extreme") ; it stopped at the left edge of the circle
+			dm_StepCloser([[3, RightKey], [2, FwdKey], [3, RightKey]])
 
 		If ((success = 1) && dm_imgSearch("e_button.png",30,"high")[1] = 0) {
 			dm_setStatus("Found", MemoryMatchGame " Memory Match")
