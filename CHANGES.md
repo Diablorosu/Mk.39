@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.18: Trips by the red cannon to Bamboo, Blue Flower, Cactus, Clover, Pineapple, Pumpkin, Rose, Spider, Strawberry and Stump: the macro now has a map of these fields and works the flight out by itself. When it goes there to gather, every second trip uses the new flight, until there are three pictures of both landings in `settings\diagnostics\landings`; then the new flight is taken. If it ends outside the field twice, the older way stays.
 - 1.27.17: On the way to the red cannon the hop onto the wooden step sometimes came too short; the character then ran against the step for ten seconds and began again from the hive. It now hops again after two seconds. The first 21 pictures that the macro looks for on the screen are our own now, cut out of our game.
 - 1.27.16: New code of our own for the planters, reconnecting and claiming a hive, the boosters, Auto Field Boost, Wind Shrine, Sticker Stack, and for walking: starting a walk, measuring its way, the ramp and the cannon, and going to fields, machines and quest givers. The pattern Kettle is drawn anew. After placing the sprinklers the macro reads whether the game says that it is not in a field, and then walks there again once. With "public fallback" off it no longer joins a public server.
 - 1.27.15: With the path and the AI, the character slowly moved to the side where the tokens lay and could end up outside the field. It now makes up

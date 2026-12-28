@@ -6,12 +6,12 @@
 dm_PathVars() => '#Include "WalkReset.ahk"`n#Include "CannonWay.ahk"`n'
 dm_createPath(path) => (dm_CloseWindow(), dm_createWalk(path, , dm_PathVars()))
 
-; Sets off. arrive: 1 to come back when the character is there, 0 as soon as it goes: the caller then waits for F14 and ends the walk itself.
+; Sets off. way: steps to take instead of those in the folder paths. arrive: 1 to come back when the character is there, 0 as soon as it goes: the caller then waits for F14 and ends the walk itself.
 ; Returns what the walk left in its title
-dm_GoTo(kind, place, arrive := 1) {
+dm_GoTo(kind, place, arrive := 1, way := "") {
 	global HiveConfirmed := 0
 	dm_setShiftLock(0)
-	dm_createPath(paths[kind][StrReplace(place, " ")])
+	dm_createPath(way || paths[kind][StrReplace(place, " ")])
 	if !arrive
 		return (KeyWait("F14", "D T5 L"), "")
 	dm_WalkDone(), note := dm_WalkTitle(), dm_endWalk()
@@ -20,9 +20,9 @@ dm_GoTo(kind, place, arrive := 1) {
 dm_gotoCollect(place, arrive := 1) => dm_GoTo("gtc", place, arrive)
 dm_gotoBooster(place) => dm_GoTo("gtb", place)
 dm_gotoPlanter(field, arrive := 1) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive))
-dm_gotoField(field) {
+dm_gotoField(field, way := "") {
 	dm_WaitForBees(field)
-	if (dm_GoTo("gtf", field) != "no hive")
+	if (dm_GoTo("gtf", field, , way) != "no hive")
 		return
 	; no hive is ours any more. Most likely the game has moved everyone to a new server
 	dm_setStatus("Detected", "The hive is gone, such as after a move to a new server")
