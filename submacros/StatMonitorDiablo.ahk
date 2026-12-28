@@ -16,8 +16,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "Gdip_ImageSearch.ahk"
 #Include "BuffNumber.ahk"
 #Include "Roblox.ahk"
-#Include "DurationFromSeconds.ahk"
-#Include "nowUnix.ahk"
+#Include "Time.ahk"
 #Include "ErrorHandling.ahk"
 
 #Warn VarUnset, Off

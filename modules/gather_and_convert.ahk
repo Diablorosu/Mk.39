@@ -783,9 +783,10 @@ dm_createWalk(movement, name:="", vars:="") ; this function generates the 'walk'
 	#Include "%A_ScriptDir%\lib"
 	#Include "Gdip_All.ahk"
 	#Include "Gdip_ImageSearch.ahk"
-	#Include "HyperSleep.ahk"
+	#Include "Time.ahk"
 	#Include "Roblox.ahk"
 	#Include "InputGuard.ahk"
+	OwnPictures.Rarely()
 	'
 	)
 

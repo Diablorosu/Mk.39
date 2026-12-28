@@ -14,8 +14,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "%A_ScriptDir%\..\lib"
 #Include "Gdip_All.ahk"
 #Include "ui_theme.ahk"
-#Include "DurationFromSeconds.ahk"
-#Include "nowUnix.ahk"
+#Include "Time.ahk"
 #Include "ErrorHandling.ahk"
 
 DetectHiddenWindows 1

@@ -46,6 +46,8 @@ dm_ImageSearch(&x, &y, x1, y1, x2, y2, options, name, view := 0)
 	static words := Map(), small := Map(), exact := Map()
 	if !exact.Has(name)
 		exact[name] := (SubStr(image := dm_Image(name), 1, 9) = "HBITMAP:*") ? Gdip_CreateBitmapFromHBITMAP(SubStr(image, 10)) : 0 ; the same pixels that ImageSearch compares
+	if exact[name]
+		OwnPictures.Files[exact[name]] := name
 	if (!exact[name] || !RegExMatch(options, "^\*(\d+)$", &variation)) ; a missing file, or a transparent colour
 		return ImageSearch(&x, &y, x1, y1, x2, y2, options " " dm_Image(name))
 	if !view
@@ -64,11 +66,11 @@ dm_ImageSearch(&x, &y, x1, y1, x2, y2, options, name, view := 0)
 			words[name] := Gdip_CreateBitmapFromFile(A_WorkingDir "\dm_image_assets\" name)
 		if !(needle := words[name])
 			return 0
-		dm_Text.Needles[needle] := limit
+		dm_Text.Needles[needle] := limit, OwnPictures.Files[needle] := name
 		if !(found := (Gdip_ImageSearch(view.bitmap, needle, &pos, left, top, right, bottom) = 1)) && (x2-x1 <= 310) ; the quest log: since Beesmas 2026 its titles are smaller
 		{
 			if !small.Has(name)
-				small[name] := dm_SmallTitle(needle), dm_Text.Needles[small[name]] := limit
+				small[name] := dm_SmallTitle(needle), dm_Text.Needles[small[name]] := limit, OwnPictures.Files[small[name]] := name
 			found := (Gdip_ImageSearch(view.bitmap, small[name], &pos, left, top, right, bottom) = 1)
 		}
 	}

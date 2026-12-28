@@ -1,8 +1,9 @@
-﻿# Changes in Diablo Macro
+# Changes in Diablo Macro
 
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.10: When the macro finds something on the screen, it keeps a small cut of that place in settings\diagnostics\own, at most three for each picture. They stay on this computer and are the material for pictures of our own. New code of our own for clock times, waiting and the check of pattern and path files.
 - 1.27.9: Vicious Bee: after a death in the fight the character goes back to the field at once. It kept fighting at the hive until the five minutes were over, because the line about the attack was still in the chat.
 - 1.27.8: The AI was trained on pictures from both accounts, now also from Strawberry, Stump and Bamboo. It finds slightly more tokens with slightly fewer mistakes.
 - 1.27.7: The window "Keep Old / Replace" of an amulet is found by its colours, clicked until it has closed, and looked for again before every trip. It could stay open for half an hour, and nothing can be claimed then. Gingerbread House and Extreme Memory Match: takes a few small steps closer when the character stopped beside the circle.

@@ -79,6 +79,7 @@ engine (its C source is in lib\src\search.c) and without copying the whole pictu
 
 #Include "%A_LineFile%\..\TextSearch.ahk"
 #Include "%A_LineFile%\..\ColorShare.ahk"
+#Include "%A_LineFile%\..\OwnPictures.ahk"
 
 Gdip_ImageSearch(pBitmapHaystack, pBitmapNeedle, &OutputList := "", OuterX1 := 0, OuterY1 := 0, OuterX2 := 0, OuterY2 := 0
 	, Variation := 0, Trans := "", SearchDirection := 1, Instances := 1, LineDelim := "`n", CoordDelim := ",")
@@ -102,7 +103,7 @@ Gdip_ImageSearch(pBitmapHaystack, pBitmapNeedle, &OutputList := "", OuterX1 := 0
 		return -1004
 
 	Gdip_GetImageDimensions(pBitmapNeedle, &nWidth, &nHeight)
-	copy := 0
+	copy := 0, original := pBitmapNeedle
 	if (IsNumber(Trans) && (Trans >= 0) && (Trans <= 0xFFFFFF))
 		copy := pBitmapNeedle := Gdip_CloneBitmapArea(pBitmapNeedle, 0, 0, nWidth, nHeight), Gdip_SetBitmapTransColor(copy, Trans)
 
@@ -127,6 +128,8 @@ Gdip_ImageSearch(pBitmapHaystack, pBitmapNeedle, &OutputList := "", OuterX1 := 0
 			found := dm_Text.Find({scan: hScan, stride: hStride, w: hWidth, h: hHeight}, {scan: nScan, stride: nStride, w: nWidth, h: nHeight}
 				, &x, &y, OuterX1, OuterY1, OuterX2 + nWidth - 1, OuterY2 + nHeight - 1, dm_Text.Needles[pBitmapNeedle])
 		OutputList := found ? x CoordDelim y : ""
+		if found
+			seenX := x, seenY := y
 	}
 	else
 		found := Gdip_MultiLockedBitsSearch(hStride, hScan, hWidth, hHeight, nStride, nScan, nWidth, nHeight, &OutputList
@@ -134,6 +137,8 @@ Gdip_ImageSearch(pBitmapHaystack, pBitmapNeedle, &OutputList := "", OuterX1 := 0
 
 	Gdip_UnlockBits(pBitmapHaystack, &hBitmapData)
 	Gdip_UnlockBits(pBitmapNeedle, &nBitmapData)
+	if IsSet(seenX)
+		OwnPictures.Keep(pBitmapHaystack, original, seenX, seenY)
 	if copy
 		Gdip_DisposeImage(copy)
 	return found

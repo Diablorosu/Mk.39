@@ -18,7 +18,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "Gdip_ImageSearch.ahk"
 #Include "JSON.ahk"
 #Include "Discord.ahk"
-#Include "DurationFromSeconds.ahk"
+#Include "Time.ahk"
 #Include "Roblox.ahk"
 #Include "ErrorHandling.ahk"
 #Include "bot_commands.ahk"
@@ -2701,8 +2701,6 @@ dm_sendPostData(wParam, lParam, *) ; currently only ReportChannelID
 	discord.SendMessageAPI(StrGet(NumGet(lParam + 2*A_PtrSize, "UPtr")), "application/json", (StrLen(ReportChannelID) > 16) ? ReportChannelID : MainChannelID)
 	return 0
 }
-
-nowUnix() => DateDiff(A_NowUTC, "19700101000000", "Seconds")
 
 UpdateStr(var, value, section)
 {

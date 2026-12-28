@@ -68,7 +68,7 @@ dm_importPatterns()
 			), "Error", 0x40010 " T60"
 		if !InStr(imported, imported_pattern := '("' (pattern_name := StrReplace(A_LoopFileName, "." A_LoopFileExt)) '")`r`n' pattern '`r`n`r`n') 
 		{
-			patternhash := HashFile(A_LoopFilePath, 6)
+			patternhash := FileFingerprint(A_LoopFilePath)
 			for hash in installedPatternHashes {
 				if patternhash = hash {
 					bypassWarning := 1
@@ -155,7 +155,7 @@ dm_importPatterns()
 		output := FileOpen(A_WorkingDir "\settings\imported\patternHashes.ahk", "w-d")
 
 		loop files "patterns/*.ahk" {
-			fileHash := HashFile(A_LoopFileFullPath, 6)
+			fileHash := FileFingerprint(A_LoopFileFullPath)
 			hashes.push(fileHash)
 		}
 

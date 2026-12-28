@@ -12,7 +12,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #SingleInstance Force
 #MaxThreads 255
 
-#Include "%A_ScriptDir%\..\lib\nowUnix.ahk"
+#Include "%A_ScriptDir%\..\lib\Time.ahk"
 #Include "%A_ScriptDir%\..\lib\ErrorHandling.ahk"
 
 SetWorkingDir A_ScriptDir
