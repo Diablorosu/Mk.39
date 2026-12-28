@@ -416,7 +416,7 @@ dm_GoGather(){
 		dm_setShiftLock(1)
 	}
 	dm_AiTrip(1, aiWay := dm_AiWay(1), FieldName), bagFrom := BackpackPercentFiltered
-	while((nowUnix()-gatherStart)<limitSecs || (PFieldBoosted && (nowUnix()-GatherFieldBoostedStart)<840) || (PFieldBoostExtend && (nowUnix()-GatherFieldBoostedStart)<1800 && (nowUnix()-LastGlitter)<900) || (PFieldGuidExtend && FieldGuidDetected && (nowUnix()-gatherStart)<(FieldUntilMins*60+PFieldGuidExtend*60) && (nowUnix()-GatherFieldBoostedStart)>900 && (nowUnix()-LastGlitter)>900) || (PPopStarExtend && HasPopStar && PopStarActive) || dm_StayLonger(&limitSecs, FieldUntilMins*60, gatherStart, questTo, &questRound)){
+	while((nowUnix()-gatherStart)<limitSecs || (PFieldBoosted && (nowUnix()-GatherFieldBoostedStart)<840) || (PFieldBoostExtend && (nowUnix()-GatherFieldBoostedStart)<1800 && (nowUnix()-LastGlitter)<900) || (PFieldGuidExtend && FieldGuidDetected && (nowUnix()-gatherStart)<(FieldUntilMins*60+PFieldGuidExtend*60) && (nowUnix()-GatherFieldBoostedStart)>900 && (nowUnix()-LastGlitter)>900) || (PPopStarExtend && HasPopStar && PopStarActive) || dm_StayLonger(&limitSecs, FieldUntilMins*60, gatherStart, questTo, &questRound, FDCEnabled || FieldPattern = "Stationary")){
 		if !fieldPatternShift
 			MouseMove windowX+350, windowY+GetYOffset()+100
 		if(!DisableToolUse)
