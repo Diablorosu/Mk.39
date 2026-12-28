@@ -335,8 +335,9 @@ dm_GoGather(){
 				return
 			}
 		}
-		dm_gotoField(FieldName)
-	}
+		dm_gotoField(FieldName, TryOut.Choose(FieldName)), TryOut.Landed()
+	} else
+		TryOut.Way := ""
 	global FieldAt := ""
 	if (dm_NightInterrupt() || youDied) ; the gather would end at its first look, after 12 seconds of placing sprinklers
 		return
@@ -370,7 +371,7 @@ dm_GoGather(){
 	;set sprinkler
 	if !questThere {
 		dm_setSprinkler(FieldName, FieldSprinklerLoc, FieldSprinklerDist)
-		if (dm_OutsideField() && !dm_FieldAgain(FieldName, FieldSprinklerLoc, FieldSprinklerDist))
+		if (dm_OutsideField() && (TryOut.Missed(), !dm_FieldAgain(FieldName, FieldSprinklerLoc, FieldSprinklerDist)))
 			return
 	}
 	;rotate
