@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.2: The AI finds about a third more tokens, with no more mistakes: trained on 16 pictures from Blue Flower and on every token in the Pine Tree pictures. Something that is too small for a token at that distance is left alone.
 - 1.27.1: The AI was trained on pictures from Pine Tree: cactuses, leaves, sprinklers and numbers no longer count as tokens so often. It ignores the parts of the screen where the game shows events and the pinned quest. It only goes to a token it is a little surer of, and saves a picture for training every 10 seconds instead of 20.
 - 1.27.0: A small AI that runs on this PC sees tokens, falling petals, the red spots of Vicious Bee and the green spots of Star Shower. It goes to tokens beside the path or instead of it (Trips page: With path, Without path, Compare, Off), walks under falling petals, and keeps out of the red spots. It reads from the flowers how far the character really went. After the pattern had turned the camera, a bloom is looked for again before the character walks to it. Nothing is sent anywhere.
 - 1.26.4: Quicker resets and looks at the screen, two machines in one trip where they are neighbours, the quest log is read at the hive while the bees sleep, no needless waits and second tries, log and Discord messages no longer get lost

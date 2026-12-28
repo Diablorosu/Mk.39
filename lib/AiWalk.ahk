@@ -86,6 +86,9 @@ class dm_Ai
 			if (s.y < windowHeight*(s.kind = "petal" ? 0.12 : 0.2) || s.y > windowHeight*0.87 && Abs(s.x - windowWidth/2) < windowHeight*0.4
 				|| s.x > windowWidth - windowHeight*0.2 && s.y < windowHeight*0.6 || s.x < windowHeight*0.27 && s.y < windowHeight*0.25)
 				continue
+			; the lower in the picture, the nearer and larger a token is: something of another size is a leaf, a cactus or a sign
+			if (s.kind = "token" && ((size := Max(s.w, s.h)/Max(5, 0.143*s.y - 0.0166*windowHeight)) < 0.72 || size > 3.5))
+				continue
 			s.x := x + s.right, s.y := y + s.ahead, out.Push(s)
 		}
 		return out
@@ -199,7 +202,7 @@ class dm_Ai
 		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, stood := 0
 		while (A_TickCount - start < ms)
 		{
-			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 20000, 200)
+			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 10000, 300)
 			if (spot := this.Best(this.x, this.y, 14))
 			{
 				lastSeen := A_TickCount
