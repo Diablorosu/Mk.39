@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.4: The Bitterberry Auto-Feeder recognises the box that asks how many to feed in the same way as the quests do.
 - 1.27.3: Quests: feeding bees works again. The box that asks how many to feed is recognised by its colours (green Feed above red Cancel on light blue), because Roblox now draws the word Feed differently. It is only noted as done when the box has closed, and a feeding that fails closes the box with Cancel instead of leaving it open.
 - 1.27.2: The AI finds about a third more tokens, with no more mistakes: trained on 16 pictures from Blue Flower and on every token in the Pine Tree pictures. Something that is too small for a token at that distance is left alone.
 - 1.27.1: The AI was trained on pictures from Pine Tree: cactuses, leaves, sprinklers and numbers no longer count as tokens so often. It ignores the parts of the screen where the game shows events and the pinned quest. It only goes to a token it is a little surer of, and saves a picture for training every 10 seconds instead of 20.

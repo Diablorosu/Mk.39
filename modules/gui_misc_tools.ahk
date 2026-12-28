@@ -29,6 +29,7 @@ dm_BitterberryFeeder(*)
 	#Include "Gdip_ImageSearch.ahk"
 	#Include "Roblox.ahk"
 	#Include "InputGuard.ahk"
+	#Include "FeedBox.ahk"
 	#Include "dm_OpenMenu.ahk"
 	#Include "dm_InventorySearch.ahk"
 	SC_Esc := "sc001", SC_R := "sc013", SC_Enter := "sc01c" ; for InputGuard.ahk
@@ -104,21 +105,18 @@ dm_BitterberryFeeder(*)
 		Loop 10
 		{
 			Sleep 100
-			pBMScreen := Gdip_BitmapFromScreen(windowX+(54*windowWidth)//100-300 "|" windowY+offsetY+(46*windowHeight)//100-59 "|250|100")
-			if (Gdip_ImageSearch(pBMScreen, bitmaps["feed"], &pos, , , , , 2, , 2) = 1)
+			if dm_FeedBox(&x, &y)
 			{
-				Gdip_DisposeImage(pBMScreen)
-				dm_SendEvent "{Click " windowX+(54*windowWidth)//100-300+SubStr(pos, 1, InStr(pos, ",")-1)+140 " " windowY+offsetY+(46*windowHeight)//100-59+SubStr(pos, InStr(pos, ",")+1)+5 "}" ; Click Number
+				dm_SendEvent "{Click " x+200 " " y "}" ; Click Number
 				Sleep 100
 				Loop StrLen(bitterberrynos)
 				{
 					dm_SendEvent "{Text}" SubStr(bitterberrynos, A_Index, 1)
 					Sleep 100
 				}
-				dm_SendEvent "{Click " windowX+(54*windowWidth)//100-300+SubStr(pos, 1, InStr(pos, ",")-1) " " windowY+offsetY+(46*windowHeight)//100-59+SubStr(pos, InStr(pos, ",")+1) "}" ; Click Feed
+				dm_SendEvent "{Click " x+60 " " y "}" ; Click Feed
 				break
 			}
-			Gdip_DisposeImage(pBMScreen)
 			if (A_Index = 10)
 				continue 2
 		}
