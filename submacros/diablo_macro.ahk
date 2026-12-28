@@ -57,6 +57,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "%A_ScriptDir%\..\modules\quest_log.ahk"
 #Include "%A_ScriptDir%\..\modules\quests.ahk"
 #Include "%A_ScriptDir%\..\modules\death_check.ahk"
+#Include "%A_ScriptDir%\..\modules\walking.ahk"
 #Include "%A_ScriptDir%\..\modules\travel.ahk"
 #Include "%A_ScriptDir%\..\modules\trips.ahk"
 #Include "%A_ScriptDir%\..\modules\queue.ahk"

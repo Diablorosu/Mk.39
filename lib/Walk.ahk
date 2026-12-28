@@ -1,101 +1,57 @@
-﻿#Include "BuffNumber.ahk"
-
-pToken := Gdip_Startup()
-
-; bitmaps for buff identification
-(bitmaps := Map()).CaseSense := 0
-bitmaps["pBMHastePlus"] := Gdip_CreateBitmap(20,1)
-pGraphics := Gdip_GraphicsFromImage(bitmaps["pBMHastePlus"]), Gdip_GraphicsClear(pGraphics, 0xffeddb4c), Gdip_DeleteGraphics(pGraphics)
-bitmaps["pBMOil"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABQAAAABBAMAAAAsvJMWAAAALVBMVEVKRDlNRjlXTTpgVDtwXjhzXzV5ZDaDaziefjutiT3Gm0LWp0XsuEv8xE/+xlCsCySdAAAAFklEQVR4AQELAPT/AO7bl1MQACRorO4cdQTqnFFEXAAAAABJRU5ErkJggg==")
-bitmaps["pBMSmoothie"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABgAAAABBAMAAAA2gHOYAAAAMFBMVEVKRDlKRTlYTjpjVjtvXjh1YDV2YTV5YzeNcjmkgzywiz3PokTotUr0vk36w0/+xlDRVtQJAAAAGElEQVR4AQENAPL/AP7JcxAAAAACRWir3x4xBISoIvpcAAAAAElFTkSuQmCC")
-bitmaps["pBMBearBrown"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAAwAAAABBAMAAAAYxVIKAAAAD1BMVEUwLi1STEihfVWzpZbQvKTt7OCuAAAAEklEQVR4AQEHAPj/ACJDEAE0IgLvAM1oKEJeAAAAAElFTkSuQmCC")
-bitmaps["pBMBearBlack"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAA4AAAABBAMAAAAcMII3AAAAFVBMVEUwLi1TTD9lbHNmbXN5enW5oXHQuYJDhTsuAAAAE0lEQVR4AQEIAPf/ACNGUQAVZDIFbwFmjB55HwAAAABJRU5ErkJggg==")
-bitmaps["pBMBearPanda"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAABBAMAAAAlVzNsAAAAGFBMVEUwLi1VU1G9u7m/vLXAvbbPzcXg3dfq6OXkYMPeAAAAFElEQVR4AQEJAPb/AENWchABJ2U0CO4B3TmcTKkAAAAASUVORK5CYII=")
-bitmaps["pBMBearPolar"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAA4AAAABBAMAAAAcMII3AAAAElBMVEUwLi1JSUqOlZy0vMbY2dnc3NtuftTJAAAAE0lEQVR4AQEIAPf/AFVDIQASNFUFhQFVdZ1AegAAAABJRU5ErkJggg==")
-bitmaps["pBMBearGummy"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAA4AAAABBAMAAAAcMII3AAAAFVBMVEWYprGDrKWisd+hst+ctNtFyJ4xz5uqDngAAAAAE0lEQVR4AQEIAPf/ACNAFWZRBDIFqwFmOuySwwAAAABJRU5ErkJggg==")
-bitmaps["pBMBearScience"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAA4AAAABBAMAAAAcMII3AAAAFVBMVEUwLi1TTD+zjUy0jky8l1W5oXHevny+g95vAAAAE0lEQVR4AQEIAPf/ACNGUQAVZDIFbwFmjB55HwAAAABJRU5ErkJggg==")
-bitmaps["pBMBearMother"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAABBAMAAAAlVzNsAAAAJFBMVEVBNRlDNxtTRid8b0avoG69r22+sG7Qw4PRw4Te0Jbk153m2Z5VNHxxAAAAFElEQVR4AQEJAPb/AFVouTECSnZVDPsCv+2QpmwAAAAASUVORK5CYII=")
+﻿; How far the character has walked, from the speed that the buffs give at each moment. For walks only, see modules\walking.ahk, which sets
+; base_movespeed and movespeed_gear (see Stride.ahk) and offsetY.
+#Include "BuffNumber.ahk"
+#Include "BuffStrips.ahk" ; bitmaps: one row out of the picture of each buff that changes the speed
 
 offsetY := 0
 LookTime := AwayTime := 0 ; seconds that AiWalk.ahk spent looking during a walk (the keys stay down), and away from the path to fetch a token
 
-Walk(n, hasteCap:=0, watch:=0)
-{
-	;hasteCap values > 0 will cause all haste values lower than it to be treated as no haste but haste values above it will be treated as the cap value.
-	;In otherwords, no haste compensation up to the cap and then 100% compensation after that.
-	;watch: a function that is given the tiles done so far and returns 1 to stop
-	static freq := 0, init := DllCall("QueryPerformanceFrequency", "Int64*", &freq) ; obtain frequency on first execution
+; comes back when this many tiles are walked.
+; hasteCap: so many times of Haste don't count. watch: a function that is given the tiles done so far and returns 1 to stop
+Walk(tiles, hasteCap := 0, watch := 0) {
+	Stride.Go(tiles, () => SpeedNow(hasteCap), watch, Others)
 
-	global LookTime, AwayTime
-	d := freq // 8, l := n * freq * 4, LookTime := AwayTime := 0 ; 4 studs in a tile
-
-	d += (v := DetectMovespeed(&s, &f, hasteCap)) * Max(0, f - s - AwayTime * freq), last := f, AwayTime := 0
-	while (d < l)
-	{
-		; rest between readings instead of reading the screen without a break. The last 30 ms are read continuously, to stop on the spot
-		if ((left := (l - d) / v * 1000 / freq) > 30)
-		{
-			; how long this takes is measured anyway, so it needn't be exact to the microsecond, which would keep the processor busy
-			DllCall("Winmm.dll\timeBeginPeriod", "UInt", 1), DllCall("Sleep", "UInt", Ceil(Min(10, left - 30))), DllCall("Winmm.dll\timeEndPeriod", "UInt", 1)
-		}
-		prev := v, v := DetectMovespeed(&s, &f, hasteCap)
-		; a token can be fetched at any moment, also in the middle of the reading: that time is taken off exactly
-		time := Max(0, f - last - AwayTime * freq), last := f
-		if (time > freq // 10 + LookTime * freq) ; the walk was paused, or the PC stalled: only count the reading itself
-			time := Max(0, Min(time, f - s - AwayTime * freq)) + LookTime * freq ; and the look for tokens, as the keys were down meanwhile
-		LookTime := AwayTime := 0
-		d += (prev + v) / 2 * time
-		if (watch && watch(d / freq / 4))
-			return
+	Others(&busy, &away) {
+		global LookTime, AwayTime
+		busy := LookTime * 1000, away := AwayTime * 1000, LookTime := AwayTime := 0
 	}
 }
 
-DetectMovespeed(&s, &f, hasteCap:=0)
-{
-	DllCall("QueryPerformanceCounter", "Int64*", &s := 0)
-	
-	global hasty_guard, gifted_hasty, base_movespeed, bitmaps, offsetY
-	
-	; check roblox window exists
+; the speed in studs a second, 0 when the game is gone
+SpeedNow(hasteCap := 0) {
+	static row := 0
 	GetRobloxClientPos()
-	if (windowWidth = 0)
-		return (DllCall("QueryPerformanceCounter", "Int64*", &f := 0), 10000000) ; large number to break walk loop
-	
-	; get screen bitmap of buff area from client window. The picture is kept and drawn over each time, and GDI+ reads it in place
-	static width := 0, chdc := 0, hbm := 0, obm := 0, pBMArea := 0, bits := 0
-	if (windowWidth != width)
-	{
-		if width
-			Gdip_DisposeImage(pBMArea), SelectObject(chdc, obm), DeleteObject(hbm), DeleteDC(chdc)
-		width := windowWidth, chdc := CreateCompatibleDC()
-		info := Buffer(40, 0), NumPut("UInt", 40, "Int", width, "Int", -30, "UShort", 1, "UShort", 32, info) ; negative height: top row first
-		hbm := DllCall("CreateDIBSection", "Ptr", chdc, "Ptr", info, "UInt", 0, "Ptr*", &bits, "Ptr", 0, "UInt", 0, "Ptr"), obm := SelectObject(chdc, hbm)
-		DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", width, "Int", 30, "Int", width * 4, "Int", 0x22009, "Ptr", bits, "Ptr*", &pBMArea := 0)
-	}
-	hhdc := GetDC()
-	BitBlt(chdc, 0, 0, windowWidth, 30, hhdc, windowX, windowY+offsetY+48)
-	ReleaseDC(hhdc)
-	DllCall("GdiFlush") ; the drawing must be finished before the pixels are read
-	
-	haste := ReadHaste(bits, windowWidth, &coconut_haste)
-	
-	; find other movespeed affecting buffs (haste+, bear, oil, super smoothie)
-	haste_plus := (Gdip_ImageSearch(pBMArea, bitmaps["pBMHastePlus"], , , 25, , 27, , , 2) = 1) ; SearchDirection 2 is faster for on/off
-	oil := (Gdip_ImageSearch(pBMArea, bitmaps["pBMOil"], , , 25, , 27, 4, , 2) = 1)
-	smoothie := (Gdip_ImageSearch(pBMArea, bitmaps["pBMSmoothie"], , , 25, , 27, 4, , 2) = 1)
-	bear := 0
-	for v in ["Brown","Black","Panda","Polar","Gummy","Science","Mother"]
-	{
-		if (Gdip_ImageSearch(pBMArea, bitmaps["pBMBear" v], , , 25, , 27, 8, , 2) = 1)
-		{
-			bear := 1
+	if !windowWidth
+		return 0
+	if (!row || row.width != windowWidth)
+		row := BuffRow(windowWidth)
+	row.Take(windowX, windowY + offsetY + 48)
+	buffs := {haste: Max(0, ReadHaste(row.dots, row.width, &coconut) - hasteCap), coconut: coconut, bear: 0}
+	buffs.hastePlus := row.Has("pBMHastePlus", 0), buffs.oil := row.Has("pBMOil", 4), buffs.smoothie := row.Has("pBMSmoothie", 4)
+	for bear in ["Brown", "Black", "Panda", "Polar", "Gummy", "Science", "Mother"]
+		if (buffs.bear := row.Has("pBMBear" bear, 8))
 			break
-		}
+	return Stride.Speed({bare: base_movespeed, gear: movespeed_gear}, buffs)
+}
+
+; the lower 30 rows of the small buff pictures. The same piece of memory is used again and again, and GDI+ looks at it in place
+class BuffRow {
+	__New(width) {
+		this.width := width, this.dc := CreateCompatibleDC()
+		head := Buffer(40, 0), NumPut("UInt", 40, "Int", width, "Int", -30, "UShort", 1, "UShort", 32, head) ; -30: the top row first
+		this.dib := DllCall("CreateDIBSection", "Ptr", this.dc, "Ptr", head, "UInt", 0, "Ptr*", &dots := 0, "Ptr", 0, "UInt", 0, "Ptr")
+		this.dots := dots, this.before := SelectObject(this.dc, this.dib)
+		DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", width, "Int", 30, "Int", width * 4, "Int", 0x22009, "Ptr", dots, "Ptr*", &bitmap := 0)
+		this.bitmap := bitmap
 	}
-	; use movespeed formula on obtained values
-	v := ((base_movespeed + (coconut_haste ? 10 : 0) + (bear ? 4 : 0)) * (hasty_guard ? 1.1 : 1) * (gifted_hasty ? 1.15 : 1) * (1 + max(0, haste-hasteCap)*0.1) * (haste_plus ? 2 : 1) * (oil ? 1.2 : 1) * (smoothie ? 1.25 : 1))
-	
-	return (DllCall("QueryPerformanceCounter", "Int64*", &f := 0), v)
+	__Delete() => (Gdip_DisposeImage(this.bitmap), SelectObject(this.dc, this.before), DeleteObject(this.dib), DeleteDC(this.dc))
+
+	Take(x, y) {
+		screen := GetDC()
+		BitBlt(this.dc, 0, 0, this.width, 30, screen, x, y)
+		ReleaseDC(screen), DllCall("GdiFlush") ; only now is the picture surely there
+	}
+	Has(name, tolerance) => Gdip_ImageSearch(this.bitmap, bitmaps[name], , , 25, , 27, tolerance, , 2) = 1
 }
 
 /*
@@ -104,7 +60,6 @@ Reads how many times Haste is active from the row of buff icons. Returns 0 (no H
 
 The icons are 38 pixels wide. The lower part of the Haste icon is filled with 0xF0F0F0 for the time that is left, so its bottom row is
 always one line of that colour. The Melody icon has the same background, but a black note where the running figure is grey.
-Written for Diablo Macro on 2026-12-24.
 */
 ReadHaste(bits, width, &coconut)
 {

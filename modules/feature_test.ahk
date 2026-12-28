@@ -163,12 +163,12 @@ dm_FeatureTest(){
 
 			case "plant":
 				global PlanterName1, PlanterField1, PlanterHarvestNow1
-				placed := ba_placePlanter(step[3], [step[2]], 1)
+				placed := dm_PlacePlanter(step[2], step[3], 1)
 				Report(line, "placing returned " placed ", last status: " state ": " StrReplace(objective, "`n", " "), Round((A_TickCount - start) / 1000))
-				if (placed != 1)
+				if (placed != "placed")
 					return ""
 				PlanterName1 := step[2], PlanterField1 := step[3], PlanterHarvestNow1 := 1
-				return "harvesting returned " ba_harvestPlanter(1) ", last status: " state ": " StrReplace(objective, "`n", " ")
+				return "harvesting returned " dm_FetchPlanter(1) ", last status: " state ": " StrReplace(objective, "`n", " ")
 
 			case "reset":
 				HiveConfirmed := 0

@@ -22,9 +22,13 @@ class Trails {
 		, "SuperCat", [["L 1.25*size, F 7*size, L 1.25*size, B 7*size, L 1.25*size, F 7*size, L 1.25*size, B 7*size"]
 			, ["R 1.25*size, F 7*size, R 1.25*size, B 7*size, R 1.25*size, F 7*size, R 1.25*size, B 7*size"]]
 		, "e_lol", ["L 2.4*reps+1.2, B 5*size", ["R 1.2, F 5*size, R 1.2, B 5*size"], "R 1.2, F 5*size", ["B 5*size, L 1.2, F 5*size, L 1.2"], "R 2.4*reps"]
+		; for Pine Tree, always the same size: the same three rows in four directions, one after the other, so the bees stay on one place and every flower in it has its turn
+		, "Kettle", [Trails.Rows("F", "B", "L", "R"), Trails.Rows("FR", "BL", "FL", "BR"), Trails.Rows("R", "L", "F", "B"), Trails.Rows("FL", "BR", "BL", "FR")]
 		; two loops side by side and a ring around the middle, then all of it mirrored. Every repetition is larger
 		, "Auryn", [[Trails.Eight("L", "R") ", " Trails.Eight("R", "L")]])
 
+	; three rows of six tiles, three apart. ahead and back: across the rows; left and right: along them
+	static Rows(ahead, back, left, right) => ahead " 3, " left " 3, " right " 6, " back " 3, " left " 6, " back " 3, " right " 6, " ahead " 3, " left " 3"
 	static Eight(a, b) {
 		text := "Fa ~1.4u, a 0.6u, Ba ~1.4u, Bb ~1.4u, b 0.6u, Fb ~1.4u, Fb ~1.4u, b 0.6u, Bb ~1.4u, Ba ~1.4u, a 0.6u, Fa ~1.4u"
 			. ", F 3.2u, a 1.3u, Ba ~1.9u, B 2.6u, Bb ~1.9u, b 2.6u, Fb ~1.9u, F 2.6u, Fa ~1.9u, a 1.3u, B 3.2u"

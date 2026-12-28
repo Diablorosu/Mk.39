@@ -30,6 +30,7 @@ class OwnPictures
 			left := Max(0, x - 40), top := Max(0, y - 30), right := Min(sw, x + w + 40), bottom := Min(sh, y + h + 30)
 			cut := Gdip_CloneBitmapArea(screen, left, top, right - left, bottom - top)
 			Gdip_SaveBitmapToFile(cut, this.Folder "\" id "-" have ".png"), Gdip_DisposeImage(cut)
+			this.Pack(id "-" have)
 			this.Kept++
 			FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss") "|" id "-" have "|" this.NameOf(needle) "|" w "x" h "|" x - left "," y - top "|"
 				x "," y "|" sw "x" sh "|" A_ScriptName "`n", this.Folder "\list.txt", "UTF-8")
@@ -51,6 +52,16 @@ class OwnPictures
 		Loop Files this.Folder "\*.png"
 			if RegExMatch(A_LoopFileName, "^(\w+)-(\d)\.png$", &m)
 				this.Names[m[1]] := Max(this.Names.Get(m[1], 0), Integer(m[2])), this.Kept++
+		if (this.Kept && !FileExist(this.Folder "\all.bin"))
+			Loop Files this.Folder "\*.png"
+				this.Pack(SubStr(A_LoopFileName, 1, -4))
+	}
+
+	; all of them once more in one file, which is quicker to copy: a line "name|bytes", then the picture
+	static Pack(name)
+	{
+		bytes := FileRead(this.Folder "\" name ".png", "RAW"), file := FileOpen(this.Folder "\all.bin", "a", "UTF-8-RAW")
+		file.Write(name "|" bytes.Size "`n"), file.RawWrite(bytes), file.Close()
 	}
 
 	; the size of a picture and a number made from its pixels: the same in every script and every run

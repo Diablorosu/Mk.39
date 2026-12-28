@@ -1,633 +1,447 @@
 ﻿/*
-Diablo Macro
-This file is based on Natro Macro v1.1.2 (https://github.com/NatroTeam/NatroMacro), Copyright (C) Natro Team.
-Modified for Diablo Macro on 2026-12-23; see CHANGES.md.
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
+Diablo Macro - boosts: the field boosters, the Wind Shrine, the Sticker Stack, and holding a boost in the gathering field with dice and
+glitter ("Auto Field Boost"). When something can be claimed again is kept in claim_times.ahk.
 */
 
-dm_Boost(){
-	if(dm_NightInterrupt() || dm_MondoInterrupt())
+dm_Boost() {
+	global QuestBoostCheck, QuestGatherField
+	if (dm_NightInterrupt() || dm_MondoInterrupt())
 		return
-
 	dm_StickerStack()
-
-	if ((QuestBoostCheck = 0) && QuestGatherField && (QuestGatherField != "None"))
+	; while there is a field to gather in for a quest, boosts wait, unless the player wants them then too
+	if (!QuestBoostCheck && QuestGatherField && QuestGatherField != "None")
 		return
-	try
-		if (dm_PBoost() = 1)
-			return
 	dm_shrine()
 	dm_toAnyBooster()
 }
-dm_StickerStack(){
-	global StickerStackCheck, LastStickerStack, StickerStackItem, StickerStackMode, StickerStackTimer, StickerStackHive, StickerStackCub, StickerStackVoucher, SC_E, bitmaps
 
-	if (StickerStackCheck && (nowUnix()-LastStickerStack)>StickerStackTimer) {
-		loop 2 {
-			dm_Reset()
-			dm_setStatus("Traveling", "Sticker Stack" ((A_Index > 1) ? " (Attempt 2)" : ""))
-
-			dm_gotoCollect("stickerstack")
-			GetRobloxClientPos()
-
-			searchRet := dm_imgSearch("e_button.png",30,"high")
-			if (searchRet[1] && dm_OnCooldown(1)) ; found, but not ready yet
-				break
-			If (searchRet[1] = 0) {
-				dm_SendInput "{" SC_E " down}"
-				Sleep 100
-				dm_SendInput "{" SC_E " up}"
-				sleep 500 ;//todo: wait for GUI with timeout instead of fixed time
-
-				; detect stack boost time
-				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-275 "|" windowY+4*windowHeight//10 "|550|220")
-				if (time := StackTime(pBMScreen, bitmaps["stickerstackdigits"])) {
-					dm_setStatus("Detected", "Stack Boost Time: " hmsFromSeconds(time))
-					if (StickerStackMode = 0)
-						StickerStackTimer := time
-				}
-				else {
-					dm_setStatus("Warning", "Stack Boost time not readable, using " hmsFromSeconds(StickerStackTimer))
-					try DirCreate("settings\diagnostics"), Gdip_SaveBitmapToFile(pBMScreen, "settings\diagnostics\sticker_stack.png")
-				}
-
-				; check if sticker is available to donate
-				if (InStr(StickerStackItem, "Sticker") && (((Gdip_ImageSearch(pBMScreen, bitmaps["stickernormal"], &pos, , , 275, , 25) = 1) && (stack := "Sticker"))
-					|| ((Gdip_ImageSearch(pBMScreen, bitmaps["stickernormalalt"], &pos, , , 275, , 25) = 1) && (stack := "Sticker"))
-					|| ((StickerStackHive = 1) && (Gdip_ImageSearch(pBMScreen, bitmaps["stickerhive"], &pos, , , 275, , 25) = 1) && (stack := "Hive Skin"))
-					|| ((StickerStackCub = 1) && (Gdip_ImageSearch(pBMScreen, bitmaps["stickercub"], &pos, , , 275, , 25) = 1) && (stack := "Cub Skin"))
-					|| ((StickerStackVoucher = 1) && (Gdip_ImageSearch(pBMScreen, bitmaps["stickervoucher"], &pos, , , 275, , 25) = 1) && (stack := "Voucher")))) {
-					dm_setStatus("Stacking", stack)
-					MouseMove windowX+windowWidth//2-275+SubStr(pos, 1, InStr(pos, ",")-1)+26, windowY+4*windowHeight//10+SubStr(pos, InStr(pos, ",")+1)-10 ; select sticker
-					if (StickerStackMode = 0)
-						StickerStackTimer += 10
-				} else if InStr(StickerStackItem, "Tickets") {
-					dm_setStatus("Stacking", stack := "Tickets")
-					MouseMove windowX+windowWidth//2+105, windowY+4*windowHeight//10-78 ; select tickets
-				} else { ; StickerStackItem = "Sticker", and nosticker was found or error
-					Gdip_DisposeImage(pBMScreen)
-					dm_setStatus("Error", "No Stickers left to stack!`nSticker Stack has been disabled.")
-					StickerStackCheck := 0
-					Sleep 500
-					dm_SendInput "{" SC_E " down}"
-					Sleep 100
-					dm_SendInput "{" SC_E " up}"
-					break
-				}
-				Sleep 100
-				Click
-				Gdip_DisposeImage(pBMScreen)
-
-				i := 0
-				loop 16 {
-					sleep 250
-					pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
-					if (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], &pos, , , , , 2, , 2) = 1) {
-						MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1)-50, windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
-						sleep 150
-						Click
-						sleep 100
-						; voucher separate for aesthetic
-						if ((++i >= 4) && !InStr(stack, "Skin") && !(stack="Voucher")) { ; Yes/No prompt appeared too many times, assume this is not a regular sticker
-							Gdip_DisposeImage(pBMScreen)
-							dm_setStatus("Error", "Yes/No appeared too many times!")
-							Sleep 500
-							dm_SendInput "{" SC_E " down}"
-							Sleep 100
-							dm_SendInput "{" SC_E " up}"
-							break 2
-						}
-					} else if (i > 0) {
-						Gdip_DisposeImage(pBMScreen)
-						break
-					} else if (A_Index = 16) {
-						Gdip_DisposeImage(pBMScreen)
-						dm_setStatus("Error", "No Tickets left to use!`nSticker Stack has been disabled.")
-						StickerStackCheck := 0
-						Sleep 500
-						dm_SendInput "{" SC_E " down}"
-						Sleep 100
-						dm_SendInput "{" SC_E " up}"
-						break 2
-					}
-					Gdip_DisposeImage(pBMScreen)
-				}
-				Sleep 2000
-				dm_SetStatus("Collected", "Sticker Stack")
-				break
-			}
-		}
-		if (StickerStackCheck = 1) {
-			LastStickerStack:=nowUnix()
-			IniWrite LastStickerStack, "settings\dm_config.ini", "Boost", "LastStickerStack"
-			if (StickerStackMode = 0) {
-				MainGui["StickerStackTimer"].Value := StickerStackTimer
-				IniWrite StickerStackTimer, "settings\dm_config.ini", "Boost", "StickerStackTimer"
-			}
-		}
-	}
+dm_PressE() {
+	global SC_E
+	dm_SendInput "{" SC_E " down}"
+	Sleep 100
+	dm_SendInput "{" SC_E " up}"
 }
-dm_shrine(){
-	global GatherFieldBoostedStart, LastGlitter, LastShrine, ShrineCheck, ShrineItem1, ShrineItem2, ShrineAmount1, ShrineAmount2, ShrineIndex1, ShrineIndex2, ShrineRot
-
-	dm_ShrineRotation() ; make sure ShrineRot hasnt changed
-	if (ShrineCheck && (nowUnix()-LastShrine)>3600) { ;1 hour
-		loop 2 {
-			z := A_Index
-			dm_Reset()
-			dm_setStatus("Traveling", "Wind Shrine" ((A_Index > 1) ? " (Attempt 2)" : ""))
-
-			dm_gotoCollect("WindShrine")
-
-			searchRet := dm_imgSearch("e_button.png",30,"high")
-			if (searchRet[1] && dm_OnCooldown()) ; found, but not ready yet
-				break
-			If (searchRet[1] = 0) {
-				dm_SendInput "{" SC_E " down}"
-				Sleep 100
-				dm_SendInput "{" SC_E " up}"
-				Sleep (2000+KeyDelay)
-
-				GetRobloxClientPos(hwnd := GetRobloxHWND())
-				MouseMove windowX+windowWidth//2, windowY+Floor(0.74*windowHeight) - 5 ;dialog
-				sleep 150
-				Click
-				sleep 300
-				Loop {
-					sleep 150
-					pBMScreen := Gdip_BitmapFromScreen(WindowX+Floor(0.515*windowWidth)-250 "|" windowY+Floor(0.535*windowHeight)-100 "|500|300")
-					Donation := %("ShrineItem" ShrineRot)%
-
-					if ((SubStr(Donation, 1, 1) = "=") ? dm_ShrineShows(SubStr(Donation, 2)) : (Gdip_ImageSearch(pBMScreen, Shrine[Donation], , , , , , 2, , 4) > 0 || dm_ShrineShows(Donation))) {
-						sleep 200
-						MouseMove windowX+Floor(0.515*windowWidth)+157, windowY+Floor(0.535*windowHeight)+40 ; add more of x item
-						sleep 150
-						While (A_index < ShrineAmount%ShrineRot%) {
-							Click
-							sleep 35
-						}
-						sleep 300
-						MouseMove windowX+Floor(0.515*windowWidth)-72, windowY+Floor(0.535*windowHeight)+116 ; donate button
-						Gdip_DisposeImage(pBMScreen)
-						sleep 150
-						Click
-						sleep 2000
-						GetRobloxClientPos(hwnd)
-						Loop 500 {
-							pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-50 "|" windowY+2*windowHeight//3 "|100|" windowHeight//3)
-							if (Gdip_ImageSearch(pBMScreen, bitmaps["dialog"], &pos, , , , , 10, , 3) != 1) {
-								Gdip_DisposeImage(pBMScreen)
-								break
-							}
-							Gdip_DisposeImage(pBMScreen)
-							MouseMove windowX+windowWidth//2, windowY+2*windowHeight//3+SubStr(pos, InStr(pos, ",")+1)-15
-							Click
-							sleep 150
-						}
-						sleep 500
-						gatherloot :=
-						(
-							dm_Walk(7, RightKey, FwdKey) "
-							" dm_Walk(10, FwdKey) "
-							" dm_Walk(10, FwdKey, RightKey) "
-							" dm_Walk(7, BackKey) "
-							" dm_Walk(2, RightKey) "
-							" dm_Walk(3.75, BackKey) "
-							" dm_Walk(3, LeftKey) "
-							loop 4 {
-							" dm_Walk(5, LeftKey) "
-							" dm_Walk(1.5, BackKey) "
-							" dm_Walk(5, RightKey) "
-							" dm_Walk(1.5, BackKey) "
-							}
-							loop 2 {
-							" dm_Walk(15, LeftKey) "
-							" dm_Walk(1, FwdKey) "
-							" dm_Walk(15, RightKey) "
-							" dm_Walk(1, FwdKey) "
-							}
-							" dm_Walk(15, LeftKey) "
-							loop 4 {
-							" dm_Walk(1.5, FwdKey) "
-							" dm_Walk(5, RightKey) "
-							" dm_Walk(1.5, FwdKey) "
-							" dm_Walk(5, LeftKey) "
-							}"
-						)
-						dm_createWalk(gatherloot)
-						KeyWait "F14", "D T5 L"
-						KeyWait "F14", "T60 L"
-						dm_endWalk()
-						dm_SetStatus("Collected", "Wind Shrine")
-
-						if (ShrineIndex%ShrineRot% != "Infinite")  {
-							ShrineIndex%shrineRot%-- ;subtract from shrineindex for looping only if its a number
-							MainGui["ShrineData" ShrineRot].Text := "(" ShrineAmount%ShrineRot% ") [" ((ShrineIndex%ShrineRot% = "Infinite") ? "∞" : ShrineIndex%ShrineRot%) "]"
-							IniWrite ShrineIndex%ShrineRot%, "settings\dm_config.ini", "Shrine", "ShrineIndex" ShrineRot
-						}
-						ShrineRot := Mod(ShrineRot, 2) + 1 ; determine Shrinerot
-						dm_ShrineRotation()
-
-						break 2
-					} else {
-						MouseMove windowX+Floor(0.515*windowWidth)+157, WindowY+Floor(0.535*windowHeight)-45
-						sleep 150
-						click
-						Gdip_DisposeImage(pBMScreen)
-						if (A_Index = ((SubStr(Donation, 1, 1) = "=") ? 110 : 60)) {
-							if (z = 2)
-								dm_setStatus("Failed", "Wind shrine")
-							break
-						}
-						sleep 100
-					}
-				}
-			}
-		}
-		LastShrine := nowUnix()
-		IniWrite LastShrine, "settings\dm_config.ini", "Shrine", "LastShrine"
-		IniWrite ShrineRot, "settings\dm_config.ini", "Shrine", "ShrineRot"
-	}
+dm_BoostNote(name, value, part := "Boost") {
+	global
+	global FieldNextBoostedBy, ShrineAmount1, ShrineAmount2, ShrineIndex1, ShrineIndex2 ; names that are only put together elsewhere must be written out once
+	%name% := value
+	IniWrite value, "settings\dm_config.ini", part, name
 }
-dm_ShrineRotation() {
-	global ShrineRot, ShrineItem1, ShrineItem2, ShrineCheck, ShrineIndex1, ShrineIndex2
-	loop {
-		if ((ShrineItem%ShrineRot% != "None" && ShrineItem%ShrineRot% != "") && (ShrineIndex%ShrineRot% = "Infinite" || ShrineIndex%ShrineRot% > 0)) {
-			ShrineCheck := 1
-			IniWrite 1, "settings\dm_config.ini", "Shrine", "ShrineCheck"
+
+;;;;;;;; Sticker Stack
+
+dm_StickerStack() {
+	global
+	if (!StickerStackCheck || nowUnix() - LastStickerStack <= StickerStackTimer)
+		return
+	Loop 2 {
+		dm_Reset()
+		dm_setStatus("Traveling", "Sticker Stack" (A_Index > 1 ? " (Attempt 2)" : ""))
+		dm_gotoCollect("stickerstack")
+		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0) {
+			dm_StackSticker()
 			break
-		} else {
-			ShrineRot := Mod(ShrineRot, 2) + 1
-			if (A_Index = 3) {
-				if (ShrineCheck) {
-					ShrineCheck := 0
-					IniWrite 0, "settings\dm_config.ini", "Shrine", "ShrineCheck"
-					dm_setStatus("Confirmed", "No more items to rotate through. Turning shrine off")
-				}
+		}
+		if dm_OnCooldown(1)
+			break
+	}
+	if !StickerStackCheck ; nothing left to give: it was turned off
+		return
+	dm_BoostNote("LastStickerStack", nowUnix())
+	if !StickerStackMode { ; the time is read from the game
+		MainGui["StickerStackTimer"].Value := StickerStackTimer
+		dm_BoostNote("StickerStackTimer", StickerStackTimer)
+	}
+}
+; in front of the stack: gives a sticker, or tickets
+dm_StackSticker() {
+	global
+	local view, spot, time, given := "", kind, left, top, asked := 0, picture
+	dm_PressE()
+	Sleep 500
+	GetRobloxClientPos()
+	left := windowX + windowWidth // 2 - 275, top := windowY + 4 * windowHeight // 10
+	view := Gdip_BitmapFromScreen(left "|" top "|550|220")
+	if (time := StackTime(view, bitmaps["stickerstackdigits"])) {
+		dm_setStatus("Detected", "Stack Boost Time: " hmsFromSeconds(time))
+		if !StickerStackMode
+			StickerStackTimer := time
+	} else {
+		dm_setStatus("Warning", "Stack Boost time not readable, using " hmsFromSeconds(StickerStackTimer))
+		try DirCreate("settings\diagnostics"), Gdip_SaveBitmapToFile(view, "settings\diagnostics\sticker_stack.png")
+	}
+	; ordinary stickers first; hive skins, cub skins and vouchers only where the player allows them
+	if InStr(StickerStackItem, "Sticker")
+		for kind in [["stickernormal", "Sticker", 1], ["stickernormalalt", "Sticker", 1], ["stickerhive", "Hive Skin", StickerStackHive], ["stickercub", "Cub Skin", StickerStackCub], ["stickervoucher", "Voucher", StickerStackVoucher]]
+			if (kind[3] = 1 && Gdip_ImageSearch(view, bitmaps[kind[1]], &spot, , , 275, , 25) = 1) {
+				given := kind[2], spot := StrSplit(spot, ",")
 				break
 			}
+	Gdip_DisposeImage(view)
+	if (given != "") {
+		MouseMove left + spot[1] + 26, top + spot[2] - 10
+		if !StickerStackMode
+			StickerStackTimer += 10 ; each sticker makes it a little longer
+	} else if InStr(StickerStackItem, "Tickets") {
+		given := "Tickets"
+		MouseMove windowX + windowWidth // 2 + 105, top - 78
+	} else {
+		dm_StackOff("No Stickers left to stack!")
+		return
+	}
+	dm_setStatus("Stacking", given)
+	Sleep 100
+	Click
+	; special ones are asked for several times, ordinary ones not
+	Loop 16 {
+		Sleep 250
+		if dm_Answer("yes") {
+			if (++asked >= 4 && (given = "Sticker" || given = "Tickets")) {
+				dm_setStatus("Error", "Yes/No appeared too many times!")
+				Sleep 500
+				dm_PressE()
+				return
+			}
+		} else if asked
+			break
+	}
+	if !asked {
+		dm_StackOff("No Tickets left to use!")
+		return
+	}
+	Sleep 2000
+	dm_setStatus("Collected", "Sticker Stack")
+}
+dm_StackOff(why) {
+	global StickerStackCheck
+	dm_setStatus("Error", why "`nSticker Stack has been disabled.")
+	StickerStackCheck := 0
+	Sleep 500
+	dm_PressE() ; closes the window
+}
+
+;;;;;;;; Wind Shrine
+
+dm_shrine() {
+	global
+	dm_ShrineRotation()
+	if (!ShrineCheck || nowUnix() - LastShrine <= 3600)
+		return
+	Loop 2 {
+		dm_Reset()
+		dm_setStatus("Traveling", "Wind Shrine" (A_Index > 1 ? " (Attempt 2)" : ""))
+		dm_gotoCollect("WindShrine")
+		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0) {
+			if dm_ShrineGive()
+				break
+			if (A_Index = 2)
+				dm_setStatus("Failed", "Wind shrine")
+		} else if dm_OnCooldown()
+			break
+	}
+	dm_BoostNote("LastShrine", nowUnix(), "Shrine"), dm_BoostNote("ShrineRot", ShrineRot, "Shrine")
+}
+; in front of the shrine: leafs through the items to the wanted one, gives it, and picks up what falls. 1: done
+dm_ShrineGive() {
+	global
+	local item := ShrineItem%ShrineRot%, named := SubStr(item, 1, 1) = "=", x, y, view, spot, there, looks := named ? 110 : 60, hwnd
+	dm_PressE()
+	Sleep 2000 + KeyDelay
+	GetRobloxClientPos(hwnd := GetRobloxHWND())
+	x := windowX + Floor(0.515 * windowWidth), y := windowY + Floor(0.535 * windowHeight)
+	MouseMove windowX + windowWidth // 2, windowY + Floor(0.74 * windowHeight) - 5 ; the text of the shrine
+	Sleep 150
+	Click
+	Sleep 300
+	Loop {
+		Sleep 150
+		if named ; typed by the player: read by its name
+			there := dm_ShrineShows(SubStr(item, 2))
+		else {
+			view := Gdip_BitmapFromScreen(x - 250 "|" y - 100 "|500|300")
+			there := Gdip_ImageSearch(view, Shrine[item], , , , , , 2, , 4) > 0
+			Gdip_DisposeImage(view)
+			there := there || dm_ShrineShows(item)
 		}
+		if there
+			break
+		if (A_Index = looks)
+			return 0
+		MouseMove x + 157, y - 45 ; next item
+		Sleep 150
+		Click
+		Sleep 100
+	}
+	Sleep 200
+	MouseMove x + 157, y + 40 ; one more of it
+	Sleep 150
+	Loop ShrineAmount%ShrineRot% - 1 {
+		Click
+		Sleep 35
+	}
+	Sleep 300
+	MouseMove x - 72, y + 116 ; donate
+	Sleep 150
+	Click
+	Sleep 2000
+	GetRobloxClientPos(hwnd)
+	x := windowX + windowWidth // 2, y := windowY + 2 * windowHeight // 3
+	Loop 500 { ; what the shrine says, until its box is gone
+		view := Gdip_BitmapFromScreen(x - 50 "|" y "|100|" windowHeight // 3)
+		there := Gdip_ImageSearch(view, bitmaps["dialog"], &spot, , , , , 10, , 3) = 1
+		Gdip_DisposeImage(view)
+		if !there
+			break
+		MouseMove x, y + StrSplit(spot, ",")[2] - 15
+		Click
+		Sleep 150
+	}
+	Sleep 500
+	; around the shrine to its right side, then to and fro on the right, in front, and on the left of it
+	dm_createWalk(Legs("fr7 f10 fr10 b9 r2 b1.75 l3  4x(l5 b1.5 r5 b1.5)  2x(l15 f1 r15 f1)  l15  4x(f1.5 r5 f1.5 l5)"))
+	KeyWait "F14", "D T5 L"
+	KeyWait "F14", "T60 L"
+	dm_endWalk()
+	dm_setStatus("Collected", "Wind Shrine")
+	if (ShrineIndex%ShrineRot% != "Infinite") {
+		dm_BoostNote("ShrineIndex" ShrineRot, ShrineIndex%ShrineRot% - 1, "Shrine")
+		MainGui["ShrineData" ShrineRot].Text := "(" ShrineAmount%ShrineRot% ") [" ShrineIndex%ShrineRot% "]"
+	}
+	ShrineRot := 3 - ShrineRot
+	dm_ShrineRotation()
+	return 1
+}
+; two items take turns. Goes on to the other one when this one is used up, and turns the shrine off when both are
+dm_ShrineRotation() {
+	global
+	Loop 2 {
+		if (ShrineItem%ShrineRot% != "None" && ShrineItem%ShrineRot% != "" && (ShrineIndex%ShrineRot% = "Infinite" || ShrineIndex%ShrineRot% > 0)) {
+			dm_BoostNote("ShrineCheck", 1, "Shrine")
+			return
+		}
+		ShrineRot := 3 - ShrineRot
+	}
+	if ShrineCheck {
+		dm_BoostNote("ShrineCheck", 0, "Shrine")
+		dm_setStatus("Confirmed", "No more items to rotate through. Turning shrine off")
 	}
 }
-dm_toAnyBooster(){	
-	global LastBooster
 
-	; prioritise coconut every 4 hours if enabled
-	if((BoostChaserCheck && CoconutBoosterCheck && CoconutDisCheck) && (BoosterCooldown("coconut") && LastBoosterCheck()))
+;;;;;;;; field boosters
+
+; Goes to one booster when the last boost is long enough ago. They take turns in the chosen order, so that one that is ready early doesn't
+; keep the others from their turn. Quests can ask for the red or blue one
+dm_toAnyBooster() {
+	global
+	static before := ""
+	local list := [], name, one, at := 0, coconut := BoostChaserCheck && CoconutBoosterCheck && CoconutDisCheck
+	if (nowUnix() - Max(LastBlueBoost, LastRedBoost, LastMountainBoost, coconut ? LastCoconutDis : 1) <= FieldBoosterMins * 60)
+		return
+	if (coconut && dm_ClaimReady("CoconutDis")) {
 		dm_updateAction("Booster"), dm_toBooster("coconut")
-
-	; other
-	eligible := [], available := 0
-	while(A_Index < 4 && (FieldBooster%A_Index%!="none" || QuestBlueBoost || QuestRedBoost))
-	{
-		i := A_Index
-		for name in ["Red", "Blue", "Mountain"]
-		{
-			if (FieldBooster%i% = name) || ((name = "Red" || name = "Blue") && Quest%name%Boost)
-			{
-				loop 2
-					if eligible.Length >= A_Index && eligible[A_Index][1] = name
-						continue 2
-
-				if BoosterCooldown(name) && LastBoosterCheck() 
-					eligible.Push([name, "available"]), available++ 
-				else
-					eligible.Push([name, "unavailable"])
-			}
+		return
+	}
+	Add(name) {
+		for one in list
+			if (one = name)
+				return
+		list.Push(name)
+	}
+	Loop 3 {
+		if (FieldBooster%A_Index% = "None")
+			break
+		Add(StrTitle(FieldBooster%A_Index%))
+	}
+	if QuestRedBoost
+		Add("Red")
+	if QuestBlueBoost
+		Add("Blue")
+	for one in list
+		if (one = before)
+			at := A_Index
+	Loop list.Length {
+		name := list[Mod(at + A_Index - 1, list.Length) + 1]
+		if dm_ClaimReady(name "Boost") {
+			before := name
+			dm_updateAction("Booster"), dm_toBooster(StrLower(name))
+			return
 		}
 	}
-	; ensure rotation through all available boosters, even if earlier one comes off cool-down
-	if available > 0
-	{
-		loop 1 
-		{
-			if IsSet(LastBooster) 
-			{
-				loop eligible.Length
-				{
-					i := A_Index
-					if eligible[i][1] = LastBooster 
-					{
-						loop eligible.Length
-						{
-							i := (i < eligible.Length) ? i+1 : 1
-							if eligible[i][2] = "available"
-							{
-								next := eligible[i][1] 
-								break 3
-							}
-						}
-						break 
-					}
-				}
-			}
-			; otherwise default to first available, for session start and as failsafe
-			loop eligible.Length 
-				if eligible[A_Index][2] = "available" 
-				{
-					next := eligible[A_Index][1]
-					break 2
-				}
-		}
-		LastBooster := next	
-		dm_updateAction("Booster"), dm_toBooster(next)
-	}
-	LastBoosterCheck() => ((nowUnix()-max(LastBlueBoost, LastRedBoost, LastMountainBoost, (BoostChaserCheck && CoconutBoosterCheck && CoconutDisCheck) ? LastCoconutDis : 1))>(FieldBoosterMins*60))
-	BoosterCooldown(booster) => dm_ClaimReady(booster = "coconut" ? "CoconutDis" : booster "Boost")
 }
-dm_toBooster(location){
-	global LastBlueBoost, LastRedBoost, LastMountainBoost, LastCoconutDis, RecentFBoost
-	static blueBoosterFields:=["Pine Tree", "Bamboo", "Blue Flower", "Stump"], redBoosterFields:=["Rose", "Strawberry", "Mushroom", "Pepper"], mountainBoosterfields:=["Cactus", "Pumpkin", "Pineapple", "Spider", "Clover", "Dandelion", "Sunflower"], coconutBoosterfields:=["Coconut"]
-	
-	claim := (location = "coconut") ? "CoconutDis" : StrTitle(location) "Boost", dm_ClaimResult(claim, "")
+
+; to a booster ("blue", "red", "mountain", or "coconut"), uses it, and looks which field it has boosted
+dm_toBooster(which) {
+	global
+	local claim := (which = "coconut") ? "CoconutDis" : StrTitle(which) "Boost", field, booster
+	dm_ClaimResult(claim, "")
 	Loop 2 {
 		dm_Reset(0)
-		dm_setStatus("Traveling", ((location="Mountain") ? "Mountain Top Booster" : StrTitle(location) " Field Booster") . ((A_Index=2) ? " (Attempt 2)" : ""))
-		(location="coconut") ? (dm_gotoCollect("coconutdis")) : (dm_gotoBooster(location))
-		if (dm_imgSearch("e_button.png",30,"high")[1] = 0) {
-			dm_SendInput "{" SC_E " down}"
-			Sleep 100
-			dm_SendInput "{" SC_E " up}"
-			dm_ClaimDone(claim)
-			Sleep 1000
-			
-			dm_createWalk((location = "mountain") ? dm_Walk(8, LeftKey) : (location = "red") ? dm_Walk(8, BackKey) : dm_Walk(8, RightKey))
-			KeyWait "F14", "D T5 L"
-			KeyWait "F14", "T10 L"
-			dm_endWalk()
-			if location = "red"
-				dm_Move(2000*round(18/MoveSpeedNum, 3), FwdKey, RightKey) ; red needs additional steps to avoid the leaderboard area
-			Loop 10 {
-				for k,v in %location%BoosterFields {
-					if dm_fieldBoostCheck(v, 1)
-					{
-						dm_setStatus("Boosted", v), RecentFBoost := v
-						break 2
-					}
-
-				}
-				
-				sleep 200
-				If A_Index = 10 
-					dm_setStatus("Failed", "Could not find field boost!")
-			} 
+		dm_setStatus("Traveling", ((which = "mountain") ? "Mountain Top Booster" : StrTitle(which) " Field Booster") (A_Index = 2 ? " (Attempt 2)" : ""))
+		(which = "coconut") ? dm_gotoCollect("coconutdis") : dm_gotoBooster(which)
+		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0)
 			break
-		}
-		else if dm_ClaimBlocked(claim)
-			break
-		else if (A_Index = 2)
+		if dm_ClaimBlocked(claim)
+			return
+		if (A_Index = 2) {
 			dm_ClaimEnd(claim)
-	}
-}
-
-;;;;;;;;; START AFB
-dm_AutoFieldBoost(fieldName){
-	global FieldBooster, AFBrollingDice, AFBuseGlitter, AFBuseBooster, serverStart, AutoFieldBoostActive
-		, FieldLastBoosted, FieldLastBoostedBy, FieldBoostStacks, AutoFieldBoostRefresh, AFBHoursLimitEnable
-		, AFBHoursLimit, AFBFieldEnable, AFBDiceEnable, AFBGlitterEnable, MainGui, AFBGui
-		, LastBlueBoost, LastRedBoost, LastMountainBoost
-
-	if(not AutoFieldBoostActive)
-		return
-	if(AFBHoursLimitEnable && (nowUnix()-serverStart)>(AFBHoursLimit*60*60)){
-		MainGui["AutoFieldBoostButton"].Text := "Auto Field Boost`n[OFF]"
-		try AFBGui["AutoFieldBoostActive"].Value := 0
-		IniWrite AutoFieldBoostActive := 0, "settings\dm_config.ini", "Boost", "AutoFieldBoostActive"
-		return
-	}
-
-	if(not AFBrollingDice && ((nowUnix()-FieldLastBoosted)>(AutoFieldBoostRefresh*60) || (nowUnix()-FieldLastBoosted)<0)){ ;refresh period exceeded
-		;check for field boost stack reset
-		if((nowUnix()-FieldLastBoosted)>=(15*60)){ ;longer than 15 mins since last boost buff
-			IniWrite FieldBoostStacks:=0, "settings\dm_config.ini", "Boost", "FieldBoostStacks"
-			IniWrite FieldLastBoostedBy:="None", "settings\dm_config.ini", "Boost", "FieldLastBoostedBy"
+			return
 		}
-		;free booster first
-		if(AFBFieldEnable){
-			;determine which booster applies
-			if((booster := FieldBooster[StrLower(fieldName)].booster)!="none") {
-				boosterTimer := Last%booster%Boost
-				if (nowUnix() - boosterTimer > 2700){
-					AFBuseBooster:=1
-				}
+	}
+	dm_PressE()
+	dm_ClaimDone(claim)
+	Sleep 1000
+	; out of the booster's light, where the buffs can be read; the red one stands under the list of players
+	dm_createWalk(Legs((which = "mountain") ? "l8" : (which = "red") ? "b8 fr9" : "r8"))
+	KeyWait "F14", "D T5 L"
+	KeyWait "F14", "T10 L"
+	dm_endWalk()
+	Loop 10 {
+		for field, booster in FieldBoosters()
+			if ((which = "coconut" ? field = "coconut" : booster[1] = which) && dm_fieldBoostCheck(field, 1)) {
+				RecentFBoost := StrTitle(field)
+				dm_setStatus("Boosted", RecentFBoost)
+				return
 			}
-		}
-		;dice next
-		if(AFBDiceEnable && not AFBrollingDice && (FieldLastBoostedBy="none" || FieldLastBoostedBy="glitter" || FieldLastBoostedBy="bbooster" || FieldLastBoostedBy="rbooster" || FieldLastBoostedBy="mbooster"
-			|| (FieldLastBoostedBy="dice" && not AFBGlitterEnable))) {
-			AFBrollingDice:=1
-			dm_setStatus(0, "Boosting Field: Dice")
-		}
-		;glitter next
-		if(AFBGlitterEnable && not AFBrollingDice && (FieldLastBoostedBy="none" || FieldLastBoostedBy="dice" || FieldLastBoostedBy="bbooster" || FieldLastBoostedBy="rbooster" || FieldLastBoostedBy="mbooster")) {
-			dm_setStatus(0, "Boosting Field: Glitter")
-			AFBuseGlitter:=1
-		}
-
-	} else { ;refresh period NOT exceeded
-		return
+		Sleep 200
 	}
+	dm_setStatus("Failed", "Could not find field boost!")
 }
-dm_fieldBoostCheck(fieldName, variant:=0){
 
-	GetRobloxClientPos(hwnd:=GetRobloxHWND())
-	; often called for one field after the other: they all look at the same picture of the buffs, as long as it is fresh
-	static view := 0, taken := 0
+; Is there a boost for a field among the buffs? Winds boost fields too, with the same picture on a grey ground; the one of boosters, dice and
+; glitter is yellow. `variant`: which picture of the field
+dm_fieldBoostCheck(field, variant := 0) {
+	global windowX, windowY, windowWidth, bitmaps
+	static view := 0, taken := 0, size := 38
+	local hwnd := GetRobloxHWND(), top, x, picture := bitmaps["boost"][StrReplace(field, " ") variant], spread := (variant = 0 || variant = 1) ? 35 : 50
+	GetRobloxClientPos(hwnd)
 	top := windowY + GetYOffset(hwnd) + 36
+	; often asked for one field after the other: one look at the screen serves for a quarter of a second
 	if (!view || A_TickCount - taken > 250 || view.x != windowX || view.y != top || view.w != windowWidth)
-		view := dm_Picture(windowX, top, windowWidth, 38), taken := A_TickCount
-	pBMScreen := view.bitmap
-	loop Floor(windowWidth/38) ; flooring because you won't have half of an icon
-	{ 
-		ico:=(A_Index-1)*38
-		if (Gdip_ImageSearch(pBMScreen, bitmaps["boost"][StrReplace(fieldName, " ") variant],,ico,,ico+38,,(variant=1 || variant=0) ? 35 : 50)) ; testing tighter variation
-		{ ; check with original 30 not 35
-			p:=view.Color(ico+windowX, top+37)
-			if ((p & 0xFF0000 >= 0xa60000) && (p & 0xFF0000 <= 0xcf0000)) ; a6b2b8-blackBG|cfdbe1-whiteBG
-			&& ((p & 0x00FF00 >= 0x00b200) && (p & 0x00FF00 <= 0x00db00))
-			&& ((p & 0x0000FF >= 0x0000b8) && (p & 0x0000FF <= 0x0000e1))
-				continue ; winds: keep searching, winds and booster may both have boosted the field
-			else if ((p & 0xFF0000 >= 0xb80000) && (p & 0xFF0000 <= 0xe10000)) ; b8a43a-blackBG|e1cd63-whiteBG
-				&& ((p & 0x00FF00 >= 0x00a400) && (p & 0x00FF00 <= 0x00cd00))
-				&& ((p & 0x0000FF >= 0x00003a) && (p & 0x0000FF <= 0x000063)) 
-					return 1 ; booster
-		}
+		view := dm_Picture(windowX, top, windowWidth, size), taken := A_TickCount
+	Loop windowWidth // size {
+		x := (A_Index - 1) * size
+		if (Gdip_ImageSearch(view.bitmap, picture, , x, , x + size, , spread) && dm_NearColour(view.Color(windowX + x, top + size - 1), 0xCCB84E, 21))
+			return 1
 	}
 	return 0
-
 }
-dm_fieldBoostBooster(){
-	global CurrentField, FieldBooster, AFBuseBooster, FieldLastBoosted, FieldBoostStacks, FieldLastBoostedBy, FieldNextBoostedBy, AFBFieldEnable, AFBDiceEnable, AFBGlitterEnable, FieldBoostStacks
-	if (!AFBuseBooster)
+dm_NearColour(colour, other, by) {
+	Loop 3 {
+		if (Abs((colour & 255) - (other & 255)) > by)
+			return 0
+		colour >>= 8, other >>= 8
+	}
+	return 1
+}
+
+;;;;;;;; Auto Field Boost: the gathering field stays boosted. A boost lasts 15 minutes and each further one within that time adds a stack,
+; so it is renewed by the booster of the field, dice, and glitter in turns
+
+dm_BoosterOf(field) {
+	for name, booster in FieldBoosters()
+		if (name = field)
+			return {name: booster[1], stacks: booster[2], by: (booster[1] = "none") ? "" : SubStr(booster[1], 1, 1) "booster"}
+	return {name: "none", stacks: 0, by: ""}
+}
+; decides at the hive and while gathering whether it is time, and with what
+dm_AutoFieldBoost(field) {
+	global
+	local since := nowUnix() - FieldLastBoosted, booster := dm_BoosterOf(field)
+	if !AutoFieldBoostActive
 		return
-	AFBuseBooster:=0
+	if (AFBHoursLimitEnable && nowUnix() - serverStart > AFBHoursLimit * 3600) {
+		dm_FieldBoostOff()
+		return
+	}
+	if (AFBrollingDice || (since >= 0 && since <= AutoFieldBoostRefresh * 60))
+		return
+	if (since >= 900) ; it ran out, so the next one starts anew
+		dm_BoostNote("FieldBoostStacks", 0), dm_BoostNote("FieldLastBoostedBy", "None")
+	if (AFBFieldEnable && booster.name != "none" && nowUnix() - Last%booster.name%Boost > 2700)
+		AFBuseBooster := 1
+	; dice and glitter each have a pause of their own, so they take turns when both are allowed
+	if (AFBDiceEnable && (FieldLastBoostedBy != "dice" || !AFBGlitterEnable)) {
+		AFBrollingDice := 1
+		dm_setStatus(0, "Boosting Field: Dice")
+	} else if (AFBGlitterEnable && FieldLastBoostedBy != "glitter") {
+		AFBuseGlitter := 1
+		dm_setStatus(0, "Boosting Field: Glitter")
+	}
+}
+dm_FieldBoostOff() {
+	global
+	try AFBGui["AutoFieldBoostActive"].Value := 0
+	MainGui["AutoFieldBoostButton"].Text := "Auto Field Boost`n[OFF]"
+	dm_BoostNote("AutoFieldBoostActive", 0)
+}
+; one of dice and glitter has reached its limit
+dm_FieldBoostUsedUp(which) {
+	global
+	try AFBGui[which].Value := 0
+	dm_BoostNote(which, 0)
+	if (!AFBDiceEnable && !AFBGlitterEnable)
+		dm_FieldBoostOff()
+}
+; the field has its boost: note by what, and what comes next
+dm_FieldBoosted(by, stacks) {
+	global
+	local booster := dm_BoosterOf(CurrentField), ready, next
+	dm_BoostNote("FieldLastBoosted", nowUnix()), dm_BoostNote("FieldLastBoostedBy", by), dm_BoostNote("FieldBoostStacks", FieldBoostStacks + stacks)
+	ready := AFBFieldEnable && booster.name != "none" && by != booster.by && nowUnix() - Last%booster.name%Boost > 3600 - AutoFieldBoostRefresh * 60
+	if ready
+		next := booster.by
+	else if (by = "dice")
+		next := AFBGlitterEnable ? "glitter" : "dice"
+	else if (by = "glitter")
+		next := AFBDiceEnable ? "dice" : "glitter"
+	else
+		next := AFBDiceEnable ? "dice" : AFBGlitterEnable ? "glitter" : by
+	dm_BoostNote("FieldNextBoostedBy", next)
+}
+dm_fieldBoostBooster() {
+	global
+	local booster := dm_BoosterOf(CurrentField)
+	if !AFBuseBooster
+		return
+	AFBuseBooster := 0
+	if (booster.name = "none")
+		return
 	dm_setStatus(0, "Boosting Field: Booster")
-	booster := FieldBooster[StrLower(CurrentField)].booster
-	if(booster="blue") {
-		boosterName:="bbooster"
-		dm_toBooster("blue")
-	}
-	else if(booster="red") {
-		boosterName:="rbooster"
-		dm_toBooster("red")
-	}
-	else if(booster="mountain") {
-		boosterName:="mbooster"
-		dm_toBooster("mountain")
-	}
+	dm_toBooster(booster.name)
 	Sleep 5000
-	;check if gathering field was boosted
-	if(dm_fieldBoostCheck(CurrentField)) {
-		dm_setStatus(0, "Field was Boosted: Booster")
-		FieldLastBoosted:=nowUnix()
-		FieldLastBoostedBy:=boosterName
-		IniWrite FieldLastBoosted, "settings\dm_config.ini", "Boost", "FieldLastBoosted"
-		IniWrite FieldLastBoostedBy, "settings\dm_config.ini", "Boost", "FieldLastBoostedBy"
-		FieldBoostStacks:=FieldBoostStacks+FieldBooster[StrLower(CurrentField)].stacks
-		IniWrite FieldBoostStacks, "settings\dm_config.ini", "Boost", "FieldBoostStacks"
-		if(FieldBoostStacks>4)
-			return
-	}
-	;determine next boost item
-	;is it dice?
-	if(AFBDiceEnable && (FieldLastBoostedBy="bbooster" || FieldLastBoostedBy="rbooster" || FieldLastBoostedBy="mbooster"|| FieldLastBoostedBy="glitter" || (FieldLastBoostedBy="dice" && not AFBGlitterEnable))) {
-		FieldNextBoostedBy:="dice"
-		IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-	}
-	;is it glitter?
-	else if(AFBGlitterEnable && (FieldLastBoostedBy="dice" || ((FieldLastBoostedBy="bbooster" || FieldLastBoostedBy="rbooster" || FieldLastBoostedBy="mbooster")|| not AFBDiceEnable) || (FieldLastBoostedBy="glitter" && not AFBDiceEnable))) {
-		FieldNextBoostedBy:="glitter"
-		IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-	}
-	;is it booster?
-	else if(AFBFieldEnable && not AFBDiceEnable && not AFBGlitterEnable) {
-		FieldNextBoostedBy:=boosterName
-		IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-	}
-}
-dm_fieldBoostDice(){
-	global AFBrollingDice, AFBdiceUsed, AFBDiceLimit, AFBDiceLimitEnable, CurrentField, FieldBooster, boostTimer
-		, FieldLastBoosted, FieldLastBoostedBy, FieldNextBoostedBy, FieldBoostStacks, AutoFieldBoostRefresh
-		, AFBFieldEnable, AFBDiceEnable, AFBGlitterEnable, AFBDiceHotbar, MainGui, AFBGui
-	if(not dm_fieldBoostCheck(CurrentField)) {
-		send "{sc00" AFBDiceHotbar+1 "}"
-		AFBdiceUsed:=AFBdiceUsed+1
-		IniWrite AFBdiceUsed, "settings\dm_config.ini", "Boost", "AFBdiceUsed"
-		if(AFBDiceLimitEnable && AFBdiceUsed >= AFBDiceLimit) {
-			AFBrollingDice:=0
-			try AFBGui["AFBDiceEnable"].Value := 0
-			IniWrite AFBDiceEnable := 0, "settings\dm_config.ini", "Boost", "AFBDiceEnable"
-		}
-		if(not AFBGlitterEnable and not AFBDiceEnable){
-			try AFBGui["AutoFieldBoostActive"].Value := 0
-			MainGui["AutoFieldBoostButton"].Text := "Auto Field Boost`n[OFF]"
-			IniWrite AutoFieldBoostActive := 0, "settings\dm_config.ini", "Boost", "AutoFieldBoostActive"
-		}
-	} else {
-		AFBrollingDice:=0
-		dm_setStatus(0, "Field was Boosted: Dice")
-		if(FieldLastBoostedBy!="dice" || FieldBoostStacks=0) {
-			FieldBoostStacks:=FieldBoostStacks+1
-			FieldLastBoostedBy:="dice"
-			IniWrite FieldLastBoostedBy, "settings\dm_config.ini", "Boost", "FieldLastBoostedBy"
-			IniWrite FieldBoostStacks, "settings\dm_config.ini", "Boost", "FieldBoostStacks"
-		}
-		FieldLastBoosted:=nowUnix()
-		IniWrite FieldLastBoosted, "settings\dm_config.ini", "Boost", "FieldLastBoosted"
-		;determine next boost item
-		;is it booster?
-		booster := FieldBooster[StrLower(CurrentField)].booster
-		if(booster="blue") {
-			boosterName:="bbooster"
-			boostTimer := LastBlueBoost
-		}
-		else if(booster="red") {
-			boosterName:="rbooster"
-			boostTimer := LastRedBoost
-		}
-		else if(booster="mountain") {
-			boosterName:="mbooster"
-			boostTimer := LastMountainBoost
-		}
-		if(AFBFieldEnable && (nowUnix()-boostTimer)>(3600-AutoFieldBoostRefresh*60)) {
-			FieldNextBoostedBy:=boosterName
-			IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-		}
-		;is it glitter?
-		else if(AFBGlitterEnable) {
-			FieldNextBoostedBy:="glitter"
-			IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-		}
-		;is it dice?
-		else if(not AFBGlitterEnable) {
-			FieldNextBoostedBy:="dice"
-			IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-		}
-	}
-}
-dm_fieldBoostGlitter(){
-	global AFBuseGlitter, AFBglitterUsed, CurrentField, FieldBooster, boostTimer, FieldLastBoosted, FieldLastBoostedBy, FieldNextBoostedBy, FieldBoostStacks
-		, AutoFieldBoostRefresh, AFBFieldEnable, AFBDiceEnable, AFBGlitterEnable, AFBdiceHotbar, AFBGlitterHotbar, AFBGlitterLimit, AFBGlitterLimitEnable
-	if(not AFBuseGlitter)
+	if !dm_fieldBoostCheck(CurrentField) ; it was another field's turn
 		return
-	send "{sc00" AFBGlitterHotbar+1 "}"
-	Sleep 2000
-	;check if gathering field was boosted
-	if(dm_fieldBoostCheck(CurrentField)) {
-		dm_setStatus(0, "Field was Boosted: Glitter")
-		AFBglitterUsed:=AFBglitterUsed+1
-		IniWrite AFBglitterUsed, "settings\dm_config.ini", "Boost", "AFBglitterUsed"
-		if(AFBGlitterLimitEnable && AFBglitterUsed >= AFBglitterLimit) {
-			try AFBGui["AFBGlitterEnable"].Value := 0
-			IniWrite AFBGlitterEnable := 0, "settings\dm_config.ini", "Boost", "AFBGlitterEnable"
-		}
-		if(not AFBGlitterEnable and not AFBDiceEnable){
-			try AFBGui["AutoFieldBoostActive"].Value := 0
-			MainGui["AutoFieldBoostButton"].Text := "Auto Field Boost`n[OFF]"
-			IniWrite AutoFieldBoostActive := 0, "settings\dm_config.ini", "Boost", "AutoFieldBoostActive"
-		}
-		AFBuseGlitter:=0
-		FieldLastBoosted:=nowUnix()
-		FieldLastBoostedBy:="glitter"
-		IniWrite FieldLastBoosted, "settings\dm_config.ini", "Boost", "FieldLastBoosted"
-		IniWrite FieldLastBoostedBy, "settings\dm_config.ini", "Boost", "FieldLastBoostedBy"
-		FieldBoostStacks:=FieldBoostStacks+1
-		IniWrite FieldBoostStacks, "settings\dm_config.ini", "Boost", "FieldBoostStacks"
-		;determine next boost item
-		;is it booster?
-		booster := FieldBooster[StrLower(CurrentField)].booster
-		if(booster="blue") {
-			boosterName:="bbooster"
-			boostTimer := LastBlueBoost
-		}
-		else if(booster="red") {
-			boosterName:="rbooster"
-			boostTimer := LastRedBoost
-		}
-		else if(booster="mountain") {
-			boosterName:="mbooster"
-			boostTimer := LastMountainBoost
-		}
-		if(AFBFieldEnable && (nowUnix()-boostTimer)>(3600-AutoFieldBoostRefresh*60)) {
-			FieldNextBoostedBy:=boosterName
-			IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-		}
-		;is it dice?
-		else if(AFBDiceEnable) {
-			FieldNextBoostedBy:="dice"
-			IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-		}
-		;is it glitter?
-		else if(not AFBDiceEnable) {
-			FieldNextBoostedBy:="glitter"
-			IniWrite FieldNextBoostedBy, "settings\dm_config.ini", "Boost", "FieldNextBoostedBy"
-		}
-
+	dm_setStatus(0, "Field was Boosted: Booster")
+	dm_FieldBoosted(booster.by, booster.stacks)
+}
+; called again and again beside the gathering: rolls until the dice hit this field
+dm_fieldBoostDice() {
+	global
+	if dm_fieldBoostCheck(CurrentField) {
+		AFBrollingDice := 0
+		dm_setStatus(0, "Field was Boosted: Dice")
+		dm_FieldBoosted("dice", FieldLastBoostedBy != "dice" || FieldBoostStacks = 0)
+		return
+	}
+	Send "{sc00" AFBDiceHotbar + 1 "}"
+	dm_BoostNote("AFBdiceUsed", AFBdiceUsed + 1)
+	if (AFBDiceLimitEnable && AFBdiceUsed >= AFBDiceLimit) {
+		AFBrollingDice := 0
+		dm_FieldBoostUsedUp("AFBDiceEnable")
 	}
 }
-;;;;;;;;; END AFB
-
-;//todo: pending rewrite! health detection bugs, generally inefficient
+dm_fieldBoostGlitter() {
+	global
+	if !AFBuseGlitter
+		return
+	Send "{sc00" AFBGlitterHotbar + 1 "}"
+	Sleep 2000
+	if !dm_fieldBoostCheck(CurrentField) ; tried again at the next look
+		return
+	AFBuseGlitter := 0
+	dm_setStatus(0, "Field was Boosted: Glitter")
+	dm_BoostNote("AFBglitterUsed", AFBglitterUsed + 1)
+	if (AFBGlitterLimitEnable && AFBglitterUsed >= AFBGlitterLimit)
+		dm_FieldBoostUsedUp("AFBGlitterEnable")
+	dm_FieldBoosted("glitter", 1)
+}

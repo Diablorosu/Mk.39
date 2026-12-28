@@ -28,7 +28,7 @@ dm_Start(){
 		if !done
 			Sleep 1000
 	}
-	dm_planter() => (mp_Planter(),ba_planter())
+	dm_planter() => dm_Planters()
 }
 
 ;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;;
