@@ -3,6 +3,8 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.14: The AI was trained on more pictures from both accounts, now also from Clover, Cactus, Pumpkin and Pineapple. It finds more tokens
+  and takes fewer other things for a token.
 - 1.27.13: The gathering patterns that come with the macro are drawn anew, in one file (lib\Trails.ahk). They keep their names and reach as far as before, and each now ends exactly where it began, so that the character stays in its field longer.
 - 1.27.12: Another round in a field only while the whole stay is under 11 minutes, unless the field uses drift compensation or is Pine Tree, which is large enough. After two more rounds the character had drifted out of Blue Flower into the Blue HQ.
 - 1.27.11: New code of our own for four scripts that run beside the main one: Discord with its commands, the window with the planter times, the script that starts the macro again when it hangs, and the one that saves pictures when asked. A Discord line still goes out when its picture can't be taken.
