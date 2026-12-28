@@ -17,7 +17,7 @@ bitmaps["pBMBearScience"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAA4A
 bitmaps["pBMBearMother"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAABBAMAAAAlVzNsAAAAJFBMVEVBNRlDNxtTRid8b0avoG69r22+sG7Qw4PRw4Te0Jbk153m2Z5VNHxxAAAAFElEQVR4AQEJAPb/AFVouTECSnZVDPsCv+2QpmwAAAAASUVORK5CYII=")
 
 offsetY := 0
-LookTime := 0 ; seconds that AiWalk.ahk spent looking during a walk
+LookTime := AwayTime := 0 ; seconds that AiWalk.ahk spent looking during a walk (the keys stay down), and away from the path to fetch a token
 
 Walk(n, hasteCap:=0, watch:=0)
 {
@@ -26,10 +26,10 @@ Walk(n, hasteCap:=0, watch:=0)
 	;watch: a function that is given the tiles done so far and returns 1 to stop
 	static freq := 0, init := DllCall("QueryPerformanceFrequency", "Int64*", &freq) ; obtain frequency on first execution
 
-	global LookTime
-	d := freq // 8, l := n * freq * 4 ; 4 studs in a tile
+	global LookTime, AwayTime
+	d := freq // 8, l := n * freq * 4, LookTime := AwayTime := 0 ; 4 studs in a tile
 
-	d += (v := DetectMovespeed(&s, &f, hasteCap)) * (f - s), last := f
+	d += (v := DetectMovespeed(&s, &f, hasteCap)) * Max(0, f - s - AwayTime * freq), last := f, AwayTime := 0
 	while (d < l)
 	{
 		; rest between readings instead of reading the screen without a break. The last 30 ms are read continuously, to stop on the spot
@@ -39,10 +39,11 @@ Walk(n, hasteCap:=0, watch:=0)
 			DllCall("Winmm.dll\timeBeginPeriod", "UInt", 1), DllCall("Sleep", "UInt", Ceil(Min(10, left - 30))), DllCall("Winmm.dll\timeEndPeriod", "UInt", 1)
 		}
 		prev := v, v := DetectMovespeed(&s, &f, hasteCap)
-		time := f - last, last := f
-		if (time > freq // 10) ; the walk was paused, or the PC stalled: only count the reading itself
-			time := f - s + LookTime * freq ; and the look for tokens, as the keys were down meanwhile
-		LookTime := 0
+		; a token can be fetched at any moment, also in the middle of the reading: that time is taken off exactly
+		time := Max(0, f - last - AwayTime * freq), last := f
+		if (time > freq // 10 + LookTime * freq) ; the walk was paused, or the PC stalled: only count the reading itself
+			time := Max(0, Min(time, f - s - AwayTime * freq)) + LookTime * freq ; and the look for tokens, as the keys were down meanwhile
+		LookTime := AwayTime := 0
 		d += (prev + v) / 2 * time
 		if (watch && watch(d / freq / 4))
 			return

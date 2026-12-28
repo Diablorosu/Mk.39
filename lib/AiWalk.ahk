@@ -10,7 +10,7 @@ AiSpeed(): tiles a second. Both, and AiGreen, AiSave, AiNote and LookTime, are w
 
 class dm_Ai
 {
-	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0
+	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0
 
 	; ---- moving. The keys stay down between two looks, so the character doesn't stop to think ----
 	static Hold(keys)
@@ -249,7 +249,7 @@ class dm_Ai
 	}
 	static Detour()
 	{
-		global LookTime
+		global LookTime, AwayTime
 		if (this.busy || !GetKeyState("F14") || A_TickCount - this.last < 500)
 			return
 		this.busy := 1, begin := A_TickCount
@@ -258,10 +258,12 @@ class dm_Ai
 			held .= GetKeyState(k) ? "{" k "}" : ""
 		this.x := this.y := 0, this.keys := held, this.at := this.ref := 0, this.spots := []
 		looked := dm_QPC(), this.Remember(this.Look()), this.Save("field", 10000, 300)
-		spot := this.Best(0, 0, 5, 0), LookTime := dm_QPC() - looked
+		spot := this.Best(0, 0, 5, 0), LookTime := dm_QPC() - looked, this.Count() ; the keys were down while it looked: that way belongs to the path
 		if spot
 		{
-			fromX := this.x, fromY := this.y ; the pattern goes on from where it was left
+			; the pattern goes on from where it was left. What was missing to that place after the last token is made up for now: thrown away, it
+			; adds up on the side where the tokens lie, and in a few minutes the character stands outside the field
+			fromX := this.x - this.offX, fromY := this.y - this.offY
 			while (spot && A_TickCount - begin < 5000)
 			{
 				left := this.Step(spot.x, spot.y)
@@ -269,13 +271,14 @@ class dm_Ai
 					this.Hold(""), dm_Rest(100)
 				this.Remember(this.Look()), this.Save("field", 10000, 300), spot := this.Best(fromX, fromY, 5, 0)
 			}
-			this.Go(fromX, fromY, 3000)
+			this.Go(fromX, fromY, 3000), this.offX := this.x - fromX, this.offY := this.y - fromY
 			down := ""
 			for k in [FwdKey, LeftKey, BackKey, RightKey]
 				down .= InStr(held, "{" k "}") ? "{" k " down}" : ""
 			Send down
 			this.keys := "", this.Note("with path", A_TickCount - begin)
 		}
+		AwayTime := dm_QPC() - looked - LookTime ; so that the path doesn't take it for a way already walked
 		this.last := A_TickCount, this.busy := 0
 	}
 
