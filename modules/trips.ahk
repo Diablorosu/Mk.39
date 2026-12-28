@@ -38,8 +38,9 @@ dm_WayHome(returnType)
 
 ; ---- another round ----
 ; called when the time in a field is up. Adds a round to limit and returns 1 when going home now would be a wasted trip
+; drift: does the character go back to its sprinkler in this field?
 ; quest: how far the quest step is, questRound: how far it was when this round began (-1 = not known)
-dm_StayLonger(&limit, seconds, start, quest, &questRound)
+dm_StayLonger(&limit, seconds, start, quest, &questRound, drift := 0)
 {
 	global StayEnded := "" ; why there was no other round, for the log
 	if (!StayCheck || (nowUnix()-start) >= Max(3600, seconds) || !(fieldOverrideReason = "None" || fieldOverrideReason = "Quest"))
@@ -52,6 +53,8 @@ dm_StayLonger(&limit, seconds, start, quest, &questRound)
 		return (StayEnded := "no quest progress", 0)
 	if BloomTrips ; every walk to a bloom and back leaves the character a little off its place, and in the end off the field
 		return (StayEnded := "after " BloomTrips " blooms", 0)
+	if (!drift && FieldName != "Pine Tree" && nowUnix()-start+seconds > 660) ; Pine Tree is large enough. The pattern drifts a little with every turn: after 11 minutes it had left Blue Flower through the door of the HQ
+		return (StayEnded := "long enough without a new start in the field", 0)
 	if ((bag := dm_BagPercent()) > StayPack)
 		return (StayEnded := "bag " Round(bag) "%", 0)
 	if (due := dm_SomethingDue())

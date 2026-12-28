@@ -3,6 +3,8 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.12: Another round in a field only while the whole stay is under 11 minutes, unless the field uses drift compensation or is Pine Tree, which is large enough. After two more rounds the character had drifted out of Blue Flower into the Blue HQ.
+- 1.27.11: New code of our own for four scripts that run beside the main one: Discord with its commands, the window with the planter times, the script that starts the macro again when it hangs, and the one that saves pictures when asked. A Discord line still goes out when its picture can't be taken.
 - 1.27.10: When the macro finds something on the screen, it keeps a small cut of that place in settings\diagnostics\own, at most three for each picture. They stay on this computer and are the material for pictures of our own. New code of our own for clock times, waiting and the check of pattern and path files.
 - 1.27.9: Vicious Bee: after a death in the fight the character goes back to the field at once. It kept fighting at the hive until the five minutes were over, because the line about the attack was still in the chat.
 - 1.27.8: The AI was trained on pictures from both accounts, now also from Strawberry, Stump and Bamboo. It finds slightly more tokens with slightly fewer mistakes.

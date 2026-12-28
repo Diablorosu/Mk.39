@@ -241,7 +241,7 @@ class UiGui extends Gui
 	{
 		super.__New("-DPIScale -Caption +0x20000 " RegExReplace(opts, "i)[+-]border\b"), title)
 		this.ui := {hwnd: this.Hwnd, S: IsSet(scale) ? scale : UiGui.S, OX: 0, OY: 0, Y0: 0, raw: 0, cards: [], items: [], ink: "Text", bold: 0
-			, p: {x:10, y:6, w:0, h:0}, sec: {x:10, y:6}, dc: 0, maxY: 0, right: 0, bottom: 0, hbm: 0, key: "", bg: {key: "", p: 0}, frame: {key: "", hbm: 0, dc: 0}, top: 0, side: 0, play: 0, bottomBar: 0, page: "", tab: "", sub: 0, arranged: 0, busy: 0, again: 0, quiet: 0, veil: 0, soon: 0}
+			, p: {x:10, y:6, w:0, h:0}, sec: {x:10, y:6}, dc: 0, maxY: 0, right: 0, bottom: 0, hbm: 0, key: "", bg: {key: "", p: 0}, frame: {key: "", hbm: 0, dc: 0}, top: 0, side: 0, play: 0, bottomBar: 0, page: "", tab: "", sub: 0, placed: Map(), arranged: 0, busy: 0, again: 0, quiet: 0, veil: 0, soon: 0}
 		UiGui.Windows[this.Hwnd] := this
 		if !UiGui.Hooked
 		{
@@ -450,7 +450,7 @@ class UiGui extends Gui
 			return u.bottom
 		u.arranged := 1, pages := Map(), last := 0
 		for k in u.cards
-			if !k.box
+			if (!k.box && !u.placed.Has(k.page))
 				(pages.Has(k.page) ? 0 : pages[k.page] := {cards: [], items: [], rows: Map()}), pages[k.page].cards.Push(k)
 		for c in u.items
 			if (c.UiPlace != "" && c.UiKind != "card" && pages.Has(c.UiPlace) && !(c.UiPlace ~= "^Advanced"))

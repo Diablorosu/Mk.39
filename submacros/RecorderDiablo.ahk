@@ -1,36 +1,31 @@
-﻿; Diablo Macro - saves a picture of the game every few seconds, to find out why something isn't recognised
-; Copyright (C) 2026 D. New code, not part of Natro Macro. Licensed under the GNU GPL v3 or later, see LICENSE.md.
-; Off by default. Turn on with RecordScreens=<seconds> under [Settings] in settings\dm_config.ini. Keeps the last 150 pictures
+﻿; Saves a picture of the game every few seconds, to find out later why something wasn't recognised. Off, unless RecordScreens=<seconds> stands
+; under [Settings]. Started by the macro with its window and the seconds; ends with it. The newest 150 pictures stay.
 #SingleInstance Force
 #NoTrayIcon
 #Include "%A_ScriptDir%\..\lib"
-#Include "Gdip_All.ahk"
-#Include "Gdip_ImageSearch.ahk"
-#Include "Roblox.ahk"
-SetWorkingDir A_ScriptDir "\.."
-ProcessSetPriority "BelowNormal"
-if (A_Args.Length = 0)
-	ExitApp
-pToken := Gdip_Startup(), bitmaps := Map(), saved := [], dir := "settings\diagnostics\recording"
-DirCreate dir
-Loop Files dir "\*.png"
-	saved.Push(A_LoopFileFullPath)
-DetectHiddenWindows 1
-while WinExist("ahk_id " A_Args[1])
-{
-	DetectHiddenWindows 0
-	hwnd := GetRobloxHWND()
-	; only while the game is in front, so nothing else on the screen is saved
-	if (hwnd && WinActive("ahk_id " hwnd) && GetRobloxClientPos(hwnd) && (windowWidth > 0))
-	{
-		pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight)
-		Gdip_SaveBitmapToFile(pBM, path := dir "\" FormatTime(, "HHmmss") ".png"), Gdip_DisposeImage(pBM)
-		saved.Push(path)
-		if (saved.Length > 150)
-			try FileDelete saved.RemoveAt(1)
-	}
-	Sleep Max(1, A_Args[2]) * 1000
-	DetectHiddenWindows 1
+#Include "GameWindow.ahk"
+#Include "Picture.ahk"
+SetWorkingDir(A_ScriptDir "\..")
+if (A_Args.Length < 2)
+	ExitApp()
+ProcessSetPriority("BelowNormal"), DirCreate(folder := "settings\diagnostics\recording"), kept := []
+Loop Files folder "\*.png"
+	kept.Push(A_LoopFileFullPath)
+while DllCall("IsWindow", "Ptr", A_Args[1]) {
+	try SaveGame()
+	Sleep(Max(1, A_Args[2]) * 1000)
 }
-Gdip_Shutdown(pToken)
-ExitApp
+ExitApp()
+
+; only while the game is in front, so that nothing else on the screen is saved
+SaveGame() {
+	handle := GameWindow.Handle(), area := GameWindow.Area(handle)
+	if (!handle || !WinActive("ahk_id " handle) || area.w < 1)
+		return
+	seen := Shot(area.w, area.h).Take(area.x, area.y), copy := Picture(area.w, area.h)
+	Loop area.w * area.h
+		NumPut("UInt", NumGet(seen.pixels, A_Index * 4 - 4, "UInt") | 0xFF000000, copy.pixels, A_Index * 4 - 4)
+	copy.Save(path := folder "\" FormatTime(, "HHmmss") ".png"), kept.Push(path)
+	if (kept.Length > 150)
+		try FileDelete(kept.RemoveAt(1))
+}

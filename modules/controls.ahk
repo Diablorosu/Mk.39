@@ -482,6 +482,8 @@ dm_WM_COPYDATA(wParam, lParam, *){
 	global LastGuid, PMondoGuid, MondoAction, MondoBuffCheck, currentWalk, FwdKey, BackKey, LeftKey, RightKey, SC_Space
 	StringAddress := NumGet(lParam + 2*A_PtrSize, "Ptr")  ; Retrieves the CopyDataStruct's lpData member.
 	StringText := StrGet(StringAddress)  ; Copy the string out of the structure.
+	if (wParam = 39) ; the name of a setting that another script wrote into the settings file (lib\LiveSettings.ahk)
+		return dm_TakeSetting(StringText)
 	if(wParam=1){ ;guiding star detected
 		dm_setStatus("Detected", "Guiding Star in " . StringText)
 		;pause
@@ -778,4 +780,23 @@ dm_UpdateGUIVar(var)
 			MainGui[k].Value := %k%
 		}
 	}
+}
+; reads one setting again, because another script changed it in the file
+dm_TakeSetting(name) {
+	global
+	local part, value, found := 0
+	if !(name ~= "^\w+$")
+		return 0
+	loop parse IniRead("settings\dm_config.ini"), "`n", "`r" {
+		value := IniRead("settings\dm_config.ini", A_LoopField, name, "`n")
+		if (value != "`n") {
+			found := 1
+			break
+		}
+	}
+	if !found
+		return 0
+	%name% := IsInteger(value) ? Integer(value) : value
+	dm_UpdateGUIVar(name)
+	return 1
 }
