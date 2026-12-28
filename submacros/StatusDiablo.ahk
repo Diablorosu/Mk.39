@@ -657,6 +657,11 @@ settings["LogQuestCheck"] := {enum: 379, type: "int", section: "Quests", regex: 
 settings["QuestStuckMins"] := {enum: 380, type: "int", section: "Trips", regex: "i)^([0-9]|[1-5][0-9]|60)$"}
 settings["QuestShare"] := {enum: 82, type: "str", section: "Trips", regex: "i)^(Always|Every 2nd|Not petals)$"}
 settings["BloomMode"] := {enum: 83, type: "str", section: "Trips", regex: "i)^(Petal quests|Always|Never)$"}
+settings["PetalAI"] := {enum: 381, type: "int", section: "Trips", regex: "i)^(0|1)$"}
+settings["SpikeAI"] := {enum: 382, type: "int", section: "Trips", regex: "i)^(0|1)$"}
+settings["StarAI"] := {enum: 383, type: "int", section: "Trips", regex: "i)^(0|1)$"}
+settings["AiPictures"] := {enum: 384, type: "int", section: "Trips", regex: "i)^(0|1)$"}
+settings["TokenAI"] := {enum: 84, type: "str", section: "Trips", regex: "i)^(With path|Without path|Compare|Off)$"}
 
 
 bitmaps := Map()

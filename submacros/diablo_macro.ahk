@@ -66,5 +66,6 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 #Include "%A_ScriptDir%\..\modules\quest_ask.ahk"
 #Include "%A_ScriptDir%\..\modules\routes.ahk"
 #Include "%A_ScriptDir%\..\modules\blooms.ahk"
+#Include "%A_ScriptDir%\..\modules\vision.ahk"
 #Include "%A_ScriptDir%\..\modules\planters.ahk"
 #Include "%A_ScriptDir%\..\modules\controls.ahk"

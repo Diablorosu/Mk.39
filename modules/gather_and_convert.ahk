@@ -415,6 +415,7 @@ dm_GoGather(){
 	if(FieldPatternShift) {
 		dm_setShiftLock(1)
 	}
+	dm_AiTrip(1, aiWay := dm_AiWay(1), FieldName), bagFrom := BackpackPercentFiltered
 	while((nowUnix()-gatherStart)<limitSecs || (PFieldBoosted && (nowUnix()-GatherFieldBoostedStart)<840) || (PFieldBoostExtend && (nowUnix()-GatherFieldBoostedStart)<1800 && (nowUnix()-LastGlitter)<900) || (PFieldGuidExtend && FieldGuidDetected && (nowUnix()-gatherStart)<(FieldUntilMins*60+PFieldGuidExtend*60) && (nowUnix()-GatherFieldBoostedStart)>900 && (nowUnix()-LastGlitter)>900) || (PPopStarExtend && HasPopStar && PopStarActive) || dm_StayLonger(&limitSecs, FieldUntilMins*60, gatherStart, questTo, &questRound)){
 		if !fieldPatternShift
 			MouseMove windowX+350, windowY+GetYOffset()+100
@@ -593,6 +594,8 @@ dm_GoGather(){
 			dm_QuestTrip(FieldName, questSlot, questFrom, questTo, nowUnix()-questStill)
 	}
 
+	dm_AiTrip(0, aiWay, FieldName, nowUnix()-gatherStart, BackpackPercentFiltered-bagFrom)
+
 	; set gather ended status
 	gatherDuration := DurationFromSeconds(nowUnix()-gatherStart, "mm:ss")
 	dm_setStatus("Gathering", "Ended`nTime " gatherDuration " - " (interruptReason ? (InStr(interruptReason, "Backpack exceeds") ? "Bag Limit" : interruptReason) : "Time Limit" (StayEnded ? " (" StayEnded ")" : "")) " - Return: " FieldReturnType)
@@ -667,6 +670,7 @@ dm_gather(pattern, index, patternsize:="M", reps:=1, facingcorner:=0){
 		IniWrite FieldDefault[FieldName]["pattern"] := pattern, "settings\field_config.ini", FieldName, "pattern"
 	}
 
+	way := dm_AiWay()
 	size := (patternsize="XS") ? 0.25
 		: (patternsize="S") ? 0.5
 		: (patternsize="L") ? 1.5
@@ -675,7 +679,7 @@ dm_gather(pattern, index, patternsize:="M", reps:=1, facingcorner:=0){
 
 	DetectHiddenWindows 1
 	if ((index = 1) || !WinExist("ahk_class AutoHotkey ahk_pid " currentWalk.pid))
-		dm_createWalk(patterns[pattern], "pattern",
+		dm_createWalk(dm_AiPattern(patterns[pattern], way), "pattern",
 			(
 			'
 			size:=' size '
@@ -699,6 +703,7 @@ dm_gather(pattern, index, patternsize:="M", reps:=1, facingcorner:=0){
 			FieldDriftCheck:=' FieldDriftCheck '
 			dm_CameraRotation(Dir, count) {
 				Static LR := 0, UD := 0, init := OnExit((*) => send("{" Rot%(LR > 0 ? "Left" : "Right")% " " Mod(Abs(LR), 8) "}{" Rot%(UD > 0 ? "Up" : "Down")% " " Abs(UD) "}"), -1)
+				' (way ? 'if (Dir = "Up" || Dir = "Down")`n return' : '') ' ; the AI knows the field from the usual height of the camera only
 				send "{" Rot%Dir% " " count "}"
 				Switch Dir,0 {
 					Case "Left": LR -= count
@@ -708,7 +713,7 @@ dm_gather(pattern, index, patternsize:="M", reps:=1, facingcorner:=0){
 				}
 			}
 			'
-			)
+			) (way ? "`n" dm_AiVars(dm_BloomField()) : "")
 		) ; create / replace cycled walk script for this gather session
 	else
 		Send "{F13}" ; start new cycle
@@ -895,16 +900,21 @@ dm_loot(length, reps, direction, tokenlink:=0){ ; length in tiles instead of ms 
 	movement :=
 	(
 	'
+	' ((way := dm_AiWay()) = "without" ? 'if dm_Ai.Roam(' Round(length*reps*1000) ', 3000)`n{`nSend "{F14 up}"`nreturn`n}' : '') '
 	loop ' reps ' {
 		' dm_Walk(length, FwdKey) '
 		' dm_Walk(1.5, %direction%Key) '
 		' dm_Walk(length, BackKey) '
 		' dm_Walk(1.5, %direction%Key) '
 	}
+	' ((way = "with") ? 'dm_Ai.Roam(6000, 1200)' : '') '
 	'
 	)
 
-	dm_createWalk(movement)
+	; the path goes over the whole piece, so with it the AI only fetches what is left at the end
+	; with the AI: the same piece of ground, which begins at the character's feet and goes to one side
+	wide := 1.5*reps*2
+	dm_createWalk(movement, , way ? dm_AiVars({front: -length/2, side: ((direction = "left") = (way = "without")) ? wide/2 : -wide/2, frontMax: length/2, sideMax: wide/2, turn: 0, loot: 1}) : "")
 	KeyWait "F14", "D T5 L"
 
 	if (tokenlink = 0) ; wait for pattern finish

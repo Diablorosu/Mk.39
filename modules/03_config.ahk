@@ -493,7 +493,12 @@ dm_importConfig()
 		, "QuestShare", "Always"
 		, "QuestTries", 1 ; until Mark XXII
 		, "QuestStuckMins", ""
-		, "BloomMode", "Petal quests")
+		, "BloomMode", "Petal quests"
+		, "TokenAI", "Compare" ; see vision.ahk
+		, "PetalAI", 1
+		, "SpikeAI", 1
+		, "StarAI", 1
+		, "AiPictures", 1)
 
 	config["Planters"] := Map("LastComfortingField", "None"
 		, "LastRefreshingField", "None"
