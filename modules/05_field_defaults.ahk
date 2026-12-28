@@ -61,11 +61,11 @@ dm_importFieldDefaults()
 		, "invertFB", 0
 		, "invertLR", 1)
 
-	FieldDefault["Blue Flower"] := Map("pattern", "CornerXSnake"
-		, "size", "M"
-		, "width", 7
-		, "camera", "Right"
-		, "turns", 2
+	FieldDefault["Blue Flower"] := Map("pattern", "Diamonds" ; CornerXSnake needs the walls of a corner: from the center it walks out of the field
+		, "size", "S"
+		, "width", 3
+		, "camera", "None"
+		, "turns", 1
 		, "sprinkler", "Center"
 		, "distance", 1
 		, "percent", 95
@@ -328,6 +328,11 @@ dm_LoadFieldDefaults()
 				k := SubStr(A_LoopField, 1, p-1), FieldDefault[s][k] := SubStr(A_LoopField, p+1)
 		}
 	}
+	; until 1.27.5 Blue Flower came with a pattern that walks out of the field, see above. Settings that still have it get the new one
+	f := FieldDefault["Blue Flower"]
+	if (f["pattern"] = "CornerXSnake" && f["sprinkler"] = "Center" && !f["drift"])
+		for k, v in Map("pattern", "Diamonds", "size", "S", "width", 3, "camera", "None", "turns", 1)
+			f[k] := v
 }
 
 ; auxiliary map/array functions

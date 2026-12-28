@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.5: Blue Flower: the character stays in the field. The pattern that came with this field needs the walls of a corner, but began in the center, and walked out of the field; settings that still have it get Diamonds. Bucko's Petals quest: only blooms with blue petals are visited, because it asks for blue ones, and a bloom behind one with the wrong petals is seen too. Once at a bloom, the character stays until it is gone, also when bees cover its petals. Planters: the question whether to harvest early is waited for longer, and a planter that can't be found in the inventory is looked for once in the field where it was placed last. Reading text no longer stops with an error when there is no picture.
 - 1.27.4: The Bitterberry Auto-Feeder recognises the box that asks how many to feed in the same way as the quests do.
 - 1.27.3: Quests: feeding bees works again. The box that asks how many to feed is recognised by its colours (green Feed above red Cancel on light blue), because Roblox now draws the word Feed differently. It is only noted as done when the box has closed, and a feeding that fails closes the box with Cancel instead of leaving it open.
 - 1.27.2: The AI finds about a third more tokens, with no more mistakes: trained on 16 pictures from Blue Flower and on every token in the Pine Tree pictures. Something that is too small for a token at that distance is left alone.

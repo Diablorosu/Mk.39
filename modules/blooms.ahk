@@ -10,30 +10,36 @@ petals and walks back to where it was.
 dm_BloomWanted() => (BloomMode = "Always" || (BloomMode = "Petal quests" && fieldOverrideReason = "Quest" && (dm_PetalStep() !== 0 || (RotateQuest = "Beesmas" && dm_BeesmasPetals()))))
 
 ; where the nearest bloom is, in tiles from the character: right (or left if negative) and ahead (or behind). Returns 0 if there is none
-dm_BloomSee(&right, &ahead)
+; any: also one without the petals the quest needs. For the bloom the character is at already: bees and numbers often cover its petals
+dm_BloomSee(&right, &ahead, any := 0)
 {
 	right := ahead := 0
 	GetRobloxClientPos()
 	if (windowWidth < 100)
 		return 0
 	pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight)
-	if (size := dm_BloomSign.Find(pBM, &x, &y))
+	Loop 3 ; the nearest one may have the wrong petals and another one the right ones
 	{
+		if !(size := dm_BloomSign.Find(pBM, &x, &y))
+			break
 		; the size of the sign tells how large a tile is at that distance (measured in pictures). The camera looks down at 32 degrees,
 		; and the sign floats 2.9 tiles above the character's head
 		tile := 2.2*size + 0.0128*windowHeight
 		right := (x + 1.2*size - windowWidth/2)/tile
 		ahead := ((windowHeight/2 - y)/tile - 2.46)/0.53
-		if (dm_BloomMissing(pBM, x + 1.2*size, y + 2.6*tile, 1.6*tile))
-			size := 0
+		if (any || !dm_BloomMissing(pBM, x + 1.2*size, y + 2.6*tile, 1.6*tile))
+			break
+		g := Gdip_GraphicsFromImage(pBM), brush := Gdip_BrushCreateSolid(0xff000000) ; hides its sign from the next look
+		Gdip_FillRectangle(g, brush, x-size, y-size, 2*size, 2*size), Gdip_DeleteBrush(brush), Gdip_DeleteGraphics(g)
+		size := right := ahead := 0
 	}
 	Gdip_DisposeImage(pBM)
 	return size
 }
-; 1 when the quest needs green or pink petals and the flower has none of them
+; 1 when the quest needs blue, green or pink petals and the flower has none of them
 dm_BloomMissing(pBM, x, y, r)
 {
-	if (BloomMode != "Petal quests" || !((want := dm_PetalStep()) ~= "^(Green|Pink)$"))
+	if (BloomMode != "Petal quests" || !((want := dm_PetalStep()) ~= "^(Blue|Green|Pink)$"))
 		return 0
 	n := all := 0
 	Loop 21
@@ -45,10 +51,11 @@ dm_BloomMissing(pBM, x, y, r)
 			if (px < 0 || py < 0 || px >= windowWidth || py >= windowHeight*0.88)
 				continue
 			c := Gdip_GetPixel(pBM, px, py), red := c >> 16 & 0xFF, green := c >> 8 & 0xFF, blue := c & 0xFF, all++
-			n += (want = "Green") ? (green > 140 && red < 60 && blue < 60) : (red > 200 && green > 80 && green < 190 && blue > 120 && red-green > 50)
+			; the petals are a much deeper blue than the blue flowers on the ground, the bees and the cyan petals
+			n += (want = "Blue") ? (red < 45 && green < 75 && blue > 65 && blue > 2.2*green + 15) : (want = "Green") ? (green > 140 && red < 60 && blue < 60) : (red > 200 && green > 80 && green < 190 && blue > 120 && red-green > 50)
 		}
 	}
-	return (all > 300 && n < 6) ; when it is half off the screen, go and see
+	return (all > 300 && n < (want = "Blue" ? 20 : 6)) ; when it is half off the screen, go and see
 }
 ; the field we gather in, as seen by the camera during the pattern. front, side: where the pattern starts, in tiles from the middle of
 ; the field; frontMax, sideMax: from the middle to where the sprinkler goes at most (4.5 tiles per second). The edges are about 4 tiles
@@ -107,7 +114,7 @@ dm_BloomHunt()
 		if (Abs(right) + Abs(ahead) < 1) ; as near as it can get
 			break
 		Go(right, ahead)
-		if !Look(700)
+		if !Look(700, 1)
 			break
 	}
 	; around it until it is gone
@@ -115,7 +122,7 @@ dm_BloomHunt()
 	start := seen := A_TickCount
 	while (A_TickCount - start < 24000 && A_TickCount - seen < 1000 && !youDied && BackpackPercentFiltered < 98)
 	{
-		if dm_BloomSee(&right, &ahead)
+		if dm_BloomSee(&right, &ahead, 1)
 		{
 			seen := A_TickCount
 			if (Max(Abs(right), Abs(ahead)) > 5) ; walked past it
@@ -142,12 +149,12 @@ dm_BloomHunt()
 	again := A_TickCount + 1000
 	return 1
 
-	Look(ms)
+	Look(ms, any := 0)
 	{
 		t := A_TickCount
 		while (A_TickCount - t < ms)
 		{
-			if dm_BloomSee(&right, &ahead)
+			if dm_BloomSee(&right, &ahead, any)
 				return 1
 			Sleep 50
 		}

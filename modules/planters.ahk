@@ -820,6 +820,8 @@ ba_placePlanter(fieldName, planter, planterNum, atField:=0){
 		dm_setStatus("Missing", planterName)
 		LostPlanters.=planterName
 		dm_Aside(planterName, 1)
+		if dm_PlanterBack(planterName, planterNum)
+			return 3
 		ba_saveConfig_()
 		return 0
 	}
@@ -1029,7 +1031,9 @@ ba_harvestPlanter(planterNum){
 				if (row[1] = planterName)
 					grown := row[4]*3600
 			early := (nowUnix() - IniRead("settings\dm_config.ini", "Planters", "PlanterPlaced" planterNum, 0) < 0.6*grown)
-			while (A_Index <= ((early || answered) ? 40 : 3)) {
+			; also when it should be over 60% grown: the question can come late, and without an answer the planter stays where it is
+			ripe := (nowUnix() - IniRead("settings\dm_config.ini", "Planters", "PlanterPlaced" planterNum, 0) >= 1.05*grown)
+			while (A_Index <= ((early || answered) ? 40 : ripe ? 3 : 25)) {
 				pBMScreen := Gdip_BitmapFromScreen(windowX+windowWidth//2-250 "|" windowY+windowHeight//2-52 "|500|150")
 				if (Gdip_ImageSearch(pBMScreen, bitmaps["yes"], &pos, , , , , 2, , 2) = 1) {
 					MouseMove windowX+windowWidth//2-250+SubStr(pos, 1, InStr(pos, ",")-1), windowY+windowHeight//2-52+SubStr(pos, InStr(pos, ",")+1)
@@ -1204,6 +1208,8 @@ ba_SavePlacedPlanter(fieldName, planter, planterNum, nectar){
 	IniWrite fieldname, "settings\dm_config.ini", "Planters", "Last" nectar "Field"
 	IniWrite "", "settings\dm_config.ini", "Planters", "PlanterPending"
 	IniWrite nowUnix(), "settings\dm_config.ini", "Planters", "PlanterPlaced" planterNum
+	if !(PlanterNameN ~= "^(Paper|Ticket)Planter$") ; those are used up when harvested
+		IniWrite fieldName ":" nectar ":" nowUnix(), "settings\dm_config.ini", "Planters", "Where" PlanterNameN
 }
 
 mp_Planter() { ;//todo: merge these manual planter functions as much as possible with Planters+ functions, lots of code duplication here!
@@ -1926,6 +1932,25 @@ dm_Aside(name, set := 0)
 	if set
 		asideTo[name] := nowUnix() + 3600
 	return asideTo.Has(name) && asideTo[name] > nowUnix()
+}
+; a planter that is neither in a slot nor in the inventory may still stand where it was placed last, because a harvest didn't work. Puts it
+; back in this slot, once, so that it is harvested next. Returns 1 when it did
+dm_PlanterBack(name, i)
+{
+	global
+	local part := StrSplit(IniRead("settings\dm_config.ini", "Planters", "Where" name, ""), ":"), key
+	if (part.Length != 3)
+		return 0
+	IniWrite "", "settings\dm_config.ini", "Planters", "Where" name
+	Loop 3
+		if (PlanterName%A_Index% = name || PlanterField%A_Index% = part[1])
+			return 0
+	dm_setStatus("Checking", name " may still be in " part[1] ", going back for it")
+	PlanterName%i% := name, PlanterField%i% := part[1], PlanterNectar%i% := part[2], PlanterHarvestTime%i% := nowUnix()-1, PlanterEstPercent%i% := 0
+	for key in ["Name", "Field", "Nectar", "HarvestTime", "EstPercent"]
+		IniWrite Planter%key%%i%, "settings\dm_config.ini", "Planters", "Planter" key i
+	IniWrite part[3], "settings\dm_config.ini", "Planters", "PlanterPlaced" i
+	return 1
 }
 ; the macro was closed between placing a planter and noting it: note it now
 dm_PlanterAdopt()
