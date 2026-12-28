@@ -70,7 +70,7 @@ class dm_Ai
 	}
 
 	; ---- looking ----
-	static Look(least := 0.4)
+	static Look(least := 0.45)
 	{
 		this.speed := AiSpeed(), GetRobloxClientPos(), this.Count(), this.pBM := 0
 		if (windowWidth < 300)
@@ -82,8 +82,12 @@ class dm_Ai
 		out := []
 		for s in list
 		{
-			; what is part of the game's own signs: the row at the top, the slots at the bottom
-			if (s.y < windowHeight*(s.kind = "petal" ? 0.12 : 0.2) || s.y > windowHeight*0.87 && Abs(s.x - windowWidth/2) < windowHeight*0.4)
+			; what is part of the game's own signs: the row at the top, the slots at the bottom, the event at the right and the quest at the left
+			if (s.y < windowHeight*(s.kind = "petal" ? 0.12 : 0.2) || s.y > windowHeight*0.87 && Abs(s.x - windowWidth/2) < windowHeight*0.4
+				|| s.x > windowWidth - windowHeight*0.2 && s.y < windowHeight*0.6 || s.x < windowHeight*0.27 && s.y < windowHeight*0.25)
+				continue
+			; the lower in the picture, the nearer and larger a token is: something of another size is a leaf, a cactus or a sign
+			if (s.kind = "token" && ((size := Max(s.w, s.h)/Max(5, 0.143*s.y - 0.0166*windowHeight)) < 0.72 || size > 3.5))
 				continue
 			s.x := x + s.right, s.y := y + s.ahead, out.Push(s)
 		}
@@ -198,7 +202,7 @@ class dm_Ai
 		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, stood := 0
 		while (A_TickCount - start < ms)
 		{
-			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 20000, 200)
+			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 10000, 300)
 			if (spot := this.Best(this.x, this.y, 14))
 			{
 				lastSeen := A_TickCount
@@ -253,7 +257,7 @@ class dm_Ai
 		for k in [FwdKey, LeftKey, BackKey, RightKey]
 			held .= GetKeyState(k) ? "{" k "}" : ""
 		this.x := this.y := 0, this.keys := held, this.at := this.ref := 0, this.spots := []
-		looked := dm_QPC(), this.Remember(this.Look()), this.Save("field", 20000, 200)
+		looked := dm_QPC(), this.Remember(this.Look()), this.Save("field", 10000, 300)
 		spot := this.Best(0, 0, 5, 0), LookTime := dm_QPC() - looked
 		if spot
 		{
@@ -263,7 +267,7 @@ class dm_Ai
 				left := this.Step(spot.x, spot.y)
 				if (spot.kind = "star" && left < 0.6)
 					this.Hold(""), dm_Rest(100)
-				this.Remember(this.Look()), this.Save("field", 20000, 200), spot := this.Best(fromX, fromY, 5, 0)
+				this.Remember(this.Look()), this.Save("field", 10000, 300), spot := this.Best(fromX, fromY, 5, 0)
 			}
 			this.Go(fromX, fromY, 3000)
 			down := ""
