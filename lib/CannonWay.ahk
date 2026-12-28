@@ -31,12 +31,14 @@ dm_gotoCannon() {
 	}
 	ExitApp
 
-	; to the right until the sign of the cannon shows, for so many milliseconds at most
+	; to the right until the sign of the cannon shows, for so many milliseconds at most. When it takes longer than usual, the first hop
+	; came too short and the character runs against the edge of the step: then it hops again and again
 	RunUntilSign(limit) {
 		Send "{" RightKey " down}"
-		began := A_TickCount
+		began := A_TickCount, next := began + 2000
 		while (!(seen := AtCannon()) && A_TickCount - began < limit)
-			continue
+			if (A_TickCount > next)
+				Hop(), next := A_TickCount + 1000
 		Send "{" RightKey " up}"
 		return seen
 	}

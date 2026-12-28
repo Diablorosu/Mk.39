@@ -11,7 +11,7 @@ It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
 ; for walks only, see CannonWay.ahk
 
 CannonSign() {
-	sign := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABsAAAAMAQMAAACpyVQ1AAAABlBMVEUAAAD3//lCqWtQAAAAAXRSTlMAQObYZgAAAEdJREFUeAEBPADD/wDAAGBgAMAAYGAA/gBgYAD+AGBgAMAAYGAAwABgYADAAGBgAMAAYGAAwABgYADAAGBgAMAAYGAAwABgYDdgEn1l8cC/AAAAAElFTkSuQmCC")
+	sign := Gdip_CreateBitmapFromFile("dm_image_assets\own\cannon sign.png")
 	dm_Text.Needles[sign] := 180 ; it is a word, see TextSearch.ahk
 	return sign
 }
