@@ -56,6 +56,8 @@ dm_importPatterns()
 	import := ""
 	Loop Files A_WorkingDir "\patterns\*.ahk"
 	{
+		if Trails.Has(RegExReplace(A_LoopFileName, "i)\.ahk$")) ; an older version of a pattern that is in lib\Trails.ahk now
+			continue
 		bypassWarning := 0
 		file := FileOpen(A_LoopFilePath, "r"), pattern := dm_NatroNames(file.Read()), file.Close()
 		if RegexMatch(pattern, "im)patterns\[")
@@ -144,6 +146,13 @@ dm_importPatterns()
 		patternlist.Push(pattern_name)
 		patterns[pattern_name] := pattern
 	}
+
+	for name in Trails.Names()
+		patterns[name] := Trails.Code(name), patternlist.Push(name)
+	names := ""
+	for name in patternlist
+		names .= name "`n"
+	patternlist := StrSplit(Sort(RTrim(names, "`n")), "`n")
 
 	if (import != imported)
 		file := FileOpen(A_WorkingDir "\settings\imported\patterns.ahk", "w-d"), file.Write(import), file.Close()
