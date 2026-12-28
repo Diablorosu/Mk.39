@@ -328,11 +328,11 @@ VBEnd(vic){
  * Create a movement with vicious bee detection. Used in both find and attack VB
  * @returns {{result: found/dead/retry/0, reason?: youDied/inactivehoney}}
  */
-WalkwithVBCheck(movement, search:=true){
+WalkwithVBCheck(movement, search:=true, vars:=""){
     local inactiveHoney := 0
     dm_OpenChat() ; just to ensure that chat is open 😭
     start := nowUnix()
-    dm_createWalk(movement)
+    dm_createWalk(movement, , vars)
     KeyWait "F14", "D T5 L"
     while (GetKeyState("F14") && nowUnix()-start <= 20) ;20sec timeout
     {
@@ -404,8 +404,13 @@ dm_killVB(field) {
 		" dm_Walk(4, LeftKey)
 	)
 
+	; the AI walks the same square, but keeps out of the red spots where the spikes come up
+	battle := battlepattern, vars := ""
+	if (SpikeAI && dm_AiReady())
+		battle := 'if dm_Ai.Dodge(12000)`n{`nSend "{F14 up}"`nreturn`n}`n' battlepattern, vars := dm_AiVars({front: 0, side: 0, frontMax: 7, sideMax: 7, turn: 0})
+
 	while nowUnix()-VBfieldStart <= 300 { ; 5 minute timeout
-		switch (vic := WalkwithVBCheck(battlepattern, false)).result {
+		switch (vic := WalkwithVBCheck(battle, false, vars)).result {
 			case VBResults.retry:
 				dm_setStatus("Retrying", "Vicious Bee (" field ")")
 				return vic

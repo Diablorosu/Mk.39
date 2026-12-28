@@ -14,7 +14,7 @@ dm_AddTripsPage()
 	MainGui.Add("GroupBox", "x5 y25 w242 h120", "Going home")
 	MainGui.Add("GroupBox", "x5 y150 w242 h105", "Machines")
 	MainGui.Add("GroupBox", "x252 y25 w243 h120", "Quests")
-	MainGui.Add("GroupBox", "x252 y150 w243 h105", "Blooms")
+	MainGui.Add("GroupBox", "x252 y150 w243 h105", "Blooms, tokens and the local AI")
 	MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 
 	MainGui.Add("Text", "x12 y42 w165 +BackgroundTrans", "Auto: reset when the bag is under")
@@ -42,7 +42,12 @@ dm_AddTripsPage()
 
 	MainGui.Add("Text", "x259 y168 w95 +BackgroundTrans", "Go to blooms:")
 	dm_AddChoice("BloomMode", 370, 168, 100, ["Petal quests", "Always", "Never"])
-	MainGui.Add("Text", "x259 y188 w228 h60 +BackgroundTrans cMuted", "Blooms are the flower signs that pop up in a field. Gathering beside one until it bursts gives petals. Afterwards the pattern goes on.")
+	MainGui.Add("Text", "x259 y188 w100 +BackgroundTrans", "AI goes to tokens:")
+	dm_AddChoice("TokenAI", 370, 188, 100, ["With path", "Without path", "Compare", "Off"])
+	(c := MainGui.Add("CheckBox", "x259 y209 w112 vPetalAI Disabled Checked" PetalAI, "AI: falling petals")).Section := "Trips", c.OnEvent("Click", dm_saveConfig)
+	(c := MainGui.Add("CheckBox", "x374 y209 w115 vStarAI Disabled Checked" StarAI, "AI: star spots")).Section := "Trips", c.OnEvent("Click", dm_saveConfig)
+	(c := MainGui.Add("CheckBox", "x259 y231 w112 vSpikeAI Disabled Checked" SpikeAI, "AI: dodge spikes")).Section := "Trips", c.OnEvent("Click", dm_saveConfig)
+	(c := MainGui.Add("CheckBox", "x374 y231 w115 vAiPictures Disabled Checked" AiPictures, "Save its pictures")).Section := "Trips", c.OnEvent("Click", dm_saveConfig)
 	TabCtrl.UseTab()
 }
 ; < text > between two buttons, kept in the Trips section
@@ -72,6 +77,6 @@ dm_TabTripsLock() => dm_TripsEnabled(0)
 dm_TabTripsUnLock() => dm_TripsEnabled(1)
 dm_TripsEnabled(on)
 {
-	for name in ["AutoResetPack", "StayCheck", "StayPack", "JoinTrips", "StraightOn", "BlockedCheck", "QuestShareLeft", "QuestShareRight", "QuestStuckMins", "BloomModeLeft", "BloomModeRight"]
+	for name in ["AutoResetPack", "StayCheck", "StayPack", "JoinTrips", "StraightOn", "BlockedCheck", "QuestShareLeft", "QuestShareRight", "QuestStuckMins", "BloomModeLeft", "BloomModeRight", "TokenAILeft", "TokenAIRight", "PetalAI", "StarAI", "SpikeAI", "AiPictures"]
 		MainGui[name].Enabled := on
 }

@@ -378,4 +378,8 @@
 	, "DiscordHideSmall"
 	, "LogQuestCheck"
 	, "QuestStuckMins"
+	, "PetalAI"
+	, "SpikeAI"
+	, "StarAI"
+	, "AiPictures"
 ]

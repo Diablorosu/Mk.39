@@ -81,4 +81,5 @@
 	, "ClaimMethod"
 	, "QuestShare"
 	, "BloomMode"
+	, "TokenAI"
 ]

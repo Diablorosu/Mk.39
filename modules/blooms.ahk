@@ -89,6 +89,15 @@ dm_BloomHunt()
 	dm_endWalk()
 	if FieldPatternShift
 		dm_setShiftLock(0)
+	; the pattern may have had the camera turned. It is back now, so look again before walking anywhere
+	Sleep 250
+	if (!Look(1200) || Max(Abs(right), Abs(ahead)) > 18 || !dm_BloomInField(right, ahead))
+	{
+		if FieldPatternShift
+			dm_setShiftLock(1)
+		again := A_TickCount + 1000
+		return 1
+	}
 	away := [0, 0], there := 0, BloomTrips++
 	Loop 4
 	{
@@ -115,8 +124,16 @@ dm_BloomHunt()
 		Sleep 200
 	}
 	dm_endWalk()
-	; the petals lie in a ring around it
-	if !youDied
+	; its petals flutter down in a ring around it. The AI sees where; without it the macro walks the ring
+	if (!youDied && PetalAI && dm_AiReady())
+	{
+		f := dm_BloomField(), f.front += away[2]*Cos(f.turn) - away[1]*Sin(f.turn), f.side += away[1]*Cos(f.turn) + away[2]*Sin(f.turn)
+		dm_createWalk("dm_Ai.Petals(14000)", , dm_AiVars(f))
+		KeyWait "F14", "D T5 L"
+		KeyWait "F14", "T20 L"
+		dm_endWalk()
+	}
+	else if !youDied
 		Walk(dm_Walk(3, RightKey) "`n" dm_Walk(3, FwdKey) "`n" dm_Walk(6, LeftKey) "`n" dm_Walk(6, BackKey) "`n" dm_Walk(6, RightKey) "`n" dm_Walk(3, FwdKey) "`n" dm_Walk(3, LeftKey))
 	if (!youDied && (away[1] || away[2]))
 		Go(-away[1], -away[2])

@@ -3,6 +3,7 @@
 Based on BSS Macro 1.0.0 (2026-12-23), which is based on https://github.com/NatroTeam/NatroMacro at commit 094f9c7 (v1.1.2). Modified on 2026-12-23.
 
 ## Versions
+- 1.27.0: A small AI that runs on this PC sees tokens, falling petals, the red spots of Vicious Bee and the green spots of Star Shower. It goes to tokens beside the path or instead of it (Trips page: With path, Without path, Compare, Off), walks under falling petals, and keeps out of the red spots. It reads from the flowers how far the character really went. After the pattern had turned the camera, a bloom is looked for again before the character walks to it. Nothing is sent anywhere.
 - 1.26.4: Quicker resets and looks at the screen, two machines in one trip where they are neighbours, the quest log is read at the hive while the bees sleep, no needless waits and second tries, log and Discord messages no longer get lost
 - 1.26.3: Lists and menus of the window work while the macro is paused; the walk to the cannon keeps away from hives that stick out
 - 1.26.2: Planters page in boxes like the other pages

@@ -17,6 +17,7 @@ bitmaps["pBMBearScience"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAA4A
 bitmaps["pBMBearMother"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAABAAAAABBAMAAAAlVzNsAAAAJFBMVEVBNRlDNxtTRid8b0avoG69r22+sG7Qw4PRw4Te0Jbk153m2Z5VNHxxAAAAFElEQVR4AQEJAPb/AFVouTECSnZVDPsCv+2QpmwAAAAASUVORK5CYII=")
 
 offsetY := 0
+LookTime := 0 ; seconds that AiWalk.ahk spent looking during a walk
 
 Walk(n, hasteCap:=0, watch:=0)
 {
@@ -25,6 +26,7 @@ Walk(n, hasteCap:=0, watch:=0)
 	;watch: a function that is given the tiles done so far and returns 1 to stop
 	static freq := 0, init := DllCall("QueryPerformanceFrequency", "Int64*", &freq) ; obtain frequency on first execution
 
+	global LookTime
 	d := freq // 8, l := n * freq * 4 ; 4 studs in a tile
 
 	d += (v := DetectMovespeed(&s, &f, hasteCap)) * (f - s), last := f
@@ -39,7 +41,8 @@ Walk(n, hasteCap:=0, watch:=0)
 		prev := v, v := DetectMovespeed(&s, &f, hasteCap)
 		time := f - last, last := f
 		if (time > freq // 10) ; the walk was paused, or the PC stalled: only count the reading itself
-			time := f - s
+			time := f - s + LookTime * freq ; and the look for tokens, as the keys were down meanwhile
+		LookTime := 0
 		d += (prev + v) / 2 * time
 		if (watch && watch(d / freq / 4))
 			return
