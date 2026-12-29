@@ -15,7 +15,7 @@ class Machines {
 		"stickerprinter", {throw: 4, then: "@-31,-3"},
 		"honeydis", {from: "hive", then: ""}, ; how far depends on the hive
 		"wreath", {from: "ramp", then: "over19 @-1.8,-1.8"},
-		"gingerbread", {foot: [4, -60.5, 4], then: ""},
+		"gingerbread", {foot: [4, -60.5, 4], then: "r3.3 f2"},
 		"mountain booster", {throw: 3, then: "@40,0"})
 	static Wall := 26 ; how far it runs to a wall
 

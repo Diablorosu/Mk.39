@@ -133,6 +133,7 @@ dm_ClaimPress(name)
 		}
 	}
 	dm_setStatus("Failed", dm_Claims()[name][1] ": it is still there to claim after pressing E")
+	TryOut.Picture(name " not claimed")
 	return 0
 }
 dm_ClaimDone(name) => (dm_ClaimResult(name, "claimed"), dm_ClaimSave(name, nowUnix()))
