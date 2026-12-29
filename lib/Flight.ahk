@@ -66,9 +66,9 @@ class Flight {
 			return 'dm_gotoRamp()`ndm_gotoCannon()`nSend "{" SC_E " down}"`nHyperSleep(100)`nSend "{" SC_E " up}"`nHyperSleep(2900)`n'
 		if !this.Places.Has(place)
 			return ""
-		to := this.Places[place], plan := this.Plan(to[1], to[2], to[4])
-		return "dm_gotoRamp()`ndm_gotoCannon()`n" this.Code(plan) this.Turn(to[3])
+		return this.Fly(this.Places[place]*)
 	}
+	static Fly(x, y, eighths, atLeast) => "dm_gotoRamp()`ndm_gotoCannon()`n" this.Code(this.Plan(x, y, atLeast)) this.Turn(eighths)
 
 	; on foot from the ramp: first the diagonal part, then the rest straight. A diagonal of 10 tiles goes 7 to the side and 7 ahead
 	static Steps(x, y, eighths) {
