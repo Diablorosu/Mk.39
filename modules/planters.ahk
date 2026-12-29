@@ -229,6 +229,25 @@ dm_PlanterBack(name, i) {
 	IniWrite at[3], "settings\dm_config.ini", "Planters", "PlanterPlaced" i
 	return 1
 }
+; It isn't in the inventory, and the game offers to harvest something here: then it stands in this field. Puts it into this slot, to be fetched next
+dm_PlanterStands(name, field, i) {
+	global
+	local known, kind, nectar := ""
+	if (dm_imgSearch("e_button.png", 10)[1] != 0)
+		return 0
+	Loop 3
+		if (PlanterName%A_Index% = name || PlanterField%A_Index% = field)
+			return 0
+	for known, kind in FieldNectar()
+		if (known = field)
+			nectar := kind
+	if (nectar = "")
+		return 0
+	dm_setStatus("Found", name " stands in " field " already, it is harvested")
+	dm_PlanterFill(i, name, field, nectar, nowUnix() - 1)
+	IniWrite nowUnix() - 86400, "settings\dm_config.ini", "Planters", "PlanterPlaced" i ; long ago: whether it is grown can't be known
+	return 1
+}
 ; closed between placing a planter and noting it: note it now
 dm_PlanterAdopt() {
 	global
@@ -420,13 +439,15 @@ dm_PlacePlanter(name, field, slot, there := 0) {
 	if !there {
 		dm_Reset(), dm_OpenMenu("itemmenu")
 		dm_setStatus("Traveling", name " (" field ")")
-		dm_gotoPlanter(field, 0)
+		dm_gotoPlanter(field, 0, 1)
 	}
 	found := dm_TakeItem(name)
 	if (!found && slot) {
 		; with the camera very close the wheel zooms instead of moving the list
 		dm_setStatus("Searching", name " in the inventory, second look")
 		KeyWait "F14", "T120 L"
+		if dm_PlanterStands(name, field, slot)
+			return "full"
 		Loop 5 {
 			dm_SendInput "{" ZoomOut "}"
 			Sleep 100
@@ -462,6 +483,8 @@ dm_PlacePlanter(name, field, slot, there := 0) {
 	}
 	if (result = "placed")
 		return result
+	if (result = "lost")
+		PlanterTry.Missed()
 	IniWrite "", "settings\dm_config.ini", "Planters", "PlanterPending"
 	if (result = "full") {
 		slot ? dm_PlanterLimit(Max(0, MaxAllowedPlanters - 1), "3 Planters already placed!") : dm_setStatus("Error", "3 Planters already placed!")
@@ -554,9 +577,10 @@ dm_SlotDone(i, name, field) {
 dm_PlanterInReach(name, field) {
 	Loop 5 {
 		if (dm_imgSearch("e_button.png", 10)[1] = 0)
-			return 1
+			return (PlanterTry.Arrived(1), 1)
 		Sleep 200
 	}
+	PlanterTry.Arrived(0)
 	dm_setStatus("Searching", name " (" field ")")
 	return dm_searchForE()
 }
