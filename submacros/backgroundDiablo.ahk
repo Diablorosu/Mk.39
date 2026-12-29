@@ -78,7 +78,7 @@ class Eyes {
 			DllCall("gdiplus\GdipCreateBitmapFromScan0", "Int", area.w, "Int", area.h, "Int", area.w * 4, "Int", 0x22009, "Ptr", this.shot.pixels, "Ptr*", &bitmap := 0)
 			this.view := {x: 0, y: 0, w: area.w, h: area.h, bitmap: bitmap}
 		}
-		this.top := 24 + GameWindow.TopOffset(handle), this.shot.Take(area.x, area.y)
+		this.top := 2 + GameWindow.TopOffset(handle), this.shot.Take(area.x, area.y)
 		return 1
 	}
 
