@@ -19,7 +19,8 @@ dm_GoTo(kind, place, arrive := 1, way := "") {
 }
 dm_gotoCollect(place, arrive := 1) => dm_GoTo("gtc", place, arrive)
 dm_gotoBooster(place) => dm_GoTo("gtb", place)
-dm_gotoPlanter(field, arrive := 1) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive))
+; placing: 1 when a planter will be placed there; that decides which way it is fetched by
+dm_gotoPlanter(field, arrive := 1, placing := 0) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive, PlanterTry.Choose(field, placing)))
 dm_gotoField(field, way := "") {
 	dm_WaitForBees(field)
 	if (dm_GoTo("gtf", field, , way) != "no hive")

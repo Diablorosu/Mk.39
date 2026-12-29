@@ -19,13 +19,61 @@ class Flight {
 		"Spider", [-39, -88.5, 4, 1.1],
 		"Strawberry", [-5.5, -86.5, 2, 0.75],
 		"Stump", [-155, -130, 6, 1.8])
+	; near enough to walk from the ramp: where to, and where the camera looks afterwards
+	static OnFoot := Map(
+		"Dandelion", [-41.5, -27.5, 6],
+		"Mushroom", [-25.5, -57, 4],
+		"Sunflower", [5, -43, 2])
+
+	; Where a planter stands: beside two walls of the field, out of the way of the gathering. How far the character walks to the side and ahead
+	; until the walls stop it, as the camera looks then; below 0 is to the left and back. 0: there is no wall on that side
+	static Corners := Map(
+		"Bamboo", [-26, 28],
+		"Blue Flower", [-24, 0],
+		"Cactus", [-30, 28],
+		"Clover", [-24, 24],
+		"Pine Tree", [22, 22],
+		"Pineapple", [-22, 24],
+		"Pumpkin", [30, 34],
+		"Rose", [32, -18],
+		"Spider", [-22, 28],
+		"Strawberry", [26, 26],
+		"Dandelion", [10, 30],
+		"Mushroom", [24, 18],
+		"Sunflower", [0, 20],
+		"Mountain Top", [0, 0]) ; no walls there: where the cannon ends
+	static StepOut := 4
+
+	; the way to the planter of a field, "" when the macro doesn't know a corner there
+	static PlanterWay(field) {
+		if (!this.Corners.Has(field) || (way := this.Way(field)) = "")
+			return ""
+		side := this.Corners[field][1], ahead := this.Corners[field][2]
+		for step in [[side, "RightKey", "LeftKey"], [ahead, "FwdKey", "BackKey"]]
+			if step[1]
+				way .= "dm_Walk(" Abs(step[1]) ", " (step[1] > 0 ? step[2] : step[3]) ")`n"
+		; something small may have stopped the first part too early, so once more to the side, then out of the corner
+		if side
+			way .= "dm_Walk(8, " (side > 0 ? "RightKey" : "LeftKey") ")`ndm_Walk(" this.StepOut ", " (side > 0 ? "LeftKey" : "RightKey") ")`n"
+		return ahead ? way "dm_Walk(" this.StepOut ", " (ahead > 0 ? "BackKey" : "FwdKey") ")`n" : way
+	}
 
 	; the way there from the hive as code for a walk, "" for a place that isn't on the map
 	static Way(place) {
+		if this.OnFoot.Has(place)
+			return this.Steps(this.OnFoot[place]*)
+		if (place = "Mountain Top") ; straight ahead of the cannon: it throws the character all the way up
+			return 'dm_gotoRamp()`ndm_gotoCannon()`nSend "{" SC_E " down}"`nHyperSleep(100)`nSend "{" SC_E " up}"`nHyperSleep(2900)`n'
 		if !this.Places.Has(place)
 			return ""
 		to := this.Places[place], plan := this.Plan(to[1], to[2], to[4])
 		return "dm_gotoRamp()`ndm_gotoCannon()`n" this.Code(plan) this.Turn(to[3])
+	}
+
+	; on foot from the ramp: first the diagonal part, then the rest straight. A diagonal of 10 tiles goes 7 to the side and 7 ahead
+	static Steps(x, y, eighths) {
+		side := x < 0 ? "LeftKey" : "RightKey", on := y < 0 ? "BackKey" : "FwdKey", both := Min(Abs(x), Abs(y)), rest := Abs(Abs(x) - Abs(y))
+		return "dm_gotoRamp()`ndm_Walk(" Round(both * Sqrt(2), 1) ", " on ", " side ")`ndm_Walk(" Round(rest, 1) ", " (Abs(x) > Abs(y) ? side : on) ")`n" this.Turn(eighths)
 	}
 
 	; The flight that takes the least time: how long the cannon carries the character, then two neighbouring directions and how long each is held
@@ -69,7 +117,7 @@ class TryOut {
 		this.Field := field, this.Way := ""
 		if (field = "Pine Tree") ; the user has a way of their own there
 			return ""
-		if (MoveMethod != "Cannon" || (way := Flight.Way(field)) = "")
+		if ((MoveMethod != "Cannon" && !Flight.OnFoot.Has(field)) || (way := Flight.Way(field)) = "")
 			return ""
 		own := this.Count("own"), older := this.Count("older")
 		this.Way := (this.Count("own missed") < 2 && (own <= older || older >= 3)) ? "own" : "older"
@@ -80,17 +128,48 @@ class TryOut {
 		if (this.Way = "")
 			return
 		this.Add(this.Way)
-		if ((number := this.Count(this.Way)) > 3 || !GetRobloxClientPos())
+		if ((number := this.Count(this.Way)) <= 3)
+			this.Picture(this.Field " " this.Way " " number)
+	}
+	static Picture(name) {
+		if !GetRobloxClientPos()
 			return
 		folder := "settings\diagnostics\landings"
 		try {
 			DirCreate(folder), view := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight)
-			Gdip_SaveBitmapToFile(view, folder "\" this.Field " " this.Way " " number ".jpg", 80), Gdip_DisposeImage(view)
+			Gdip_SaveBitmapToFile(view, folder "\" name ".jpg", 80), Gdip_DisposeImage(view)
 		}
 	}
 	; it wasn't in the field
 	static Missed() {
 		if (this.Way != "")
 			this.Add(this.Way " missed"), this.Way := ""
+	}
+}
+
+; The same for the ways to the planters. The way is chosen when a planter is placed, and noted, since it has to be fetched from the same corner.
+; Counted when it is fetched: three planters that stood within reach settle it, two that didn't turn the own way off for that field
+class PlanterTry extends TryOut {
+	static Choose(field, placing) {
+		this.Field := field " planter", this.Way := ""
+		if ((MoveMethod != "Cannon" && !Flight.OnFoot.Has(field)) || (way := Flight.PlanterWay(field)) = "")
+			return ""
+		if placing {
+			own := this.Count("own"), older := this.Count("older")
+			IniWrite((this.Count("own missed") < 2 && (own <= older || older >= 3)) ? "own" : "older", this.File, this.Field, "placed")
+		}
+		this.Way := IniRead(this.File, this.Field, "placed", "older")
+		return this.Way = "own" ? way : ""
+	}
+	; the character stands where the planter should be. seen: it is within reach
+	static Arrived(seen) {
+		if (this.Way = "")
+			return
+		this.Add(this.Way)
+		if ((number := this.Count(this.Way)) <= 3)
+			this.Picture(this.Field " " this.Way " " number (seen ? "" : " not in reach"))
+		if !seen
+			this.Missed()
+		this.Way := ""
 	}
 }
