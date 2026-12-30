@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XIV (1.28.14):**
+  - The background scripts read the settings file again when the macro is writing it at that moment, instead of stopping with an error.
 - **Mark XXVIII.XIII (1.28.13):**
   - Vicious Bee in Mountain Top: the character goes there. It had stayed at the hives, because the way wasn't found under the name written without a space.
   - Sticker Printer: the egg is chosen before the macro looks whether the printer is ready. It had taken the dim button for a resting printer and never printed.
