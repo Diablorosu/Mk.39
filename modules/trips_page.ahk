@@ -1,0 +1,25 @@
+﻿class TripsPage {
+	__New(window, left, top) {
+		page := this.form := Form(window, left, top)
+		page.Card("Going home", 0, 0, 420, 180)
+		page.Label("Auto: reset when the bag is under", 12, 34, 250), page.Count("AutoResetPack", 1, 50, 270, 34, 60), page.Label("%", 338, 34, 20)
+		page.Check("StayCheck", "Stay for another round when nothing is ready", 12, 62, 380)
+		page.Label("and the bag is under", 34, 90, 220), page.Count("StayPack", 1, 95, 270, 90, 60, , () => Form.Value("StayCheck")), page.Label("%", 338, 90, 20)
+		page.Check("BlockedCheck", "Step aside when the walk home is blocked", 12, 118, 380)
+		page.Label("Choose Auto at Go home by (Gather, Quests)", 12, 148, 396, "cMuted")
+		page.Card("Machines", 0, 190, 420, 182)
+		page.Check("JoinTrips", "Go to a neighbour that is ready too", 12, 34, 380)
+		page.Put("Text", 12, 60, 396, 64, "cMuted", "Clock to Blueberry to Strawberry Dispenser`nTreat Dispenser to Normal Memory Match`nHoney Dispenser to Ant Pass")
+		page.Check("StraightOn", "Quests: straight on from field to field", 12, 136, 380)
+		page.Card("Quests", 430, 0, 420, 180)
+		page.Label("Gather for quests", 12, 34, 180), page.Turn("QuestShare", ["Always", "Every 2nd", "Not petals"], 210, 34, 190)
+		page.Label("Put aside after", 12, 66, 180), page.Count("QuestStuckMins", 0, 60, 210, 66, 60), page.Label("minutes", 278, 66, 80)
+		page.Put("Text", 12, 96, 396, 72, "cMuted", "of gathering without progress. The quest then waits for an hour, and the next one in the list or your main field takes its place. 0 means never.")
+		page.Card("Blooms, tokens and the local AI", 430, 190, 420, 182)
+		page.Label("Go to blooms", 12, 34, 180), page.Turn("BloomMode", ["Petal quests", "Always", "Never"], 210, 34, 190)
+		page.Label("The AI goes to tokens", 12, 64, 180), page.Turn("TokenAI", ["With path", "Without path", "Compare", "Off"], 210, 64, 190)
+		page.Check("PetalAI", "AI: falling petals", 12, 98, 190), page.Check("StarAI", "AI: star spots", 210, 98, 190)
+		page.Check("SpikeAI", "AI: dodge spikes", 12, 130, 190), page.Check("AiPictures", "Save its pictures", 210, 130, 190)
+		page.Refresh()
+	}
+}

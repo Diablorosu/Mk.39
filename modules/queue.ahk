@@ -1,13 +1,4 @@
-﻿/*
-Diablo Macro - the queue: the next tasks of the main loop
-Written for Diablo Macro on 2026-12-25. Licensed under GPL-3.0, see LICENSE.md.
-
-The queue follows the main loop: its order, what is switched on, and when each thing is ready again. It is a forecast: a quest,
-a full bag, the night or a disconnect can change it. It is worked out again whenever the status changes.
-*/
-
-; everything that is switched on, in the order of the main loop: an array of [part of the loop, name, ready at, seconds until it is ready again]
-dm_QueueTasks()
+﻿dm_QueueTasks()
 {
 	static machines := ["Clock", "Wealth Clock", 3600, "AntPass", "Ant Pass", 7200, "RoboPass", "Robo Pass", 79200, "HoneyDis", "Honey Dispenser", 3600
 			, "TreatDis", "Treat Dispenser", 3600, "BlueberryDis", "Blueberry Dispenser", 14400, "StrawberryDis", "Strawberry Dispenser", 14400
@@ -22,7 +13,7 @@ dm_QueueTasks()
 	tasks := [], faster := 1 - (MonsterRespawnTime ? MonsterRespawnTime : 0)*0.01
 	if (CheckNight = 1)
 		tasks.Push(["Night", "Night: Vicious Bee", 0, 86400])
-	if MondoBuffCheck ; Mondo Chick comes at every full hour
+	if MondoBuffCheck
 	{
 		minute := Integer(FormatTime(A_NowUTC, "m")), hour := nowUnix() - Mod(nowUnix(), 3600)
 		tasks.Push(["Mondo", "Mondo Chick", (minute < 14 && nowUnix()-LastMondoBuff > 960) ? 0 : hour+3600, 3600])
@@ -53,7 +44,6 @@ dm_QueueTasks()
 			if (FieldBooster1 = colour || FieldBooster2 = colour || FieldBooster3 = colour)
 				tasks.Push(["Boost", colour " Booster", Max(dm_ClaimAt(colour "Boost"), Max(LastBlueBoost, LastRedBoost, LastMountainBoost)+FieldBoosterMins*60), 2700])
 	return tasks
-
 	Machine(list)
 	{
 		Loop list.Length//3
@@ -65,7 +55,6 @@ dm_QueueTasks()
 		}
 	}
 }
-; does a quest that is being done ask for these bugs?
 dm_QuestKill(bug)
 {
 	try
@@ -79,7 +68,6 @@ dm_QuestKill(bug)
 			return 1
 	return 0
 }
-; where it will gather next: [name, seconds]
 dm_QueueField(round)
 {
 	if (dm_QuestReady() && !(QuestShare = "Every 2nd" && Mod(round, 2) = (LastGatherReason = "Quest")))
@@ -95,17 +83,16 @@ dm_QueueField(round)
 	n := fields[Mod(at - 1 + round - 1, fields.Length) + 1]
 	return ["Gather: " FieldName%n%, FieldUntilMins%n%*60]
 }
-; the next tasks: an array of [name, about when]
 dm_Queue(count := 5)
 {
 	list := [], tasks := dm_QueueTasks(), t := nowUnix(), round := 0, at := 1
 	for i, group in priorityList
 		if (group = QueueGroup)
 			at := i
-	for task in tasks ; what is being done now isn't next
+	for task in tasks
 		if (task[1] = QueueGroup && IsSet(objective) && InStr(objective, task[2]) && task[3] <= t)
 			task[3] := t + task[4]
-	if (QueueGroup = "GoGather") ; in a field, or on the way
+	if (QueueGroup = "GoGather")
 		t := Max(t+30, QueueGatherEnd), at++, round := 1
 	else
 		t += 30
@@ -133,7 +120,6 @@ dm_Queue(count := 5)
 	}
 	return list
 }
-; shows the queue on the Status page and sends it to Discord when that is switched on
 dm_QueueUpdate()
 {
 	static shown := "", sent := "", sentAt := 0
@@ -145,8 +131,7 @@ dm_QueueUpdate()
 		for item in dm_Queue()
 			text .= (A_Index > 1 ? "`r`n" : "") A_Index ". " FormatTime(DateAdd(A_Now, item[2]-nowUnix(), "S"), "HH:mm") "  " item[1], names .= item[1] "`n"
 		if (text != shown)
-			MainGui["queue"].Text := shown := text
-		; not more often than every 5 minutes, and only when the tasks have changed
+			Desk.Next(shown := text)
 		if (QueueDiscord && names != sent && A_TickCount-sentAt > 300000)
 		{
 			sent := names, sentAt := A_TickCount

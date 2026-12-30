@@ -1,15 +1,4 @@
-﻿/*
-Diablo Macro - routes between places
-Written for Diablo Macro on 2026-12-24. Licensed under GPL-3.0, see LICENSE.md.
-
-Routes are written as directions on the map and distances in tiles: "S12 SE7.5 E30". North is where the hives look from the
-player's side: standing in front of the hives and facing them, N is ahead and E is to the right.
-	jE10	jump, then walk		press	press E		wait500	wait 0.5 s		turn2	turn the camera until it faces direction 2
-The camera faces one of eight directions, counted clockwise: 0 = N, 1 = NE, 2 = E ... 7 = NW.
-*/
-
-; the text of a path, for dm_createPath. face: where the camera looks at the start, end: where it has to look afterwards
-dm_Route(steps, face, end := "")
+﻿dm_Route(steps, face, end := "")
 {
 	static compass := Map("N", 0, "NE", 1, "E", 2, "SE", 3, "S", 4, "SW", 5, "W", 6, "NW", 7)
 		, keys := ["FwdKey", "FwdKey, RightKey", "RightKey", "BackKey, RightKey", "BackKey", "BackKey, LeftKey", "LeftKey", "FwdKey, LeftKey"]
@@ -43,15 +32,12 @@ dm_WalkRoute(steps, face, end := "")
 	KeyWait "F14", "T120 L"
 	dm_endWalk()
 }
-
-; where the camera looks in each field, after the route from the hive
 dm_FieldFace(field)
 {
 	static face := Map("Cactus", 0, "Pumpkin", 4, "Pine Tree", 4, "Strawberry", 2, "Spider", 4, "Bamboo", 6, "Pineapple", 4, "Stump", 6
 		, "Sunflower", 2, "Mushroom", 4, "Dandelion", 6, "Rose", 2, "Clover", 0, "Blue Flower", 6)
 	return face.Has(field) ? face[field] : ""
 }
-; the way from one field straight to another, "" when there is none worth walking
 dm_FieldRoute(from, to)
 {
 	static ways := Map(
@@ -68,9 +54,6 @@ dm_FieldRoute(from, to)
 		"Clover>Blue Flower", "S30 E8")
 	return ways.Has(from ">" to) ? ways[from ">" to] : ""
 }
-
-; called at the end of a gather, when the quest wants something else now. Instead of walking home with an almost empty bag:
-; 2 = walked straight on, the character stands in the next field; 1 = go on from a reset; 0 = go home as usual
 dm_StraightTo(field)
 {
 	global FieldAt := ""

@@ -1,80 +1,51 @@
-﻿/*
-Diablo Macro - copy settings from an older macro
-Copyright (C) 2026 D. New code, not part of Natro Macro. Licensed under the GNU GPL v3 or later, see LICENSE.md.
-
-Natro Macro and BSS Macro use the same kind of settings files, only their main one has another name. Their folders are only read.
-*/
-
-; Look for an older macro's folder near this one
-dm_FindOldMacro()
-{
-	dir := A_WorkingDir
-	Loop 2
-	{
-		SplitPath dir, , &dir
-		for main in ["bss_macro", "natro_macro"]
-			Loop Files dir "\*", "D"
-				if (FileExist(A_LoopFileFullPath "\submacros\" main ".ahk") && FileExist(A_LoopFileFullPath "\settings\nm_config.ini"))
-					return A_LoopFileFullPath
-	}
+﻿dm_SettingsIn(folder) {
+	for place in ["", "\settings", "\app\settings"]
+		if FileExist(folder place "\dm_config.ini")
+			return folder place
 	return ""
 }
-
-dm_CopySettings(from)
-{
-	; these belong to the character, not to the way of playing: the values already set here stay
-	static ini := "settings\dm_config.ini", keep := ["MoveSpeedNum", "HiveBees", "HiveSlot", "SprinklerType"]
-	kept := Map()
-	for key in keep
-		if ((v := IniRead(ini, "Settings", key, "")) != "")
-			kept[key] := v
-	look := IniRead(ini, "Appearance", , ""), theme := IniRead(ini, "Settings", "GuiTheme", "Steam") ; and the look of this window
-	copied := 0
-	for name in ["nm_config.ini", "field_config.ini", "manual_planters.ini"]
-	{
-		if !FileExist(from "\settings\" name)
-			continue
-		own := (name = "nm_config.ini") ? "dm_config.ini" : name
-		if FileExist("settings\" own)
-		{
-			DirCreate "settings\backup"
-			FileCopy "settings\" own, "settings\backup\" own, 1
+dm_CopySettings(from) {
+	static mine := [["Settings", "MoveSpeedNum"], ["Settings", "HiveBees"], ["Settings", "HiveSlot"], ["Settings", "SprinklerType"], ["Settings", "GuiTheme"], ["Settings", "GuiX"], ["Settings", "GuiY"]]
+	kept := [], file := "settings\dm_config.ini", count := 0
+	for row in mine
+		if ((value := IniRead(file, row[1], row[2], "")) != "")
+			kept.Push([row*]), kept[kept.Length].Push(value)
+	look := IniRead(file, "Appearance", , "")
+	DirCreate "settings\backup"
+	for name in ["dm_config.ini", "field_config.ini", "manual_planters.ini"]
+		if FileExist(from "\" name) {
+			if FileExist("settings\" name)
+				FileCopy("settings\" name, "settings\backup\before import " name, 1)
+			FileCopy(from "\" name, "settings\" name, 1), count++
 		}
-		FileCopy from "\settings\" name, "settings\" own, 1
-		copied++
-	}
-	for key, v in kept
-		IniWrite v, ini, "Settings", key
-	IniWrite theme, ini, "Settings", "GuiTheme"
+	for row in kept
+		IniWrite(row[3], file, row[1], row[2])
 	if (look != "")
-		IniWrite look, ini, "Appearance"
-	return copied
+		IniWrite(look, file, "Appearance")
+	return count
 }
-
-; "Copy Old Settings" button
-dm_ImportButton(*)
-{
-	if !((from := dm_FindOldMacro()) && MsgBox("Copy settings from this folder?`n`n" from "`n`nYour movespeed, bees, hive slot and sprinkler stay as they are. The other current settings are kept in settings\backup.", "Copy Settings", 0x40024 " Owner" MainGui.Hwnd) = "Yes")
-		if !(from := DirSelect("*" A_WorkingDir, 0, "Select the folder of your old macro (Natro Macro or BSS Macro)"))
-			return
-	if !FileExist(from "\settings\nm_config.ini")
-	{
-		MsgBox "There are no macro settings in that folder.", "Copy Settings", 0x40030 " Owner" MainGui.Hwnd
+dm_ImportButton(*) {
+	Desk.main.window.Opt("+OwnDialogs")
+	if !(chosen := DirSelect("*" A_WorkingDir, 0, "The folder of another copy of the macro, or one with exported settings"))
 		return
-	}
-	dm_CopySettings(from)
-	Reload
-	Sleep 10000
+	from := dm_SettingsIn(chosen)
+	if (from = "" || from = A_WorkingDir "\settings")
+		return MsgBox(from = "" ? "There are no settings of the macro in that folder." : "Those are the settings of now.", "Import", 0x40030)
+	if (MsgBox("Take the settings from here?`n`n" from "`n`nYour speed, bees, hive slot, sprinkler and the look of the window stay. The settings of now are kept in settings\backup.", "Import", 0x40034) != "Yes")
+		return
+	if dm_CopySettings(from)
+		Reload(), Sleep(10000)
 }
-
-; Two macros would fight over the mouse and keyboard. Returns the name of the other one
-dm_OtherMacroRunning()
-{
-	prev := A_DetectHiddenWindows, found := ""
+dm_OtherMacroRunning() {
+	before := A_DetectHiddenWindows, found := ""
 	DetectHiddenWindows 1
-	for file, name in Map("natro_macro", "Natro Macro", "bss_macro", "BSS Macro")
-		if WinExist("\" file ".ahk ahk_class AutoHotkey")
-			found := name
-	DetectHiddenWindows prev
+	for window in WinGetList("ahk_class AutoHotkey") {
+		try title := WinGetTitle(window)
+		catch
+			continue
+		if (window != A_ScriptHwnd && RegExMatch(title, "i)\\submacros\\(\w*macro)\.ahk\b", &name) && !InStr(title, A_ScriptFullPath))
+			found := name[1]
+	}
+	DetectHiddenWindows before
 	return found
 }

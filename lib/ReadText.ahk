@@ -1,140 +1,112 @@
-﻿; Diablo Macro - reads text on the screen with the text recognition that is built into Windows 10 and 11
-; Copyright (C) 2026 D. Licensed under the GNU GPL v3 or later, see LICENSE.md. The calls to Windows follow the ocr() function by
-; malcev and teadrinker that Natro Macro uses in its mutation tool.
-class dm_Ocr
-{
-	static Engine := 0, Error := "", Statics := Map()
-
-	; is there a language that Windows can read? The reason is in Error when there isn't
-	static Ready()
-	{
-		if (this.Engine || this.Error)
-			return !!this.Engine
-		try
-		{
-			this.Statics["decoder"] := this.Class("Windows.Graphics.Imaging.BitmapDecoder", "{438CCB26-BCEF-4E95-BAD6-23A822E58D01}")
-			ocr := this.Class("Windows.Media.Ocr.OcrEngine", "{5BFFA85A-3384-3540-9940-699120D428A8}")
-			languages := this.Class("Windows.Globalization.Language", "{9B0252AC-0C27-44F8-B792-9793FB66C63E}")
-			ComCall(6, ocr, "UInt*", &size := 0), this.MaxSize := size
-			for name in ["en-US", "en-GB"] ; the game is in English
-			{
-				h := this.HString(name), ComCall(6, languages, "Ptr", h, "Ptr*", &language := 0), DllCall("Combase\WindowsDeleteString", "Ptr", h)
-				ComCall(8, ocr, "Ptr", language, "Int*", &known := 0)
-				if known
-					ComCall(9, ocr, "Ptr", language, "Ptr*", &engine := 0), this.Engine := engine
-				ObjRelease(language)
-				if this.Engine
-					return 1
-			}
-			ComCall(10, ocr, "Ptr*", &engine := 0), this.Engine := engine ; the languages of this Windows account
-			if !this.Engine
-				this.Error := "Windows has no language for text recognition"
-		}
-		catch as e
-			this.Error := e.Message
-		return !!this.Engine
+﻿class WinPart {
+	__New(pointer := 0) => this.Ptr := pointer
+	__Delete() => this.Ptr ? ObjRelease(this.Ptr) : 0
+	Get(nr, arguments*) => WinPart(this.Out(nr, arguments, "Ptr"))
+	Number(nr, arguments*) => this.Out(nr, arguments, "UInt")
+	Out(nr, arguments, kind) {
+		room := Buffer(8, 0), arguments.Push("Ptr", room), ComCall(nr, this, arguments*)
+		return NumGet(room, kind)
 	}
-
-	; the lines of text in a picture: an array of {text, x, y, w, h} in pixels of that picture. zoom makes small letters easier to read
-	static Lines(pBitmap, zoom := 2)
-	{
-		lines := []
-		if !this.Ready()
-			return lines
-		Gdip_GetImageDimensions(pBitmap, &w, &h)
-		if !(w && h) ; no picture, such as while the game's window is gone
-			return lines
-		zoom := Min(zoom, this.MaxSize / w, this.MaxSize / h)
-		pBig := Gdip_CreateBitmap(Round(w*zoom), Round(h*zoom)), g := Gdip_GraphicsFromImage(pBig), Gdip_SetInterpolationMode(g, 7)
-		Gdip_DrawImage(g, pBitmap, 0, 0, Round(w*zoom), Round(h*zoom), 0, 0, w, h), Gdip_DeleteGraphics(g)
-		stream := this.Stream(pBig), Gdip_DisposeImage(pBig)
-		decoder := picture := result := list := 0
-		try
-		{
-			ComCall(14, this.Statics["decoder"], "Ptr", stream, "Ptr*", &decoder := 0), decoder := this.Wait(decoder)
-			frame := ComObjQuery(decoder, "{FE287C9A-420C-4963-87AD-691436E08383}")
-			ComCall(6, frame, "Ptr*", &picture := 0), picture := this.Wait(picture)
-			ComCall(6, this.Engine, "Ptr", picture, "Ptr*", &result := 0), result := this.Wait(result)
-			ComCall(6, result, "Ptr*", &list := 0), ComCall(7, list, "Int*", &count := 0)
-			Loop count
-			{
-				ComCall(6, list, "Int", A_Index-1, "Ptr*", &line := 0)
-				ComCall(7, line, "Ptr*", &h := 0)
-				text := StrGet(DllCall("Combase\WindowsGetStringRawBuffer", "Ptr", h, "UInt*", &length := 0, "Ptr"), "UTF-16")
-				DllCall("Combase\WindowsDeleteString", "Ptr", h)
-				ComCall(6, line, "Ptr*", &words := 0), ComCall(7, words, "Int*", &n := 0)
-				x1 := y1 := 1e9, x2 := y2 := 0
-				Loop n
-				{
-					ComCall(6, words, "Int", A_Index-1, "Ptr*", &word := 0)
-					ComCall(6, word, "Ptr", rect := Buffer(16)), ObjRelease(word)
-					x1 := Min(x1, l := NumGet(rect, 0, "Float")), y1 := Min(y1, t := NumGet(rect, 4, "Float"))
-					x2 := Max(x2, l + NumGet(rect, 8, "Float")), y2 := Max(y2, t + NumGet(rect, 12, "Float"))
+	Words(nr) {
+		ComCall(nr, this, "Ptr*", &text := 0)
+		words := StrGet(DllCall("combase\WindowsGetStringRawBuffer", "Ptr", text, "Ptr", 0, "Ptr"), "UTF-16"), DllCall("combase\WindowsDeleteString", "Ptr", text)
+		return words
+	}
+	Each() {
+		all := []
+		Loop this.Number(7)
+			all.Push(this.Get(6, "UInt", A_Index - 1))
+		return all
+	}
+	Finished() {
+		state := ComObjQuery(this, "{00000036-0000-0000-C000-000000000046}"), limit := A_TickCount + 5000
+		while (ComCall(7, state, "Int*", &how := 0), how = 0) {
+			if (A_TickCount > limit)
+				throw TimeoutError("Windows takes too long to read the text")
+			Sleep 10
+		}
+		if (how != 1)
+			throw Error("Windows couldn't read the text (" how ")")
+		return this.Get(8)
+	}
+	static Named(name, id) {
+		key := Buffer(16), DllCall("ole32\IIDFromString", "Str", id, "Ptr", key, "HRESULT"), text := this.Text(name)
+		try DllCall("combase\RoGetActivationFactory", "Ptr", text, "Ptr", key, "Ptr*", &made := 0, "HRESULT")
+		finally DllCall("combase\WindowsDeleteString", "Ptr", text)
+		return WinPart(made)
+	}
+	static Text(words) => (DllCall("combase\WindowsCreateString", "Str", words, "UInt", StrLen(words), "Ptr*", &made := 0, "HRESULT"), made)
+}
+class dm_Ocr {
+	static reader := 0, Error := "", LastError := "", largest := 2600
+	static Ready() {
+		if (!this.reader && this.Error = "")
+			try this.Begin()
+			catch as e
+				this.Error := e.Message
+		return !!this.reader
+	}
+	static Begin() {
+		this.bytes := WinPart.Named("Windows.Security.Cryptography.CryptographicBuffer", "{320B7E22-3CB0-4CDF-8663-1D28910065EB}")
+		this.pictures := WinPart.Named("Windows.Graphics.Imaging.SoftwareBitmap", "{DF0385DB-672F-4A9D-806E-C2442F343E86}")
+		readers := WinPart.Named("Windows.Media.Ocr.OcrEngine", "{5BFFA85A-3384-3540-9940-699120D428A8}"), this.largest := readers.Number(6)
+		languages := WinPart.Named("Windows.Globalization.Language", "{9B0252AC-0C27-44F8-B792-9793FB66C63E}")
+		made := 0
+		for name in ["en-US", "en-GB", "en"] {
+			text := WinPart.Text(name), language := languages.Get(6, "Ptr", text), DllCall("combase\WindowsDeleteString", "Ptr", text)
+			if (readers.Number(8, "Ptr", language) & 255) && (made := readers.Get(9, "Ptr", language)).Ptr
+				break
+		}
+		if !(made && made.Ptr)
+			made := readers.Get(10)
+		if !made.Ptr
+			throw Error("Windows has no language for reading text")
+		this.reader := made
+	}
+	static Lines(view, zoom := 2) {
+		found := []
+		if (!this.Ready() || view <= 0)
+			return found
+		Gdip_GetImageDimensions(view, &w, &h)
+		if (w < 1 || h < 1)
+			return found
+		zoom := Min(zoom, this.largest / w, this.largest / h)
+		try {
+			result := this.reader.Get(6, "Ptr", this.Hand(view, w, h, Max(1, Round(w * zoom)), Max(1, Round(h * zoom)))).Finished()
+			for line in result.Get(6).Each() {
+				left := up := 1e6, right := down := 0, place := Buffer(16)
+				for word in line.Get(6).Each() {
+					ComCall(6, word, "Ptr", place)
+					x := NumGet(place, "Float"), y := NumGet(place, 4, "Float"), left := Min(left, x), up := Min(up, y)
+					right := Max(right, x + NumGet(place, 8, "Float")), down := Max(down, y + NumGet(place, 12, "Float"))
 				}
-				ObjRelease(words), ObjRelease(line)
-				lines.Push({text: text, x: Round(x1/zoom), y: Round(y1/zoom), w: Round((x2-x1)/zoom), h: Round((y2-y1)/zoom)})
+				found.Push({text: line.Words(7), x: Round(left / zoom), y: Round(up / zoom), w: Round((right - left) / zoom), h: Round((down - up) / zoom)})
 			}
 		}
 		catch as e
 			this.LastError := e.Message
-		if picture
-			try ComCall(6, ComObjQuery(picture, "{30D5A829-7FA4-4026-83BB-D75BAE4EA99E}")) ; Close
-		for p in [list, result, picture, decoder, stream]
-			if p
-				ObjRelease(p)
-		return lines
+		return found
 	}
-	; all of it on one line
-	static Text(pBitmap, zoom := 2)
-	{
-		text := ""
-		for line in this.Lines(pBitmap, zoom)
-			text .= (text = "" ? "" : " ") line.text
-		return text
+	static Text(view, zoom := 2) {
+		all := ""
+		for line in this.Lines(view, zoom)
+			all .= " " line.text
+		return SubStr(all, 2)
 	}
-	static LastError := "", MaxSize := 2600
-
-	static Class(name, interface)
-	{
-		h := this.HString(name), DllCall("ole32\CLSIDFromString", "WStr", interface, "Ptr", id := Buffer(16))
-		result := DllCall("Combase\RoGetActivationFactory", "Ptr", h, "Ptr", id, "Ptr*", &p := 0, "UInt")
-		DllCall("Combase\WindowsDeleteString", "Ptr", h)
-		if result
-			throw OSError(result)
-		return p
-	}
-	static HString(text) => (DllCall("Combase\WindowsCreateString", "WStr", text, "UInt", StrLen(text), "Ptr*", &h := 0), h)
-	static Stream(pBitmap)
-	{
-		static id := 0
-		if !id
-			DllCall("ole32\CLSIDFromString", "WStr", "{905A0FE1-BC53-11DF-8C49-001E4FC686DA}", "Ptr", id := Buffer(16)) ; IRandomAccessStream
-		DllCall("ole32\CreateStreamOnHGlobal", "Ptr", 0, "Int", 1, "Ptr*", &memory := 0)
-		DllCall("ole32\CLSIDFromString", "WStr", "{557CF406-1A04-11D3-9A73-0000F81EF32E}", "Ptr", png := Buffer(16)) ; png
-		DllCall("gdiplus\GdipSaveImageToStream", "Ptr", pBitmap, "Ptr", memory, "Ptr", png, "Ptr", 0)
-		DllCall("ShCore\CreateRandomAccessStreamOverStream", "Ptr", memory, "UInt", 0, "Ptr", id, "Ptr*", &stream := 0)
-		ObjRelease(memory)
-		return stream
-	}
-	; the result of something Windows does in the background, 0 if it takes more than 5 seconds
-	static Wait(p)
-	{
-		info := ComObjQuery(p, "{00000036-0000-0000-C000-000000000046}"), start := A_TickCount
-		Loop
-		{
-			ComCall(7, info, "UInt*", &status := 0)
-			if (status = 1)
-				break
-			if (status || A_TickCount - start > 5000)
-			{
-				ObjRelease(p)
-				throw Error("Text recognition failed, status " status)
-			}
-			Sleep 10
+	static Hand(view, w, h, wide, tall) {
+		large := Gdip_CreateBitmap(wide, tall), pen := Gdip_GraphicsFromImage(large), Gdip_SetInterpolationMode(pen, 7)
+		Gdip_GraphicsClear(pen, 0xFF000000), Gdip_DrawImage(pen, view, 0, 0, wide, tall, 0, 0, w, h), Gdip_DeleteGraphics(pen)
+		dots := LockedPicture(large)
+		try return this.pictures.Get(9, "Ptr", this.bytes.Get(9, "UInt", wide * tall * 4, "Ptr", dots.pixels), "Int", 87, "Int", wide, "Int", tall)
+		finally {
+			dots := 0
+			Gdip_DisposeImage(large)
 		}
-		ComCall(8, p, "Ptr*", &result := 0), ObjRelease(p)
-		return result
 	}
 }
-; only the letters, so that spaces, accents and signs that were read wrong don't matter. 0 and O look the same, and so do 1, l and I
-dm_Letters(text) => RegExReplace(StrReplace(StrReplace(StrReplace(StrLower(text), "0", "o"), "1", "i"), "l", "i"), "[^a-z]")
+dm_Letters(text) {
+	text := StrLower(text)
+	for wrong, right in Map("0", "o", "1", "i", "l", "i")
+		text := StrReplace(text, wrong, right)
+	return RegExReplace(text, "[^a-z]")
+}

@@ -1,31 +1,21 @@
-﻿; Finds a small picture inside a big one. Both are a Shot or a Picture: anything with pixels, width and height, 4 bytes a pixel without gaps.
-; FindPicture(big, small, &x, &y, options) returns 1 when found, with the place of its top left corner counted from 0.
-;	near: how much each of red, green and blue may differ (0 to 255)
-;	area: [left, top, right, bottom], the part of the big picture that must hold all of the small one
-;	order: which match is taken when there are several, as "first by, then by": "top left" (the default), "bottom left", "bottom right",
-;		"top right", "left top", "left bottom", "right bottom", "right top"
-; Pixels of the small picture that are fully transparent fit anything.
-FindPicture(big, small, &x := 0, &y := 0, options := {}) {
+﻿FindPicture(big, small, &x := 0, &y := 0, options := {}) {
 	static orders := Map("top left", 1, "bottom left", 2, "bottom right", 3, "top right", 4, "left top", 5, "left bottom", 6, "right bottom", 7, "right top", 8)
 	near := options.HasOwnProp("near") ? options.near : 0
 	order := orders[options.HasOwnProp("order") ? options.order : "top left"]
 	area := options.HasOwnProp("area") ? options.area : [0, 0, big.width, big.height]
 	left := Max(0, area[1]), top := Max(0, area[2])
-	right := Min(area[3], big.width) - small.width + 1, bottom := Min(area[4], big.height) - small.height + 1 ; one past the last place it fits
+	right := Min(area[3], big.width) - small.width + 1, bottom := Min(area[4], big.height) - small.height + 1
 	if (right <= left || bottom <= top)
 		return 0
 	missed := DllCall(PictureEngine(), "Int*", &x := 0, "Int*", &y := 0, "Ptr", big.pixels, "Ptr", small.pixels, "Int", small.width, "Int", small.height
-		, "Int", big.width * 4, "Int", small.width * 4, "Int", left, "Int", top, "Int", right, "Int", bottom, "Int", near, "Int", order, "CDecl Int")
+		, "Int", big.HasOwnProp("stride") ? big.stride : big.width * 4, "Int", small.HasOwnProp("stride") ? small.stride : small.width * 4, "Int", left, "Int", top, "Int", right, "Int", bottom, "Int", near, "Int", order, "CDecl Int")
 	return !missed
 }
-
-; every place where the small picture is, as a list of {x, y} from top to bottom
 FindEveryPicture(big, small, options := {}) {
 	found := [], area := options.HasOwnProp("area") ? options.area.Clone() : [0, 0, big.width, big.height]
 	near := options.HasOwnProp("near") ? options.near : 0
 	top := area[2]
 	while FindPicture(big, small, &x, &y, {near: near, area: [area[1], top, area[3], area[4]]}) {
-		; the rest of that row, then the rows below it
 		Loop {
 			found.Push({x: x, y: y})
 		} until !FindPicture(big, small, &x, , {near: near, area: [x + 1, y, area[3], Min(area[4], y + small.height)]})
@@ -33,8 +23,6 @@ FindEveryPicture(big, small, options := {}) {
 	}
 	return found
 }
-
-; the machine code made from src\search.c, ready to be called
 PictureEngine() {
 	static start := 0
 	if start
@@ -93,6 +81,6 @@ PictureEngine() {
 	DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", &size := 0, "Ptr", 0, "Ptr", 0)
 	place := DllCall("VirtualAlloc", "Ptr", 0, "UPtr", size, "UInt", 0x3000, "UInt", 0x04, "Ptr")
 	DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", place, "UInt*", &size, "Ptr", 0, "Ptr", 0)
-	DllCall("VirtualProtect", "Ptr", place, "UPtr", size, "UInt", 0x20, "UInt*", &was := 0) ; from now on it can be run, not changed
+	DllCall("VirtualProtect", "Ptr", place, "UPtr", size, "UInt", 0x20, "UInt*", &was := 0)
 	return start := place
 }

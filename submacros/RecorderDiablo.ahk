@@ -1,6 +1,4 @@
-﻿; Saves a picture of the game every few seconds, to find out later why something wasn't recognised. Off, unless RecordScreens=<seconds> stands
-; under [Settings]. Started by the macro with its window and the seconds; ends with it. The newest 150 pictures stay.
-#SingleInstance Force
+﻿#SingleInstance Force
 #NoTrayIcon
 #Include "%A_ScriptDir%\..\lib"
 #Include "GameWindow.ahk"
@@ -16,8 +14,6 @@ while DllCall("IsWindow", "Ptr", A_Args[1]) {
 	Sleep(Max(1, A_Args[2]) * 1000)
 }
 ExitApp()
-
-; only while the game is in front, so that nothing else on the screen is saved
 SaveGame() {
 	handle := GameWindow.Handle(), area := GameWindow.Area(handle)
 	if (!handle || !WinActive("ahk_id " handle) || area.w < 1)

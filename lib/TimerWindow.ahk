@@ -1,11 +1,9 @@
-﻿; The window of PlanterTimersDiablo.ahk.
-class TimerWindow {
-	static wide := 128, gap := 8 ; of one place
+﻿class TimerWindow {
+	static wide := 128, gap := 8
 	static fields := StrSplit(SettingRules.fields, "|"), planters := StrSplit(SettingRules.planters, "|"), mixes := StrSplit(SettingRules.mixes, "|")
-
 	__New() {
 		this.shown := Map(), this.adding := 0
-		this.window := UiGui("+AlwaysOnTop +E0x08040000 -MinimizeBox", "Timers") ; clicking it doesn't take the keys away from the game
+		this.window := UiGui("+AlwaysOnTop +E0x08040000 -MinimizeBox", "Timers")
 		this.window.OnEvent("Close", (*) => ExitApp())
 		page := this.page := Form(this.window, 10, UiGui.Cap + 8, true), step := TimerWindow.wide + TimerWindow.gap
 		Loop 3
@@ -20,10 +18,6 @@ class TimerWindow {
 		at := this.Where(LiveSettings.Get("TimerX", 0), LiveSettings.Get("TimerY", 0))
 		this.window.Show(at " w" 5 * step + 12 " h" UiGui.Cap + 338 " NoActivate"), this.Clear(LiveSettings.Get("TimerGuiTransparency", 0))
 	}
-
-	; ---- building ----
-
-	; one planter, or one item of the blender or the shrine
 	Place(kind, slot, x, y) {
 		w := TimerWindow.wide, page := this.page, page.Card(kind " " slot, x, y, w, 144), half := (w - 24) // 2, name := kind slot
 		this.shown[name] := {time: page.Label("", 8, 26, w - 16, "Center"), what: page.Label("", 8, 48, w - 16, "Center"), more: page.Label("", 2, 68, w - 4, "Center cMuted")}
@@ -40,7 +34,6 @@ class TimerWindow {
 		page.Label("An hour", 8, 26, 86, "cMuted"), this.shown["HoneyAverage"] := page.Label("", 8, 46, 86)
 		page.Label("Session", 8, 78, 86, "cMuted"), this.shown["SessionTotalHoney"] := page.Label("", 8, 98, 86)
 	}
-	; the place of last time, if that is still on a screen
 	Where(x, y) {
 		if (x || y)
 			Loop MonitorGetCount() {
@@ -55,14 +48,11 @@ class TimerWindow {
 	Remember() {
 		try {
 			this.window.GetPos(&x, &y)
-			if (x > -30000) ; minimised windows are far away
+			if (x > -30000)
 				LiveSettings.Change("TimerX", x), LiveSettings.Change("TimerY", y)
 		}
 	}
 	Write(label, text) => (label.Text != text) ? label.Text := text : 0
-
-	; ---- every second ----
-
 	Update() {
 		now := nowUnix(), get := (name) => LiveSettings.Get(name, 0)
 		Loop 3
@@ -98,7 +88,6 @@ class TimerWindow {
 		this.Write(here.time, empty ? "empty" : Countdown.Text(left)), this.Write(here.what, empty ? "" : TimerWindow.Words(item))
 		this.Write(here.more, empty ? "" : amount ", " (times = "Infinite" ? "always" : times " times")), this.Write(here.button, empty ? "Add" : "Clear")
 	}
-	; how many the blender has made: one every five minutes. The macro reads that number too
 	CountBlender(now) {
 		slot := LiveSettings.Get("LastBlenderRot", 1), item := LiveSettings.Get("BlenderItem" slot), amount := LiveSettings.Get("BlenderAmount" slot, 0), count := LiveSettings.Get("BlenderCount" slot, 0)
 		made := amount - Ceil((LiveSettings.Get("BlenderTime" slot, 0) - now) / 300)
@@ -109,7 +98,6 @@ class TimerWindow {
 		if (count != LiveSettings.Get("BlenderCount" slot, 0))
 			LiveSettings.Change("BlenderCount" slot, count)
 	}
-	; seconds until the next planned reconnect, at hour:minute UTC and every so many hours after that. "" when there is none
 	static Reconnect(hour, minute, every, time := A_NowUTC) {
 		if (every = "" || hour = "" || minute = "")
 			return ""
@@ -117,9 +105,6 @@ class TimerWindow {
 		return every * 3600 - Mod(Mod(since, every * 3600) + every * 3600, every * 3600)
 	}
 	static Words(name) => Trim(RegExReplace(RegExReplace(name, "([a-z])([A-Z])", "$1 $2"), "(?<=Planter)Of", " Of"))
-
-	; ---- the buttons ----
-
 	Has(kind, slot) => !((item := LiveSettings.Get(kind (kind = "Planter" ? "Name" : "Item") slot)) = "" || item = "None")
 	Put(slot, list) {
 		for name, value in list
@@ -156,8 +141,6 @@ class TimerWindow {
 	}
 	static NewPlanter(name, field, nectar, ready, part) => Map("PlanterName#", name, "PlanterField#", field, "PlanterNectar#", nectar, "PlanterHarvestFull#", "", "PlanterHarvestTime#", ready, "PlanterEstPercent#", part
 		, "PlanterGlitter#", 0, "PlanterGlitterC#", 0, "MPlanterHold#", 0, "PlanterHarvestNow#", 0, "MPlanterSmoking#", 0)
-
-	; a window to fill an empty place
 	Add(kind, slot) {
 		this.Close()
 		box := this.adding := UiGui("+AlwaysOnTop -MinimizeBox +Owner" this.window.Hwnd, kind " " slot), box.OnEvent("Close", (*) => this.Close())
@@ -176,7 +159,6 @@ class TimerWindow {
 		}
 		page.Button("Keep", "Add", 64, 96, 90, 26, Keep), this.window.GetPos(&x, &y)
 		box.Show("x" x + 40 " y" y + 60 " w238 h" UiGui.Cap + 142)
-
 		Number_(x, low, high, value, y := 60) => (page.Put("Text", x, y, 52, 20, "0x201 Center"), arrows := box.Add("UpDown", "Range" low "-" high, value), arrows)
 		Shown(list) {
 			names := []

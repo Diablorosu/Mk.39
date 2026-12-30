@@ -1,5 +1,4 @@
-﻿; The SHA-256 or SHA-512 fingerprint of a file as lower case hex, from Windows' own cryptography. "" when the file cannot be read.
-FileFingerprint(path, kind := "SHA512") {
+﻿FileFingerprint(path, kind := "SHA512") {
 	try data := FileRead(path, "RAW")
 	catch
 		return ""

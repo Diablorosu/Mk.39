@@ -1,5 +1,4 @@
 /* Diablo Macro - finds the sign above a bloom: a pink flower icon with "x / y" in white on a dark bar to its right
-   Copyright (C) 2026 D. GNU GPL v3 or later. New code, not part of Natro Macro.
    Returns the size of the largest icon and its middle, or 0 */
 typedef unsigned char u8;
 /* build: buildt.sh bloom. Position independent: no constants, no library calls */

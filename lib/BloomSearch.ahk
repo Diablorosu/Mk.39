@@ -1,10 +1,5 @@
-﻿; Diablo Macro - finds blooms on the screen
-; Copyright (C) 2026 D. New code, not part of Natro Macro. Licensed under the GNU GPL v3 or later, see LICENSE.md.
-; A bloom has a sign above it: a pink flower with "x / y" in white on a bar on its right and a
-; round clock on its left. C source: lib\src\bloom.c
-class dm_BloomSign
+﻿class dm_BloomSign
 {
-	; pBM: a picture of the game. Returns the size of the sign's pink flower in pixels and its middle, or 0. The nearest bloom wins
 	static Find(pBM, &x, &y)
 	{
 		static pCode := this.Load(), room := Buffer(0)
@@ -34,7 +29,7 @@ class dm_BloomSign
 		DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", &size := 0, "Ptr", 0, "Ptr", 0)
 		p := DllCall("VirtualAlloc", "Ptr", 0, "UPtr", size, "UInt", 0x3000, "UInt", 0x04, "Ptr")
 		DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", p, "UInt*", &size, "Ptr", 0, "Ptr", 0)
-		DllCall("VirtualProtect", "Ptr", p, "UPtr", size, "UInt", 0x20, "UInt*", &old := 0) ; run only, no longer writable
+		DllCall("VirtualProtect", "Ptr", p, "UPtr", size, "UInt", 0x20, "UInt*", &old := 0)
 		return p
 	}
 }

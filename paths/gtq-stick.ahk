@@ -1,5 +1,4 @@
-﻿; to stick, written for Diablo Macro 2026-12-26
-dm_gotoramp()
+﻿dm_gotoramp()
 dm_gotocannon()
 send "{e down}"
 HyperSleep(100)

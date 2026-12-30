@@ -1,22 +1,6 @@
-﻿/*
-Diablo Macro - what the steps of a quest ask for, and the machines they need
-Written for Diablo Macro on 2026-12-27. Licensed under GPL-3.0, see LICENSE.md.
-
-Every quest in the quest log is done by the same rules, whoever has given it (beesmas_quests.ahk; Polar Bear, Black Bear, Bucko Bee, Riley Bee,
-Brown Bear and Honey Hunt keep their own, quests.ahk). A step is one of these:
-	gather   pollen, goo or tokens that need a certain field or colour
-	bug      mobs that the macro defeats
-	machine  something that is used at a machine: Wind Shrine, Blender, field boosters, dispensers, Ant Challenge, Red Portal, cannons ...
-	wait     counts by itself while the macro does other things: tokens, nectar, petals, honey ...
-	you      left out: stickers, hive combos, tools, badges, and items that are used by hand
-The kinds of steps are from the quest pages of https://bee-swarm-simulator.fandom.com and from real quest logs.
-*/
-
-; ---- steps ----
-; what the macro can do for a step: {do, what, note, fields: the fields that are as good, item, count}
-dm_BeesmasStep(text)
+﻿dm_BeesmasStep(text)
 {
-	static items := Map("Sunflower Seed", "Sunflower", "Strawberr", "Strawberry", "Pineapple", "Pineapple", "Blueberr", "Pine Tree") ; dropped in these fields
+	static items := Map("Sunflower Seed", "Sunflower", "Strawberr", "Strawberry", "Pineapple", "Pineapple", "Blueberr", "Pine Tree")
 		, bugs := Map("Ladybug", "Ladybugs", "Rhino", "RhinoBeetles", "Mantis", "Mantis", "Scorpion", "Scorpions", "Werewol", "Werewolf", "Spider", "Spider")
 	letters := dm_Letters(text), field := ""
 	for name in FieldDefault
@@ -29,8 +13,6 @@ dm_BeesmasStep(text)
 				return 1
 		return 0
 	}
-
-	; the Ant Challenge: ants of all kinds, its score, and pollen from its field
 	if (letters ~= "ants(?![a-z]*(from|bush))|antchaiienge|antfieid" && Has("defeat", "kiii", "chaiienge", "antfieid"))
 		return {do: "machine", what: "Ant", note: "does the Ant Challenge"}
 	if (Has("defeat", "kiii") || (Has("token") && letters ~= "from(rhino|iadybug|spiders|mantis|scorpion|werewo)"))
@@ -42,7 +24,7 @@ dm_BeesmasStep(text)
 	}
 	if (Has("donate") && Has("windshrine"))
 	{
-		if !(item := dm_ShrineItem(letters)) ; no picture of it: found by its name
+		if !(item := dm_ShrineItem(letters))
 			item := RegExMatch(text, "i)Donate\s+(?:[\dIlOo][\dIlOo.,]*|an?)\s+(.+?)\s+to\s+the\s+Wind", &m) ? "=" m[1] : ""
 		if (item && (count := dm_StepLeft(text)) <= (item ~= "^(Sunflower|StrawBerry|Pineapple|BlueBerry|Gumdrops|MoonCharms)$" ? 1000 : 25))
 			return {do: "machine", what: "Shrine", item: item, count: count, note: "donates it at the Wind Shrine"}
@@ -57,7 +39,7 @@ dm_BeesmasStep(text)
 	if (letters ~= "^i?.?(use|activate|piay)" && (machine := dm_StepMachine(letters, text)))
 		return machine
 	if (letters ~= "^i?.?use")
-		return {do: "you", what: "", note: "needs you"} ; an item, used by hand
+		return {do: "you", what: "", note: "needs you"}
 	if (Has("puffshroom"))
 		return {do: "wait", what: "", note: "counts when one is there while gathering"}
 	if (letters ~= "(poiien|goo)with|withthe|withbomb|biueextract|redextract|craft")
@@ -78,7 +60,6 @@ dm_BeesmasStep(text)
 		return {do: "wait", what: "", from: "nectar", note: "counts with the planters and while gathering"}
 	return {do: "wait", what: "", note: Has("poiien", "goo", "honey", "token", "petai", "snowfiake") ? "counts while gathering" : "counts when it happens"}
 }
-; where a colour is gathered, the best field first
 dm_ColourFields(colour)
 {
 	switch colour
@@ -88,8 +69,6 @@ dm_ColourFields(colour)
 	}
 	return HiveBees >= 15 ? ["Pineapple", "Pumpkin", "Spider", "Sunflower"] : HiveBees >= 10 ? ["Pineapple", "Spider", "Sunflower"] : HiveBees >= 5 ? ["Spider", "Sunflower"] : ["Sunflower"]
 }
-; Of fields that are equally good for a step: the one where other steps get on as well. A planter grows faster while the macro gathers
-; beside it, so that is a field with a planter whose nectar or tokens a quest asks for. The choice is kept for 20 minutes
 dm_BestField(fields)
 {
 	static choice := Map()
@@ -103,7 +82,7 @@ dm_BestField(fields)
 		Loop 3
 			try if (PlanterName%A_Index% != "None" && PlanterField%A_Index% = field)
 				score += (wants.Has(PlanterNectar%A_Index%) ? 2 : 0) + (wants.Has("planter") ? 1 : 0)
-		if (score && wants.Has("|" field)) ; another step asks for this very field
+		if (score && wants.Has("|" field))
 			score++
 		if (score > most)
 			best := field, most := score
@@ -111,7 +90,6 @@ dm_BestField(fields)
 	choice[key] := {field: best, at: nowUnix()}
 	return best
 }
-; what the open steps that count by themselves ask for: the names of nectars, "planter", and "|Field"
 dm_QuestWants()
 {
 	static nectars := ["Comforting", "Refreshing", "Satisfying", "Motivating", "Invigorating"]
@@ -137,9 +115,7 @@ dm_QuestWants()
 	}
 	return wants
 }
-; a number as Windows reads it: "1.OOO" -> 1000, "l" -> 1
 dm_StepNumber(text) => (n := RegExReplace(RegExReplace(RegExReplace(text, "[Oo]", "0"), "[Il|]", "1"), "\D")) = "" ? 0 : Integer(SubStr(n, 1, 15))
-; how many a step still needs, at least 1: "Craft 27 Ingredients with the Blender. 1/27" -> 26
 dm_StepLeft(text)
 {
 	number := "[\dIlOo][\dIlOo.,]*"
@@ -147,7 +123,6 @@ dm_StepLeft(text)
 		return all - have
 	return Max(1, RegExMatch(text, "(?<!\w)(\d[\dOo.,]*)(?!\w)", &m) ? dm_StepNumber(m[1]) : 1)
 }
-; the item of a donation, as the Wind Shrine's pictures are called. "" when there is no picture of it
 dm_ShrineItem(letters)
 {
 	static items := ["sunfiowerseed", "Sunflower", "strawberr", "StrawBerry", "pineappie", "Pineapple", "biueberr", "BlueBerry", "biueextract", "BlueExtract", "redextract", "RedExtract"
@@ -159,7 +134,6 @@ dm_ShrineItem(letters)
 			return items[2*A_Index]
 	return ""
 }
-; "Use the Red Field Booster 5 Times" -> its machine, 0 when the macro doesn't know it. The Coconut Dispenser is left out: a boss lives beside it
 dm_StepMachine(letters, text)
 {
 	static machines := ["redfieidboost|redboost", "RedBoost", "Red Booster", "biuefieidboost|biueboost", "BlueBoost", "Blue Booster", "fieidboost|mountain", "MountainBoost", "Mountain Top Booster"
@@ -173,10 +147,6 @@ dm_StepMachine(letters, text)
 			return {do: "machine", what: machines[3*A_Index-1], count: dm_StepLeft(text), note: "uses the " machines[3*A_Index]}
 	return 0
 }
-
-; ---- machines ----
-; Uses one machine that a quest asks for, if one is ready. The quests are looked at in the order of the list. A machine that was used twice
-; without its step moving is left alone for six hours
 dm_QuestMachine()
 {
 	global BeesmasScanned, QuestLogRead
@@ -189,7 +159,7 @@ dm_QuestMachine()
 			key := quest.letters "|" plan.what, fill := dm_StepFill(step)
 			if (rests.Has(key) && nowUnix() < rests[key])
 				continue
-			if (used.Has(key) && plan.what != "Blender") ; the Blender counts later, it looks after itself
+			if (used.Has(key) && plan.what != "Blender")
 			{
 				if (fill > used[key].fill)
 					used.Delete(key)
@@ -204,10 +174,10 @@ dm_QuestMachine()
 				continue
 			dm_setStatus("Quest", quest.title "`n" RegExReplace(dm_QuestStepText({text: step.text, done: 0, part: ""}), " \(\)$"))
 			times := used.Has(key) ? used[key].times : 0, used[key] := {fill: fill, times: times+1}
-			if !(done := dm_QuestMachineUse(plan)) ; it couldn't be reached or used
+			if !(done := dm_QuestMachineUse(plan))
 				rests[key] := nowUnix()+3600
 			dm_AppendFile("settings\diagnostics\quests\machines.txt", FormatTime(, "yyyy-MM-dd HH:mm:ss") "  " quest.title "  " plan.what (plan.HasOwnProp("item") ? " " plan.item " x" plan.count : "") (done ? "  used" : "  not used") "`n")
-			BeesmasScanned := 0, QuestLogRead := 0 ; look what it has brought
+			BeesmasScanned := 0, QuestLogRead := 0
 			return 1
 		}
 	return 0
@@ -218,13 +188,13 @@ dm_QuestMachineReady(plan)
 	switch plan.what
 	{
 		case "Shrine": return nowUnix()-LastShrine > 3600
-		case "Blender": return !BlenderCheck && nowUnix() > QuestBlendUntil ; the player's own recipes count as well
+		case "Blender": return !BlenderCheck && nowUnix() > QuestBlendUntil
 		case "Ant": return AntPassNum > 0 || dm_ClaimReady("AntPass")
 		case "Portal", "YellowCannon", "BlueCannon": return 1
 	}
 	if (plan.what ~= "Boost$")
 		return dm_ClaimReady(plan.what)
-	return !%plan.what%Check && dm_ClaimReady(plan.what) ; when it is switched on, it is used anyway
+	return !%plan.what%Check && dm_ClaimReady(plan.what)
 }
 dm_QuestMachineUse(plan)
 {
@@ -237,7 +207,7 @@ dm_QuestMachineUse(plan)
 		case "Portal": return dm_QuestRide("redportal", "Red Portal")
 		case "YellowCannon", "BlueCannon": return dm_QuestRide(name, StrReplace(name, "Cannon", " Cannon"))
 		case "Ant":
-			before := AntPassCheck, AntPassCheck := 1, QuestAnt := 1 ; also fetches the free pass
+			before := AntPassCheck, AntPassCheck := 1, QuestAnt := 1
 			try dm_Ant()
 			finally AntPassCheck := before, QuestAnt := 0
 			return 1
@@ -245,73 +215,67 @@ dm_QuestMachineUse(plan)
 			dm_updateAction("Booster"), dm_toBooster(StrLower(StrReplace(name, "Boost")))
 			return dm_ClaimResult(name) = "claimed"
 	}
-	; switched on for this one visit
 	before := %name%Check, %name%Check := 1
 	try (name = "NormalMemoryMatch") ? dm_MemoryMatch("Normal") : dm_%name%()
 	finally %name%Check := before
 	return dm_ClaimResult(name) = "claimed"
 }
-; does the window of the Wind Shrine show the item with this name? The name stands left of its picture
 dm_ShrineShows(name)
 {
-	GetRobloxClientPos()
+	dm_GamePlace()
 	pBM := Gdip_BitmapFromScreen(windowX+Floor(0.515*windowWidth)-205 "|" windowY+Floor(0.535*windowHeight)-75 "|180|60")
 	text := dm_Ocr.Text(pBM, 3), Gdip_DisposeImage(pBM)
 	return dm_SameItem(text, name)
 }
-; does the window of the Blender show this item? By its name above the ingredients: "- Moon Charm -"
 dm_BlenderShows(name, &last := "")
 {
-	GetRobloxClientPos()
+	dm_GamePlace()
 	pBM := Gdip_BitmapFromScreen(windowX+windowWidth//2-90 "|" windowY+Floor(0.48*windowHeight)-155 "|340|46")
 	text := dm_Ocr.Text(pBM, 2), Gdip_DisposeImage(pBM), last := text
 	return dm_SameItem(text, name)
 }
-; "Moon Charm" and "MoonCharms", "Sunflower Seed" and "Sunflower"
 dm_SameItem(text, name)
 {
 	a := Plain(text), b := Plain(name)
 	return a != "" && b != "" && (InStr(a, b) = 1 || dm_NearlySame(a, b))
-	Plain(t) => StrReplace(StrReplace(RegExReplace(dm_Letters(t), "s$"), "d", "p"), "v", "y") ; read in the game: "GumdroDs", "Star Jellv"
+	Plain(t) => StrReplace(StrReplace(RegExReplace(dm_Letters(t), "s$"), "d", "p"), "v", "y")
 }
-; donates an item at the Wind Shrine, with the shrine's own settings put back afterwards
 dm_QuestDonate(item, count)
 {
 	global ShrineCheck, ShrineItem1, ShrineItem2, ShrineAmount1, ShrineIndex1, ShrineRot
-	keep := [ShrineCheck, ShrineItem1, ShrineItem2, ShrineAmount1, ShrineIndex1, ShrineRot], shown := MainGui["ShrineData1"].Text
-	ShrineItem1 := item, ShrineItem2 := "None", ShrineAmount1 := count, ShrineIndex1 := 2, ShrineRot := 1, ShrineCheck := 1 ; one of two, so the shrine isn't switched off
+	keep := [ShrineCheck, ShrineItem1, ShrineItem2, ShrineAmount1, ShrineIndex1, ShrineRot]
+	ShrineItem1 := item, ShrineItem2 := "None", ShrineAmount1 := count, ShrineIndex1 := 2, ShrineRot := 1, ShrineCheck := 1
 	try dm_shrine()
 	done := (ShrineIndex1 = 1)
 	ShrineCheck := keep[1], ShrineItem1 := keep[2], ShrineItem2 := keep[3], ShrineAmount1 := keep[4], ShrineIndex1 := keep[5], ShrineRot := keep[6]
 	for name in ["ShrineCheck", "ShrineIndex1", "ShrineRot"]
 		IniWrite %name%, "settings\dm_config.ini", "Shrine", name
-	MainGui["ShrineData1"].Text := shown
+	Desk.Show("ShrineItem1")
 	return done
 }
-; the Blender for a quest: fetches what is finished, else starts gumdrops, which cost the least
 dm_QuestBlend(count)
 {
 	global QuestBlendUntil, QuestBlendCount
 	read := ""
 	Loop 2
 	{
-		dm_updateAction("Collect"), dm_Reset(), GetRobloxClientPos(hwnd := GetRobloxHWND())
+		dm_updateAction("Collect"), dm_Reset(), dm_GamePlace(hwnd := dm_Game())
 		dm_setStatus("Traveling", "Blender" ((A_Index > 1) ? " (Attempt 2)" : ""))
 		dm_gotoCollect("Blender")
 		if (dm_imgSearch("e_button.png", 30, "high")[1] != 0)
 			continue
 		Press(500), x := windowX+windowWidth//2, y := windowY+Floor(0.48*windowHeight), fetched := 0
-		if Sees("CancelCraft", 2, 7)
+		if (BlenderWindow.State() = "open")
 			Hit(230, 130), Sleep(500)
-		if Sees("EndCraftR", 3, 6) ; still busy
+		if (BlenderWindow.State() = "busy")
 		{
 			Hit(-250, -200), QuestBlendUntil := nowUnix()+1800, Save()
 			dm_setStatus("Confirmed", "Blender is still busy")
 			return 1
 		}
-		if Sees("EndCraftG", 4, 6)
+		if (BlenderWindow.State() = "done")
 			Hit(-120, 120), Sleep(1500), fetched := 1
-		if (fetched && QuestBlendCount) ; first look at the quest whether it counts, so that nothing is blended for nothing
+		if (fetched && QuestBlendCount)
 		{
 			Hit(-250, -200), QuestBlendUntil := 0, QuestBlendCount := 0, Save()
 			dm_setStatus("Collected", "Blender")
@@ -319,10 +283,10 @@ dm_QuestBlend(count)
 		}
 		Loop 60
 		{
-			if (Sees("GumdropsB", 2, 4, 170, 245) || dm_BlenderShows("Gumdrops", &shown := ""))
+			if dm_BlenderShows("Gumdrops", &shown := "")
 			{
 				Sleep 200
-				if Sees("NoItems", 2, 1, 553)
+				if BlenderWindow.Lacks()
 				{
 					Hit(-250, -200)
 					dm_setStatus("Failed", "Blender: not enough for gumdrops")
@@ -347,7 +311,6 @@ dm_QuestBlend(count)
 	dm_setStatus("Failed", "Blender")
 	(read != "") && dm_AppendFile("settings\diagnostics\quests\machines.txt", FormatTime(, "yyyy-MM-dd HH:mm:ss") "  Blender, names read: " read "`n")
 	return 0
-
 	Press(wait)
 	{
 		dm_SendInput "{" SC_E " down}"
@@ -361,20 +324,12 @@ dm_QuestBlend(count)
 		Sleep 150
 		Click
 	}
-	Sees(name, variation, way, w := 550, h := 400)
-	{
-		pBM := Gdip_BitmapFromScreen(x-275 "|" y-220 "|" w "|" h)
-		found := Gdip_ImageSearch(pBM, bitmaps[name], , , , , , variation, , way) > 0
-		Gdip_DisposeImage(pBM)
-		return found
-	}
 	Save()
 	{
 		IniWrite QuestBlendUntil, "settings\dm_config.ini", "Quests", "QuestBlendUntil"
 		IniWrite QuestBlendCount, "settings\dm_config.ini", "Quests", "QuestBlendCount"
 	}
 }
-; the Red Portal, the Yellow or the Blue Cannon: once in a visit, they all lead far away and don't lead back
 dm_QuestRide(place, name)
 {
 	Loop 2

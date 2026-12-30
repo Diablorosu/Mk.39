@@ -1,10 +1,4 @@
-﻿; Facts about the game: which planters suit which field, what the quests ask for, and which booster reaches which field.
-
-; every planter: hours it needs to grow where nothing helps it
-PlanterHours() => Map("PaperPlanter", 1, "TicketPlanter", 2, "PlasticPlanter", 2, "CandyPlanter", 4, "BlueClayPlanter", 6, "RedClayPlanter", 6, "TackyPlanter", 8, "PesticidePlanter", 10, "HeatTreatedPlanter", 12, "HydroponicPlanter", 12, "PetalPlanter", 14, "PlanterOfPlenty", 16)
-
-; planters per field, best first: times as much nectar, times as fast, and the hours if they aren't what the speed gives. The ones that gain nothing stand from worst to best, so that
-; the better ones stay free for other fields
+﻿PlanterHours() => Map("PaperPlanter", 1, "TicketPlanter", 2, "PlasticPlanter", 2, "CandyPlanter", 4, "BlueClayPlanter", 6, "RedClayPlanter", 6, "TackyPlanter", 8, "PesticidePlanter", 10, "HeatTreatedPlanter", 12, "HydroponicPlanter", 12, "PetalPlanter", 14, "PlanterOfPlenty", 16)
 FieldPlanters() {
 	static made := 0
 	if made
@@ -38,25 +32,16 @@ FieldPlanters() {
 	}
 	return made
 }
-
-; the nectar each field gives
 FieldNectar() => Map("Dandelion", "Comforting", "Bamboo", "Comforting", "Pine Tree", "Comforting", "Coconut", "Refreshing", "Strawberry", "Refreshing"
 	, "Blue Flower", "Refreshing", "Pineapple", "Satisfying", "Sunflower", "Satisfying", "Pumpkin", "Satisfying", "Stump", "Motivating", "Spider", "Motivating"
 	, "Mushroom", "Motivating", "Rose", "Motivating", "Pepper", "Invigorating", "Mountain Top", "Invigorating", "Clover", "Invigorating", "Cactus", "Invigorating")
-
-; which booster reaches a field, and how strongly
-FieldBoosters() => Map("pine tree", ["blue", 1], "bamboo", ["blue", 1], "blue flower", ["blue", 3], "stump", ["blue", 1], "rose", ["red", 1], "strawberry", ["red", 1], 
-	"mushroom", ["red", 3], "pepper", ["red", 1], "sunflower", ["mountain", 3], "dandelion", ["mountain", 3], "spider", ["mountain", 2], "clover", ["mountain", 2], 
+FieldBoosters() => Map("pine tree", ["blue", 1], "bamboo", ["blue", 1], "blue flower", ["blue", 3], "stump", ["blue", 1], "rose", ["red", 1], "strawberry", ["red", 1],
+	"mushroom", ["red", 3], "pepper", ["red", 1], "sunflower", ["mountain", 3], "dandelion", ["mountain", 3], "spider", ["mountain", 2], "clover", ["mountain", 2],
 	"pineapple", ["mountain", 2], "pumpkin", ["mountain", 1], "cactus", ["mountain", 1], "mountain top", ["none", 0], "coconut", ["none", 0])
-
-; health of the Commando Chick, from level 3 on
 CommandoHealth(level) {
 	static health := [150, 2000, 10000, 15000, 25000, 50000, 100000, 150000, 200000, 300000, 400000, 500000, 750000, 1000000, 2500000, 5000000, 7500000]
 	return (level < 3) ? 0 : (level - 2 > health.Length) ? 10000000 : health[level - 2]
 }
-
-; the quests of each bear and bee: name: what to do, in the order the macro does it. The number is the line in the game's list.
-; +Field or +colour: collect pollen; !enemy: defeat it; anything else is written with its kind in front
 QuestTasks(giver) {
 	static texts := Map(
 "Polar Bear", "
@@ -155,12 +140,8 @@ Petals: 1 +Strawberry, 2 +Clover, 3 +Spider
 	}
 	return quests
 }
-
-; The memory match games: a number of their own that settings add up (1 + 8 = Normal and Extreme), and the seconds until one can be played again
 MemoryGames() => Map("Normal", {bit: 1, wait: 7200}, "Mega", {bit: 2, wait: 14400}, "Night", {bit: 4, wait: 28800}, "Extreme", {bit: 8, wait: 28800}
 	, "Winter", {bit: 16, wait: 14400})
-
-; what can be won, by the games that have it: setting name=name in the game (left out when they are the same)
 MemoryPrizes() {
 	static prizes := 0
 	if prizes
@@ -193,8 +174,6 @@ MemoryPrizes() {
 	}
 	return prizes
 }
-
-; what can lie in the inventory, for "find item"
 InventoryItems() => StrSplit("Cog|Ticket|Sprinkler Builder|Beequip Case|Gumdrops|Coconut|Stinger|Snowflake|Micro-Converter|Honeysuckle|Whirligig|Field Dice|Smooth Dice|Loaded Dice|Jelly Beans|Red Extract|Blue Extract"
 	. "|Glitter|Glue|Oil|Enzymes|Tropical Drink|Purple Potion|Super Smoothie|Marshmallow Bee|Sprout|Magic Bean|Festive Bean|Cloud Vial|Night Bell|Box-O-Frogs|Ant Pass|Broken Drive|7-Pronged Cog|Robo Pass|Translator"
 	. "|Spirit Petal|Present|Treat|Star Treat|Atomic Treat|Sunflower Seed|Strawberry|Pineapple|Blueberry|Bitterberry|Neonberry|Moon Charm|Gingerbread Bear|Aged Gingerbread Bear|White Drive|Red Drive|Blue Drive|Glitched Drive"
