@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.I (1.30.1):**
+  - Test lists: `boss|CoconutCrab` (or another boss) fights once, without a second try.
 - **Mark XXX.O (1.30.0):**
   - Coconut Crab: an AI fights it. It sees the red spots and how soon each coconut lands, the claws and the crab, dodges them, stays on the field and picks up tokens, also the loot at the end. It learned in a simulated fight with sizes and times measured in pictures of a real one, and hasn't fought in the real game yet. Switch it on with "Coconut Crab (AI)" under Bosses on the Collect/Kill page; it is off at first.
   - After dying twice to the Coconut Crab the macro leaves it alone for four hours.
