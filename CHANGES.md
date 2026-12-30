@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XIX (1.28.19):**
+  - Collect/Kill: "Keep the old amulet" reads "Do Nothing" while it is not ticked.
 - **Mark XXVIII.XVIII (1.28.18):**
   - Two status lines at the same moment no longer cause an error that stops a trip to a petal.
 - **Mark XXVIII.XVII (1.28.17):**

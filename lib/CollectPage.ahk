@@ -86,12 +86,12 @@ class CollectPage {
 		for at, one in CollectPage.StingerFields
 			page.Check("Stinger" one[1] "Check", one[2], 12 + (at - 1) // 2 * 184, 64 + Mod(at - 1, 2) * 28, 170, this.AskBees.Bind(this, one), hunting)
 		page.Card("Bosses", 286, 136, 564, 236)
-		page.Help("BossConfigHelp", "Bosses", "Wait for Baby Love: waits a while for that token first, for more luck with the loot. For the King Beetle and the Tunnel Bear.`n`nKeep the old amulet: answers the question about the new amulet with your old one, so that a good one isn't lost. When it is off, the question stays open until you answer it yourself.`n`nHealth: what the boss still has, as a number without points. It is counted down from there.`n`nMinutes: how long to attack each time. Kill goes on until the boss or you are defeated.", 536, 32)
-		page.Check("KingBeetleCheck", "King Beetle", 12, 34, 120), page.Check("KingBeetleBabyCheck", "Wait for Baby Love", 150, 34, 160), page.Check("KingBeetleAmuletMode", "Keep the old amulet", 330, 34, 180)
+		page.Help("BossConfigHelp", "Bosses", "Wait for Baby Love: waits a while for that token first, for more luck with the loot. For the King Beetle and the Tunnel Bear.`n`nKeep the old amulet: answers the question about the new amulet with your old one, so that a good one isn't lost. When it is off (Do Nothing), the question stays open until you answer it yourself.`n`nHealth: what the boss still has, as a number without points. It is counted down from there.`n`nMinutes: how long to attack each time. Kill goes on until the boss or you are defeated.", 536, 32)
+		page.Check("KingBeetleCheck", "King Beetle", 12, 34, 120), page.Check("KingBeetleBabyCheck", "Wait for Baby Love", 150, 34, 160), page.Check("KingBeetleAmuletMode", "Keep the old amulet", 330, 34, 180, , , "Do Nothing")
 		page.Check("TunnelBearCheck", "Tunnel Bear", 12, 64, 120), page.Check("TunnelBearBabyCheck", "Wait for Baby Love", 150, 64, 160)
 		page.Head("Health", 236, 100, 90), page.Head("Left", 334, 100, 60), page.Head("Minutes", 430, 100, 70)
 		page.Check("StumpSnailCheck", "Stump Snail", 12, 126, 120)
-		page.Check("ShellAmuletMode", "Keep the old amulet", 12, 154, 180)
+		page.Check("ShellAmuletMode", "Keep the old amulet", 12, 154, 180, , , "Do Nothing")
 		page.Check("CommandoCheck", "Commando", 12, 190, 140), page.Label("level", 150, 192, 36), page.Count("ChickLevel", 3, 25, 186, 192, 44, (level) => this.ChickLevel(level))
 		for boss, y in Map("Snail", 124, "Chick", 188) {
 			most := (boss = "Snail") ? () => CollectPage.SnailHealth : () => CommandoHealth(Form.Value("ChickLevel"))

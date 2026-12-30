@@ -21,10 +21,10 @@ class Form {
 	}
 	Label(text, x, y, w, look := "") => this.Put("Text", x, y, w, 20, look, text)
 	Head(text, x, y, w) => this.Label(text, x, y, w, "Center cMuted")
-	Check(name, label, x, y, w, also := 0, when := 0) {
+	Check(name, label, x, y, w, also := 0, when := 0, off := label) {
 		box := this.Put("CheckBox", x, y, w, 20, "v" name, label)
-		box.OnEvent("Click", (ctrl, *) => this.Changed(name, ctrl.Value, also))
-		return this.Bind(name, box, (value) => box.Value := !!value, when)
+		box.OnEvent("Click", (ctrl, *) => (box.Text := ctrl.Value ? label : off, this.Changed(name, ctrl.Value, also)))
+		return this.Bind(name, box, (value) => (box.Value := !!value, box.Text := value ? label : off), when)
 	}
 	Pick(name, list, x, y, w, also := 0, when := 0) {
 		box := this.Put("DropDownList", x, y, w, "", "v" name, list)
