@@ -50,6 +50,7 @@
 #Include "%A_ScriptDir%\..\modules\night.ahk"
 #Include "%A_ScriptDir%\..\modules\quests.ahk"
 #Include "%A_ScriptDir%\..\modules\quest_log.ahk"
+#Include "%A_ScriptDir%\..\modules\quest_handin.ahk"
 #Include "%A_ScriptDir%\..\modules\quest_steps.ahk"
 #Include "%A_ScriptDir%\..\modules\quest_order.ahk"
 #Include "%A_ScriptDir%\..\modules\quest_ask.ahk"

@@ -11,10 +11,11 @@ class QuestsPage {
 		this.Giver("Bucko", "Bucko Bee", 574, 0, 186, true, (on) => on ? (this.NeedPasses("Bucko"), petals(on)) : 0)
 		this.Giver("Riley", "Riley Bee", 574, 196, 176, true, (on) => on ? (this.NeedPasses("Riley"), petals(on)) : 0)
 		page.Card("For every quest", 0, 246, 276, 126)
-		page.Label("Gather at most", 10, 32, 112), page.Count("QuestGatherMins", 1, 999, 122, 32, 58), page.Label("minutes", 184, 32, 70)
-		page.Label("Go home by", 10, 56, 92), page.Turn("QuestGatherReturnBy", ["Walk", "Reset", "Auto"], 112, 56, 110)
-		page.Check("QuestBoostCheck", "Use the Boost page too", 10, 78, 220)
-		page.Check("BeesmasQuestCheck", "Beesmas quests", 10, 101, 150), page.Button("BeesmasQuestList", "List", 200, 98, 64, 24, () => beesmasList())
+		page.Label("Gather at most", 10, 26, 112), page.Count("QuestGatherMins", 1, 999, 122, 26, 58), page.Label("minutes", 184, 26, 70)
+		page.Label("Go home by", 10, 47, 92), page.Turn("QuestGatherReturnBy", ["Walk", "Reset", "Auto"], 112, 47, 110)
+		page.Check("QuestBoostCheck", "Use the Boost page too", 10, 66, 220)
+		page.Check("HandInQuestCheck", "Hand in all but Honey Bee's", 10, 84, 262)
+		page.Check("BeesmasQuestCheck", "Beesmas quests", 10, 103, 150), page.Button("BeesmasQuestList", "List", 200, 101, 64, 24, () => beesmasList())
 		page.Refresh()
 	}
 	Giver(name, title, x, y, h, stops := false, also := 0) {

@@ -106,6 +106,13 @@ dm_LogTop()
 	}
 	Gdip_DisposeImage(last)
 }
+dm_LogFresh() => QuestLogRead > QuestLogSince && IsObject(QuestLog) && A_TickCount-QuestLogRead < QuestLogFor
+; the log is open at the end of a quest trip: read all of it there, so that it stays shut at the hive
+dm_LogAfterTrip(reason)
+{
+	if (fieldOverrideReason = "Quest" && TopTabs.open = "questlog" && reason != "Mondo" && dm_Ocr.Ready() && (!QuestLogRead || A_TickCount-QuestLogRead > 300000))
+		dm_LogScan()
+}
 dm_LogScan()
 {
 	global QuestLog, QuestLogRead
@@ -212,10 +219,10 @@ dm_LogFind(test)
 	global QuestLog, QuestLogRead
 	if !dm_Ocr.Ready()
 		return ""
-	fresh := (QuestLogRead && A_TickCount-QuestLogRead < 45000)
+	fresh := dm_LogFresh()
 	Loop 4
 	{
-		list := dm_LogPage(&pBM), Gdip_DisposeImage(pBM)
+		list := dm_LogPage(&pBM), Gdip_DisposeImage(pBM), Keep(list)
 		for quest in list
 			if (test(quest) && quest.steps.Length && !Short(quest))
 				return quest
@@ -242,6 +249,15 @@ dm_LogFind(test)
 	if best
 		return (test(best), dm_LogScrollTo(best), best)
 	return QuestLog.Length ? 0 : ""
+	Keep(list)
+	{
+		if !IsObject(QuestLog)
+			return
+		for quest in list
+			for i, known in QuestLog
+				if (quest.letters != "" && known.beesmas = quest.beesmas && known.letters = quest.letters && known.steps.Length = quest.steps.Length)
+					quest.page := known.page, quest.title := known.title, QuestLog[i] := quest
+	}
 	Again(i)
 	{
 		was := QuestLog[i]
@@ -294,7 +310,9 @@ dm_LogQuest(giver, quests := "", known := 0)
 	global QuestLogFill
 	static who := Map("Polar", "Polar Bear", "Bucko", "Bucko Bee", "Riley", "Riley Bee", "Black", "Black Bear", "Brown", "Brown Bear", "Honey", "Honey Hunt")
 	letters := dm_Letters(who[giver]), found := ""
-	if (known && QuestLogRead && A_TickCount - QuestLogRead < 45000 && IsObject(QuestLog) && QuestLog.Length)
+	if !dm_Ocr.Ready()
+		return (QuestLogFill[giver] := [], "")
+	if (known && dm_LogFresh() && QuestLog.Length)
 	{
 		quest := 0
 		for entry in QuestLog

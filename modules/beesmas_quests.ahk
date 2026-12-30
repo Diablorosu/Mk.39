@@ -84,13 +84,15 @@ dm_BeesmasQuestProg()
 		, QuestLogFill, RotateQuest
 	if !(BeesmasQuestCheck || LogQuestCheck)
 		return
-	dm_setShiftLock(0), dm_OpenMenu("questlog")
 	if !dm_Ocr.Ready()
 	{
 		dm_setStatus("Error", "The quests of the quest log need the text recognition of Windows: " dm_Ocr.Error)
 		return
 	}
-	if (BeesmasQuest != "" && (nowUnix()-BeesmasScanned < 900 || (BeesmasScanned && !HiveConfirmed)))
+	saved := QuestLogFor > 45000 && dm_LogFresh()
+	if !saved
+		dm_setShiftLock(0), dm_OpenMenu("questlog")
+	if (!saved && BeesmasQuest != "" && (nowUnix()-BeesmasScanned < 900 || (BeesmasScanned && !HiveConfirmed)))
 	{
 		quest := dm_LogFind((q) => dm_IsLogQuest(q) && q.letters = BeesmasQuest)
 		if IsObject(quest)
@@ -100,10 +102,10 @@ dm_BeesmasQuestProg()
 	}
 	else
 	{
-		if (A_TickCount-QuestLogRead > 45000 || !QuestLogRead)
-			dm_LogScan()
-		else
+		if dm_LogFresh()
 			dm_LogKeep()
+		else
+			dm_LogScan()
 	}
 	BeesmasQuest := "", smallest := 0
 	for quest in dm_LogActive()
@@ -144,7 +146,7 @@ dm_BeesmasQuest()
 	dm_BeesmasQuestProg()
 	for quest in dm_LogActive()
 	{
-		if (!dm_BeesmasReady(quest) || (handIn.Has(quest.letters) && nowUnix()-handIn[quest.letters] < 3600))
+		if (HandInQuestCheck || !dm_BeesmasReady(quest) || (handIn.Has(quest.letters) && nowUnix()-handIn[quest.letters] < 3600))
 			continue
 		handIn[quest.letters] := nowUnix()
 		if ((giver := dm_GiverOf(quest)) && (Machines.Places.Has(StrLower(giver)) || paths["gtq"].Has(giver)))
@@ -179,7 +181,7 @@ dm_BeesmasQuest()
 		dm_Bugrun()
 		for bug, value in before
 			Quest%bug% := value
-		BeesmasScanned := 0
+		BeesmasScanned := 0, QuestLogRead := 0
 	}
 	if (dm_NightInterrupt() || dm_MondoInterrupt())
 		return
@@ -188,7 +190,7 @@ dm_BeesmasQuest()
 }
 dm_BeesmasHandIn(quest, giver)
 {
-	global BeesmasScanned, TotalQuestsComplete, SessionQuestsComplete
+	global BeesmasScanned
 	dm_updateAction("Quest")
 	dm_VisitGiver(giver)
 	BeesmasScanned := 0, dm_BeesmasQuestProg()
@@ -196,10 +198,7 @@ dm_BeesmasHandIn(quest, giver)
 		if (known.letters = quest.letters && dm_BeesmasReady(known))
 			return dm_setStatus("Warning", "Quest couldn't be handed in: " quest.title)
 	dm_setStatus("Completed", (quest.beesmas ? "Beesmas quest: " : "Quest: ") quest.title)
-	TotalQuestsComplete++, SessionQuestsComplete++
-	PostSubmacroMessage("StatMonitor", 0x5555, 5, 1)
-	IniWrite TotalQuestsComplete, "settings\dm_config.ini", "Status", "TotalQuestsComplete"
-	IniWrite SessionQuestsComplete, "settings\dm_config.ini", "Status", "SessionQuestsComplete"
+	dm_CountQuest()
 	dm_BeesmasNote("completed: " quest.title)
 	if (quest.beesmas && (machine := dm_BeesmasMachine(quest.letters)))
 		dm_BeesmasTest(machine)
@@ -243,6 +242,8 @@ dm_BeesmasVisit()
 			seen[part[1]] := part[2]
 	for giver in ["Bee", "Mother", "Black", "Brown", "Panda", "Science", "Polar", "Bucko", "Onett", "Riley", "Dapper", "Stick", "Robo", "Spirit", "Honey"]
 	{
+		if (giver = "Honey" && dm_ReadyFrom("Honey"))
+			continue
 		pause := (giver = "Bee") ? 10800 : 43200
 		if (seen.Has(giver) && nowUnix()-seen[giver] < pause)
 			continue

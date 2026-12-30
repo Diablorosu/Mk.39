@@ -1,7 +1,7 @@
 ﻿dm_PathVars() => '#Include "WalkReset.ahk"`n#Include "CannonWay.ahk"`n'
 dm_createPath(path) => (dm_CloseWindow(), dm_createWalk(path, , dm_PathVars()))
 dm_GoTo(kind, place, arrive := 1, way := "") {
-	global HiveConfirmed := 0
+	global HiveConfirmed := 0, Outings += 1
 	dm_setShiftLock(0)
 	dm_createPath(way || dm_FileWay(kind, place) || dm_OwnWay(kind, place))
 	if !arrive

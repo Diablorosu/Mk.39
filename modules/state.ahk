@@ -40,7 +40,7 @@ CurrentField := FieldName%CurrentFieldNum%
 CheckNight := FieldGuidDetected := HasPopStar := PopStarActive := 0, LostPlanters := "", LastCollected := ""
 AFBrollingDice := AFBuseGlitter := AFBuseBooster := 0
 QuestFields := RotateQuest := LastGatherReason := fieldOverrideReason := "", QuestAnt := QuestBlueBoost := QuestRedBoost := 0
-QuestLog := "", QuestLogRead := 0, QuestLogFill := Map()
+QuestLog := "", QuestLogRead := 0, QuestLogFor := 45000, QuestLogOld := QuestLogSince := Outings := 0, QuestLogFill := Map()
 BeesmasQuests := [], BeesmasQuest := "", BeesmasQuestComplete := LogQuestComplete := 1, PolarQuestComplete := BlackQuestComplete := BrownQuestComplete := BuckoQuestComplete := RileyQuestComplete := HoneyQuestComplete := 1, BeesmasScanned := 0, beesmasActive := 0
 PolarQuest := BlackQuest := BrownQuest := BuckoQuest := RileyQuest := HoneyQuest := ""
 QuestList := QuestCard := 0

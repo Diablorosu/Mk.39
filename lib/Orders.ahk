@@ -288,7 +288,7 @@ class Orders {
 		static names := Map("StingerCheck", "Vicious Bee", "MondoBuffCheck", "Mondo Chick", "CommandoCheck", "Commando Chick", "ClockCheck", "Wealth Clock", "AntPassBuyCheck", "Buy Ant Pass", "QueueDiscord", "Queue messages"
 			, "DiscordHideSmall", "Hide small messages", "StayCheck", "Stay longer", "JoinTrips", "Join trips", "StraightOn", "Straight on", "BlockedCheck", "Blocked walks", "FeastCheck", "Beesmas Feast", "WreathCheck", "Honey Wreath"
 			, "GingerbreadCheck", "Gingerbread House", "RBPDelevelCheck", "Robo Bear Party De-level", "BugrunInterruptCheck", "Bugs interrupt", "MemoryMatchInterruptCheck", "Memory Match interrupt"
-			, "BeesmasGatherInterruptCheck", "Beesmas interrupt", "QuestBoostCheck", "Boost for quests", "LogQuestCheck", "Other quests", "QuestPriorityCheck", "Quest priority")
+			, "BeesmasGatherInterruptCheck", "Beesmas interrupt", "QuestBoostCheck", "Boost for quests", "LogQuestCheck", "Other quests", "HandInQuestCheck", "Hand in finished quests", "QuestPriorityCheck", "Quest priority")
 		list := []
 		for part, keys in SettingRules.All()
 			for key in keys {

@@ -1,0 +1,7 @@
+Honey Bee's Honey Hunt|Honey|0|1||Collect 1,000 Honey Tokens.
+Spirit Bear's Galentine's Shrine|Spirit|1|0||*Collect White Pollen.;Let Lobs bounce 400 times.;Grow a Rosebud to Level 10.;Obtain 1 Pink Chair Sticker.
+Brown Bear: White-Rose-Bamb|Brown|0|1|Brown Bear: Red-Straw-Sun|Collect 1,400 White Pollen.;Collect 1,000 Pollen from the Rose Field.;Collect 680 Pollen from the Bamboo Field.
+Colossal Combat|Panda|0|1||Defeat 10 Giant Ants.;Get a Score of 50 in the Ant Challenge.
+Bucko Bee: Bombard|Bucko|0|0||*Collect 1,650 Bomb Tokens.;*Defeat 10 Rhino Beetles.;*Defeat 70 Ants.;*Defeat 60 Army Ants.
+Polar Bear: Spider Pot-Pie|Polar|0|1|Polar Bear: Teriyaki Jerky|Collect 85,000 Pollen from the Pumpkin Patch.;Collect 85,000 Pollen from the Strawberry Field.
+Repairing Robo Bear|Robo|0|0||Obtain 1 Red Drive.;Obtain 1 White Drive.

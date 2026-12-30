@@ -19,10 +19,11 @@ class TopTabs {
 			this.Press(name, false)
 	}
 	static Press(name, wanted) {
-		Loop 11 {
-			if (this.Seen(name).Length > 0) = wanted
+		; every click turns the tab over: so few of them, and each gets time to show (a slow game was clicked open and shut again)
+		Loop 5 {
+			if this.There(name) = wanted
 				return 1
-			if (A_Index = 11)
+			if (A_Index = 5)
 				return 0
 			for i, one in this.order
 				if (one = name)
@@ -30,7 +31,24 @@ class TopTabs {
 			Click
 			dm_SendEvent "{Click " windowX + 350 " " windowY + this.down + 100 " 0}"
 			Sleep 500
+			Loop 8 {
+				if this.There(name) = wanted
+					return 1
+				Sleep 125
+			}
 		}
+	}
+	static There(name) => this.Seen(name).Length > 0 || (name = "questlog" && this.Cards())
+	static Cards() {
+		view := Gdip_BitmapFromScreen(windowX + 2 "|" windowY + this.down + 140 "|1|" tall := Max(1, windowHeight - this.down - 140)), cards := 0
+		Loop tall // 4 {
+			color := Gdip_GetPixel(view, 0, A_Index * 4 - 4) & 0xFFFFFF
+			for look in [0x96C3DE, 0xE5F0F7, 0x3BB058, 0xD02F1D]
+				if (Abs((color >> 16) - (look >> 16)) < 6 && Abs((color >> 8 & 255) - (look >> 8 & 255)) < 6 && Abs((color & 255) - (look & 255)) < 6)
+					cards++
+		}
+		Gdip_DisposeImage(view)
+		return cards > 20
 	}
 	static dots := Map(
 		"itemmenu", "42 12,43 25,19 28,54 26,35 38,26 39,51 31,44 18,52 21,43 35,35 29,27 33,20 41,32 45",
