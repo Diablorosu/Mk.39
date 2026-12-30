@@ -1,14 +1,26 @@
 ﻿dm_VisitNote(shown, attempt) => dm_setStatus("Traveling", shown (attempt > 1 ? " (Attempt " attempt ")" : ""))
-dm_WrongSign() {
-	for look in [[3, 1], [2, 0]] {
-		text := dm_SignText(, look*)
-		if (text ~= "i)open\s?sh[o0]p|trade\s?req|make\s?h[o0]ney|generate|amulet|purchase|ticket|talk\s?to")
-			return (dm_setStatus("Detected", "This is another sign: " text), 1)
-		if (StrLen(text) > 5)
-			break
+dm_WrongSign(moved := 0) {
+	static wrongAt := -9999
+	if moved
+		return wrongAt := -9999
+	if (A_TickCount - wrongAt < 5000)
+		return 1
+	if !dm_Ocr.Ready()
+		return 0
+	good := 0
+	Loop 3 {
+		for look in [[3, 1], [2, 0], [2, 1], [3, 0]] {
+			if dm_SignCosts(text := dm_SignText(, look*))
+				return (wrongAt := A_TickCount, dm_setStatus("Detected", "This is another sign: " text), 1)
+			if (text ~= "i)[a-z]{3,}\W+(.*\W)?[a-z]{3,}" && ++good = 2)
+				return 0
+		}
+		Sleep 300
 	}
-	return 0
+	dm_KeepPicture("sign not read"), dm_setStatus("Detected", "The sign can't be read, so E isn't pressed" (text = "" ? "" : ": " text))
+	return (wrongAt := A_TickCount, 1)
 }
+dm_SignCosts(text) => text ~= "i)open\s?sh[o0]p|trade\s?req|make\s?h[o0]ney|generate|amu[l1i]et|purchase|\bbuy\b|t[il1]ck[eoc]t|talk\s?t[o0]" || (text ~= "i)sp[eaoc0]nd" && !(text ~= "i)mem[o0]ry|match"))
 dm_PickUp(area, turn := 0) {
 	if turn
 		dm_SendInput "{" (turn < 0 ? RotLeft : RotRight) " " Abs(turn) "}"
