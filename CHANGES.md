@@ -1,5 +1,11 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.VII (1.28.7):**
+  - The macro no longer presses E on a sign that sells or generates something: in the star hall it had made a star amulet for 25 million honey instead of claiming royal jelly. If an amulet window opens after a claim, the old amulet is kept.
+  - Royal Jelly Dispenser: the way goes on to the jar beside the star amulets.
+  - Boosters: when no sign shows on arrival, the macro looks around in small steps, as it does for machines.
+  - Way home: after two walks in a row from a field that didn't find the hive, the macro resets from that field instead.
+  - Robo Party cake: hops onto the raised edge of its pad.
 - **Mark XXVIII.VI (1.28.6):**
   - Planters in the Rose, Clover, Dandelion and Sunflower Fields are placed where the way to the field ends, because the walk to the edge left the field.
   - From Clover, Spider, Bamboo, Strawberry and Pumpkin the macro resets instead of walking home: ten seconds instead of one to two minutes.

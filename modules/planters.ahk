@@ -555,7 +555,7 @@ dm_HomeFromPlanter(field, looted) {
 	there := dm_walkFrom(field)
 	DisconnectCheck()
 	if there
-		dm_findHiveSlot()
+		dm_HomeMisses(field, dm_findHiveSlot())
 }
 dm_PlanterPhotos() {
 	global

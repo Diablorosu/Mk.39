@@ -2,7 +2,7 @@
 	static Places := Map(
 		"stockings", {fly: [-106, -22, 0, 1.1], then: "w0.3"},
 		"treatdis", {fly: [-94.5, -116.5, 4, 1.8], then: ""},
-		"royaljellydis", {fly: [-90, 10, 0, 0.8], then: "b4 l14"},
+		"royaljellydis", {fly: [-90, 10, 0, 0.8], then: "b4 l14 r7 f7"},
 		"stickerprinter", {throw: 4, then: "@-31,-3"},
 		"honeydis", {from: "hive", then: ""},
 		"wreath", {from: "ramp", then: "over19 @-1.8,-1.8"},
@@ -30,7 +30,7 @@
 		"extrememm", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 f2"},
 		"windshrine", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 r12 w0.4 hop r10 b30 w0.4 hop b13 r1"},
 		"antpass", {fly: [-75, 40, 0, 0.8], then: "f28 l30 b12 r11 b10"},
-		"rbpdelevel", {fly: [62, -60, 0, 0.8], then: "f14 l13 b5 hop l5 w0.3 r3 hop r5 b5 l6"},
+		"rbpdelevel", {fly: [62, -60, 0, 0.8], then: "f14 l13 b5 hop l5 w0.3 r3 hop r5 b5 w0.3 hop l7"},
 		"honeystorm", {fly: [-122, -31, 0, 1.2], then: "r13 b4"},
 		"red booster", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r16 l6 f9"},
 		"strawberrydis", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r16 r8 f25 l11 b3"},

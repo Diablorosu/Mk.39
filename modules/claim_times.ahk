@@ -105,7 +105,7 @@ dm_ClaimPress(name)
 		{
 			Sleep 100
 			if (dm_imgSearch("e_button.png",30,"high")[1] != 0 || dm_SignRed())
-				return (dm_ClaimDone(name), 1)
+				return dm_AmuletPrompt() = 1 ? (dm_AmuletPrompt(1, "unwanted"), 0) : (dm_ClaimDone(name), 1)
 		}
 	}
 	dm_setStatus("Failed", dm_Claims()[name][1] ": it is still there to claim after pressing E")
