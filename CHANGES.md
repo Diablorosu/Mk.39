@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.IX (1.28.9):**
+  - Sunflower Field: another way past the end of the fence, tried in the game; the one of XXVIII.VIII still missed.
+  - Pepper Patch: the way ends nearer to the middle; the last one ended too close to the other edge.
 - **Mark XXVIII.VIII (1.28.8):**
   - Sunflower Field: the way goes through the gap in the fence; it had stopped in front of the fence.
   - Pepper Patch: the way goes on into the field; from its edge the pattern had walked out of it.
