@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XII (1.28.12):**
+  - Night is also seen at the hives while snow lies there; the check only knew the green lawn.
 - **Mark XXVIII.XI (1.28.11):**
   - Vicious Bee: the macro goes for it at night again. Since Mark XXVIII.O the background script saw the night, but the main script didn't listen for it.
   - Night is also seen in a busy field, from the black sky; it used to need a view of the ground.

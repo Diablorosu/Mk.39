@@ -1,7 +1,7 @@
 ﻿class NightSky {
 	static field := [17, 71, 29], lawn := [24, 72, 32], near := 6
 	static Share(shot) {
-		top := shot.height // 2, bottom := shot.height - 90, seen := onField := onLawn := 0
+		top := shot.height // 2, bottom := shot.height - 90, seen := onField := onLawn := onSnow := 0
 		y := top
 		while (y < bottom) {
 			at := shot.pixels + y * shot.width * 4, stop := at + shot.width * 4
@@ -10,12 +10,13 @@
 				if (g >= 65 && g <= 78) {
 					onField += (Abs(r - 17) <= 6 && Abs(g - 71) <= 6 && Abs(b - 29) <= 6)
 					onLawn += (Abs(r - 24) <= 6 && Abs(g - 72) <= 6 && Abs(b - 32) <= 6)
-				}
+				} else if (g >= 95 && g <= 105)
+					onSnow += (Abs(r - 86) <= 5 && Abs(b - 107) <= 5)
 				seen++, at += 48
 			}
 			y += 12
 		}
-		return seen ? Max(onField, onLawn) * 100 / seen : 0
+		return seen ? Max(onField, onLawn, onSnow * 0.7) * 100 / seen : 0
 	}
 	static Is(shot) => this.Share(shot) >= 8 || this.Black(shot)
 	static Black(shot) {
