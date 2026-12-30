@@ -17,7 +17,6 @@ for PriorityDigit in StrSplit(priorityListNumeric)
 fieldnamelist := []
 for FieldOfList in Settings.standard
 	fieldnamelist.Push(FieldOfList)
-sprinklerImages := ["saturator"]
 QuestBarSize := 50, QuestBarGapSize := 10, QuestBarInset := 9
 dm_FieldPlanters(field) {
 	rows := []

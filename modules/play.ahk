@@ -68,7 +68,7 @@ class StartCheck {
 		return 1
 	}
 	static Drift() {
-		if (FDCWarn != 1 || SprinklerType = "Supreme")
+		if (FDCWarn != 1 || SprinklerType = "Supreme" || SprinklerType = "Diamond")
 			return
 		fields := ""
 		Loop 3
@@ -76,7 +76,7 @@ class StartCheck {
 				fields .= (fields ? ", " : "") FieldName%A_Index%
 		if !fields
 			return
-		this.Say("Warning", "Drift compensation is on for " fields ", but it needs the Supreme Saturator: it looks for its blue light. The character may drift out of the field.")
+		this.Say("Warning", "Stop drifting is on for " fields ", but it needs the Supreme Saturator or the Diamond Drenchers, which it looks for. The character may drift out of the field.")
 		if (!RemoteStart && MsgBox("Leave this warning out from now on?", "Mk.39 Macro", 0x41124 " T30") = "Yes")
 			dm_KeepSetting("FDCWarn", 0)
 	}
