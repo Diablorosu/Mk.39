@@ -57,7 +57,7 @@
 			Loop Files this.folder "prizes\*.png"
 				whole := Gdip_CreateBitmapFromFile(A_LoopFileFullPath), known[SubStr(A_LoopFileName, 1, -4)] := this.Blocks(whole), Gdip_DisposeImage(whole)
 		}
-		blocks := this.Blocks(tile), found := "", least := 9
+		blocks := this.Blocks(tile), found := "", least := 12
 		for item, other in known {
 			apart := 0
 			for at, value in blocks
