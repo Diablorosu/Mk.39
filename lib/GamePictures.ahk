@@ -54,14 +54,28 @@
 		static known := 0
 		if !known {
 			known := Map()
-			Loop Files this.folder "prizes\*.png" {
-				whole := Gdip_CreateBitmapFromFile(A_LoopFileFullPath)
-				known[SubStr(A_LoopFileName, 1, -4)] := Gdip_CloneBitmapArea(whole, 10, 6, 28, 26), Gdip_DisposeImage(whole)
-			}
+			Loop Files this.folder "prizes\*.png"
+				whole := Gdip_CreateBitmapFromFile(A_LoopFileFullPath), known[SubStr(A_LoopFileName, 1, -4)] := this.Blocks(whole), Gdip_DisposeImage(whole)
 		}
-		for item, part in known
-			if (dm_Seen(tile, part, , , , , , 20) = 1)
-				return item
-		return ""
+		blocks := this.Blocks(tile), found := "", least := 9
+		for item, other in known {
+			apart := 0
+			for at, value in blocks
+				apart += Abs(value - other[at])
+			if ((apart /= blocks.Length) < least)
+				least := apart, found := item
+		}
+		return found
 	}
+	static Blocks(tile) {
+		blocks := []
+		Loop 42 {
+			left := 10 + Mod(A_Index - 1, 7) * 4, top := 6 + (A_Index - 1) // 7 * 4, r := g := b := 0
+			Loop 16
+				c := Gdip_GetPixel(tile, left + Mod(A_Index - 1, 4), top + (A_Index - 1) // 4), r += c >> 16 & 255, g += c >> 8 & 255, b += c & 255
+			blocks.Push(r / 16, g / 16, b / 16)
+		}
+		return blocks
+	}
+	static HasPrize(item) => FileExist(this.folder "prizes\" item ".png") != ""
 }

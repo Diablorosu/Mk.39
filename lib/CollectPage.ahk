@@ -2,6 +2,8 @@
 #Include "%A_LineFile%\..\ItemSlots.ahk"
 #Include "%A_LineFile%\..\SideWindow.ahk"
 #Include "%A_LineFile%\..\GameFacts.ahk"
+#Include "%A_LineFile%\..\MemoryWishes.ahk"
+#Include "%A_LineFile%\..\GamePictures.ahk"
 class CollectPage {
 	static BlenderItems := ["RedExtract", "BlueExtract", "Enzymes", "Oil", "Glue", "TropicalDrink", "Gumdrops", "MoonCharms", "Glitter", "StarJelly", "PurplePotion"
 		, "SoftWax", "HardWax", "SwirledWax", "CausticWax", "FieldDice", "SmoothDice", "LoadedDice", "SuperSmoothie", "Turpentine"]
@@ -126,25 +128,30 @@ class CollectPage {
 	}
 }
 class MemoryOptions extends SideWindow {
+	static game := "Mega"
 	static Open(owner) {
-		page := this.Make(owner, "Memory Match")
-		page.Check("MemoryMatchInterruptCheck", "Stop gathering when a Memory Match is ready. Night Memory Match always does that.", 0, 0, 700)
-		page.Label("Tick what you do not want, for each game. Everything else is looked for, also prizes that aren't in this list.", 0, 30, 760)
-		at := 0, half := Ceil(MemoryPrizes().Count / 2), games := ["Normal", "Mega", "Night", "Extreme", "Winter"]
-		for x in [0, 420]
-			for place, game in games
-				page.Head(game, x + 126 + (place - 1) * 54, 58, 64)
-		for prize, about in MemoryPrizes() {
-			x := (at >= half) ? 420 : 0, y := 80 + Mod(at, half) * 24, at++
-			page.Label(about.name, x, y, 132)
-			for place, game in games
-				if (about.games & (bit := MemoryGames()[game].bit)) {
-					box := page.Put("CheckBox", x + 149 + (place - 1) * 54, y, 24, 20, "v" prize game)
-					box.Value := !!(Form.Value(prize "MatchIgnore") & bit)
-					box.OnEvent("Click", this.Tick.Bind(this, prize "MatchIgnore", bit))
-				}
-		}
-		this.Fit(850, 100 + half * 24)
+		page := this.Make(owner, "Memory Match prizes")
+		for at, game in MemoryWishes.games
+			page.Button("MemoryTab" game, game, (at - 1) * 82, 0, 78, 28, this.Turn.Bind(this, game), ((name) => this.game != name).Bind(game))
+		page.Label("Tick the prizes you want and drag them into order. When it can't take them all, the macro takes the highest ones.", 0, 38, 406, "h42 cMuted")
+		this.list := UiOrder(page.Put("Text", 0, 84, 406, UiOrder.Row * 11, "vMemoryList"), (key, after) => this.Keep("Order", MemoryWishes.Moved(this.game, this.Get, key, after))
+			, (key, on) => this.Keep("Off", MemoryWishes.Ticked(this.game, this.Get, key, on)))
+		y := 92 + UiOrder.Row * 11
+		page.Button("MemoryAsItCame", "As it came", 0, y, 130, 28, () => (this.Keep("Order", ""), this.Keep("Off", "")))
+		page.Button("MemoryAll", "Tick all", 138, y, 130, 28, () => this.Keep("Off", "")), page.Button("MemoryNone", "Tick none", 276, y, 130, 28, () => this.Keep("Off", MemoryWishes.Text(MemoryWishes.Order(this.game, this.Get)*)))
+		page.Check("MemoryMatchInterruptCheck", "Stop gathering when a match is ready", 0, y + 38, 406)
+		this.Turn(this.game), this.Fit(426, UiGui.Cap + y + 76)
 	}
-	static Tick(name, bit, box, *) => Form.Keep(name, box.Value ? Form.Value(name) | bit : Form.Value(name) & ~bit)
+	static Get := (name) => Form.Value(name)
+	static Keep(what, text) => (Form.Keep("Memory" what this.game, text), this.Show())
+	static Turn(game) {
+		this.game := game
+		this.page.Refresh(), this.list.goal := this.list.top := 0.0, this.Show()
+	}
+	static Show() {
+		rows := [], off := MemoryWishes.Off(this.game, this.Get)
+		for key in MemoryWishes.Order(this.game, this.Get)
+			rows.Push({key: key, text: MemoryWishes.Name(key), note: (key = "Other" || GamePictures.HasPrize(key)) ? "" : "not recognised yet", on: !off.Has(key), tick: !off.Has(key)})
+		this.list.Set(rows)
+	}
 }
