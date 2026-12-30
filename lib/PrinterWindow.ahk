@@ -1,12 +1,10 @@
 ﻿class PrinterWindow {
 	static Eggs := ["basic", "silver", "gold", "diamond", "mythic"]
 	static Print() {
-		if (this.Button() = "resting")
-			return this.Later(900, "Detected", "Sticker Printer on Cooldown")
 		for index, egg in this.Eggs
 			if (egg = StickerPrinterEgg)
 				this.Click(-95 + 55 * (index - 1), -20)
-		Sleep 200
+		Sleep 500
 		if (this.Button() != "ready")
 			return this.Later(21600, "Error", "No " StickerPrinterEgg " Eggs left in inventory!`nThe Sticker Printer is tried again in 6 hours.")
 		this.Click(225, 195)
