@@ -140,6 +140,12 @@
 					if (PlanterName%slot% != "None")
 						tries := A_Index, dm_FetchPlanter(slot)
 				return (PlanterName%slot% = "None" ? "FOUND, fetched at try " tries : "NOT FETCHED") ", last status: " state ": " StrReplace(objective, "`n", " ")
+			case "boss":
+				; one fight, one try, whatever the settings say
+				HiveConfirmed := 0, dm_Reset(0, 0, 0)
+				if ((fight := Bosses.%step[2]%()) = "won")
+					Bosses.Note(step[2]), dm_CountUp("BossKills")
+				return (fight || "not won") (youDied ? ", died" : "") ", last status: " state ": " StrReplace(objective, "`n", " ")
 			case "reset":
 				HiveConfirmed := 0
 				dm_Reset(0, 0, 0)
