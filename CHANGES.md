@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.I (1.29.1):**
+  - Test lists can take pictures of the whole list of items.
 - **Mark XXIX.O (1.29.0):**
   - Memory Match: every prize that was seen is remembered with its place until the end of the match. A tile is only read once it has stopped turning, and whether two were a pair is seen on the board itself.
   - Memory Match: a list of prizes for each match instead of the boxes, to tick and to drag into order like the quests. What was crossed out before stays off. The lists have all prizes of each match, and 11 more prizes are recognised.
