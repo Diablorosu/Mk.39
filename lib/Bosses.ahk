@@ -1,10 +1,11 @@
 ﻿class Bosses {
 	static List := Map("TunnelBear", {hours: 48, again: 7200, tries: 3, shown: "Tunnel Bear"}, "KingBeetle", {hours: 24, again: 7200, shown: "King Beetle"}
-		, "StumpSnail", {hours: 96, again: 7200, shown: "Stump Snail"}, "Commando", {hours: 0.5, again: 1800, tries: 3, shown: "Commando Chick"})
+		, "StumpSnail", {hours: 96, again: 7200, shown: "Stump Snail"}, "Commando", {hours: 0.5, again: 1800, tries: 3, shown: "Commando Chick"}
+		, "CoconutCrab", {hours: 36, again: 7200, lost: 14400, shown: "Coconut Crab"})
 	static Rest(name) => Floor(this.List[name].hours * 3600 * dm_RespawnShare())
 	static Due(name) => %name%Check && nowUnix() - Last%name% > this.Rest(name)
 	static Note(name, again?) {
-		global LastTunnelBear, LastKingBeetle, LastStumpSnail, LastCommando
+		global LastTunnelBear, LastKingBeetle, LastStumpSnail, LastCommando, LastCoconutCrab
 		IniWrite Last%name% := nowUnix() - (IsSet(again) ? this.Rest(name) - again : 0), "settings\dm_config.ini", "Collect", "Last" name
 	}
 	static Fight(name) {
@@ -22,7 +23,7 @@
 				return
 			}
 			if (result = "later" || ((result = "" || result = "missing") && A_Index = tries)) {
-				this.Note(name, 1800)
+				this.Note(name, boss.HasOwnProp("lost") ? boss.lost : 1800)
 				return
 			}
 			if (result = "stop")
@@ -165,6 +166,48 @@
 			dm_SendInput "{" RotDown " 2}"
 		if (result = "won")
 			health.Over()
+		return result
+	}
+	static CoconutCrab() {
+		; the AI needs the usual camera, straight ahead. Leaving the field heals the crab, so only a lost connection stops the fight
+		if !(dm_AiReady() && FileExist("lib\data\crab.bin"))
+			return "later"
+		dm_gotoField("Coconut")
+		if youDied
+			return ""
+		dm_setStatus("Attacking", "Coconut Crab")
+		began := A_TickCount, seen := empty := 0, left := 100, result := "", way := "dm_Crab.Fight(60000)", vars := dm_AiVars({front: 0, side: 0, frontMax: 10, sideMax: 14, turn: 0, loot: 1}) "`n#Include `"CrabMind.ahk`"`n"
+		Loop {
+			if !GetKeyState("F14") {
+				if (currentWalk.name = "crab")
+					Send "{F13}"
+				else
+					dm_createWalk(way, "crab", vars)
+				KeyWait "F14", "D T5 L"
+			}
+			Click "Down"
+			Sleep 100
+			if youDied
+				break
+			if (bars := HealthBars()).Length
+				left := bars[1], seen := A_TickCount
+			gone := A_TickCount - (seen || began)
+			; beaten: the bar was nearly empty and stays away. The AI goes on picking up tokens meanwhile, that is the loot
+			if (seen && left < 25 && gone > 25000)
+				result := "won"
+			else if (!seen && gone > 25000)
+				result := "missing"
+			else if (gone > 60000)
+				break
+			else if (A_TickCount - began > 1800000)
+				dm_setStatus("Time Limit", "Coconut Crab"), result := "later"
+			else if (Mod(A_Index, 30) = 0 && DisconnectCheck())
+				result := "stop"
+		} until result != ""
+		dm_endWalk()
+		Click "Up"
+		if (result = "won")
+			dm_setStatus("Defeated", "Coconut Crab")
 		return result
 	}
 	static Commando() {

@@ -21,12 +21,12 @@
 	AntPassAction=Pass | AntPassBuyCheck=0 | AntPassCheck=0 | BeesmasGatherInterruptCheck=0 | BlueExtractMatchIgnore=0 | BlueberryDisCheck=0 | BlueberryMatchIgnore=0
 	BugrunInterruptCheck=0 | BugrunLadybugsCheck=0 | BugrunLadybugsLoot=0 | BugrunMantisCheck=0 | BugrunMantisLoot=0 | BugrunRhinoBeetlesCheck=0
 	BugrunRhinoBeetlesLoot=0 | BugrunScorpionsCheck=0 | BugrunScorpionsLoot=0 | BugrunSpiderCheck=0 | BugrunSpiderLoot=0 | BugrunWerewolfCheck=0 | BugrunWerewolfLoot=0
-	CandlesCheck=0 | ChickLevel=10 | ChickTime=15 | ClockCheck=1 | CloudVialMatchIgnore=0 | CoconutDisCheck=0 | CoconutMatchIgnore=0 | CommandoCheck=0
+	CandlesCheck=0 | ChickLevel=10 | ChickTime=15 | ClockCheck=1 | CloudVialMatchIgnore=0 | CoconutCrabCheck=0 | CoconutDisCheck=0 | CoconutMatchIgnore=0 | CommandoCheck=0
 	CyanTrimMatchIgnore=0 | DiamondEggMatchIgnore=0 | EnzymeMatchIgnore=0 | ExtremeMemoryMatchCheck=0 | FeastCheck=0 | FieldDiceMatchIgnore=0 | GingerbreadCheck=0
 	GingerbreadMatchIgnore=0 | GlitterMatchIgnore=0 | GlueDisCheck=0 | GlueMatchIgnore=0 | GoldEggMatchIgnore=0 | GumdropMatchIgnore=0 | GummyBeaconCheck=0
 	HardWaxMatchIgnore=0 | HoneyDisCheck=0 | HoneystormCheck=0 | HoneysuckleMatchIgnore=0 | InputChickHealth=100.0 | InputSnailHealth=100.0 | JellyBeanMatchIgnore=0
 	KingBeetleAmuletMode=1 | KingBeetleBabyCheck=0 | KingBeetleCheck=0 | LastAntPass=1 | LastBlueBoost=1 | LastBlueberryDis=1 | LastBugrunLadybugs=1
-	LastBugrunMantis=1 | LastBugrunRhinoBeetles=1 | LastBugrunScorpions=1 | LastBugrunSpider=1 | LastBugrunWerewolf=1 | LastCandles=1 | LastClock=1 | LastCoconutDis=1
+	LastBugrunMantis=1 | LastBugrunRhinoBeetles=1 | LastBugrunScorpions=1 | LastBugrunSpider=1 | LastBugrunWerewolf=1 | LastCandles=1 | LastClock=1 | LastCoconutCrab=1 | LastCoconutDis=1
 	LastCommando=1 | LastExtremeMemoryMatch=1 | LastFeast=1 | LastGingerbread=1 | LastGlueDis=1 | LastGummyBeacon=1 | LastHoneyDis=1 | LastHoneystorm=1
 	LastKingBeetle=1 | LastLidArt=1 | LastMegaMemoryMatch=1 | LastMondoBuff=1 | LastMountainBoost=1 | LastNightMemoryMatch=1 | LastNormalMemoryMatch=1
 	LastRBPDelevel=1 | LastRedBoost=1 | LastRoboPass=1 | LastRoyalJellyDis=1 | LastSamovar=1 | LastSnowMachine=1 | LastStickerPrinter=1 | LastStockings=1

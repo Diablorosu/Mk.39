@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.O (1.30.0):**
+  - Coconut Crab: an AI fights it. It sees the red spots and how soon each coconut lands, the claws and the crab, dodges them, stays on the field and picks up tokens, also the loot at the end. It learned in a simulated fight with sizes and times measured in pictures of a real one, and hasn't fought in the real game yet. Switch it on with "Coconut Crab (AI)" under Bosses on the Collect/Kill page; it is off at first.
+  - After dying twice to the Coconut Crab the macro leaves it alone for four hours.
 - **Mark XXIX.VII (1.29.7):**
   - The quest log no longer opens and shuts again and again. When the game was slow to answer, or snow was behind the tabs, the macro clicked the tab up to ten times; now one click opens it and one shuts it.
   - The quest log is read in the field at the end of a quest trip instead of at the hive, and what was read counts for 10 minutes, unless the character has been somewhere else in between.

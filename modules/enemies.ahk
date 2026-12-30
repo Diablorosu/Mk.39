@@ -24,7 +24,7 @@
 	}
 	if (HiveBees < 15)
 		return
-	for name in ["TunnelBear", "KingBeetle", "StumpSnail", "Commando"] {
+	for name in ["TunnelBear", "KingBeetle", "StumpSnail", "Commando", "CoconutCrab"] {
 		if dm_NightInterrupt()
 			return
 		if Bosses.Due(name)

@@ -154,11 +154,139 @@ static int track(const args *A)
 	A->out[0] = bx*0.1f, A->out[1] = by*0.1f, A->out[2] = best, A->out[3] = sum/tried;
 	return best < 0.8f*sum/tried;
 }
+/* the fight with the Coconut Crab, camera straight ahead: the ground from 7 tiles behind the character to 22 ahead and 22 to each side as cells of a tile.
+   out: middle of the field (right, ahead of the character), how well it fits, how far right the crab is, how many points showed it,
+   the most claw cells in a strip 5 tiles wide, number of red spots, then for each x, y (from the character), how red (0-1), cells seen. work: 60000 floats */
+#define CW 44
+#define CH 29
+static float middle(const float *v, const u8 *use, float x0, float y0, float r, float R, int *n) /* median of the cells between r and R from a place */
+{
+	short bin[64] = {0}; int x, y, c = 0, i, t = 0, a = (int)(y0-R+6.5f), b = (int)(y0+R+7.5f), l = (int)(x0-R+21.5f), k = (int)(x0+R+22.5f);
+	if (a < 0) a = 0; if (b > CH-1) b = CH-1; if (l < 0) l = 0; if (k > CW-1) k = CW-1;
+	for (y = a; y <= b; y++) for (x = l; x <= k; x++) if (use[y*CW+x]) {
+		float dx = x-21.5f-x0, dy = y-6.5f-y0, d = dx*dx+dy*dy;
+		if (d < R*R && d >= r*r) bin[(int)(v[y*CW+x]*63.99f)]++, c++;
+	}
+	*n = c; if (!c) return 0;
+	for (i = 0; i < 63 && (t += bin[i])*2 < c; i++);
+	return (i+0.5f)/64;
+}
+static int crab(const args *A)
+{
+	float *o = A->out, *red = A->work, f = 0.714f*A->h, best = -1e9f, base, sine = 0.390731f, cosine = 0.920505f; float *C = red+CW*CH; int *I = (int*)(C+CW*CH*3);
+	u8 *ok = (u8*)(I+(CW+1)*(CH+1)), *use = ok+CW*CH; int x, y, i, j, n, bx = 0, by = 0, found = 0; float mx, my;
+	for (i = 0; i <= CW; i++) I[i] = 0;
+	for (y = 0; y < CH; y++) {
+		I[(y+1)*(CW+1)] = 0;
+		for (x = 0; x < CW; x++) {
+			int sr = 0, sg = 0, sb = 0, q = 0; float m1 = 0, m2 = 0, r, g, b, tex, v = 0;
+			for (j = 0; j < 8; j++) {
+				float a = y-7+0.0625f+j*0.125f+12.4f, far = a*cosine + 6.41f*sine, V = A->h*0.5f + (6.41f*cosine - a*sine)/far*f; const u8 *row = A->scan + (long long)(int)V*A->stride;
+				if (V >= A->h*0.86f || V < 0) continue;
+				for (i = 0; i < 8; i++) {
+					float u = A->w*0.5f + (x-22+0.0625f+i*0.125f)/far*f; const u8 *p; int l;
+					if (u < 0 || u >= A->w) continue;
+					p = row + (int)u*4; l = p[0] < p[1] ? p[0] : p[1]; if (p[2] < l) l = p[2];
+					sb += p[0], sg += p[1], sr += p[2], m1 += l, m2 += l*l, q++;
+				}
+			}
+			i = y*CW+x; ok[i] = q > 57; r = g = b = 0;
+			if (ok[i]) {
+				float k = 1.0f/q; r = sr*k, g = sg*k, b = sb*k, tex = m2*k - m1*k*m1*k; v = (r-g+45)/280; v = v < 0 ? 0 : v > 1 ? 1 : v;
+				n = (tex > 484 && g > b+5) || (v > 0.3f && g > b-12 && r > 1.6f*g) ? 1 : -1;
+			} else n = 0;
+			red[i] = v, C[i*3] = r, C[i*3+1] = g, C[i*3+2] = b; use[i] = ok[i] && (g > b+8 || r > 1.7f*g);
+			I[(y+1)*(CW+1)+x+1] = n + I[y*(CW+1)+x+1] + I[(y+1)*(CW+1)+x] - I[y*(CW+1)+x];
+		}
+	}
+	/* the field is 30 by 21 tiles: where does that fit best */
+	for (y = 11; y > -17; y--) for (x = -12; x < 30; x++) {
+		int a = y < 0 ? 0 : y, b = y+21 > CH ? CH : y+21, c = x < 0 ? 0 : x, d = x+30 > CW ? CW : x+30, t = I[b*(CW+1)+d] - I[a*(CW+1)+d] - I[b*(CW+1)+c] + I[a*(CW+1)+c];
+		if (t > best) best = t, bx = x, by = y;
+	}
+	mx = bx-7, my = by+3.5f; o[0] = mx, o[1] = my, o[2] = best;
+	/* the crab: its health bar, else its eyes */
+	{
+		short *col = (short*)(use+CW*CH+8); int W = A->w*3/4, top = A->h*9/100, part, all = 0, least = A->w*A->h/20000, t; if (W > 4000) W = 4000;
+		for (part = 0; part < 2 && all < least; part++) {
+			all = 0; for (x = 0; x < W; x++) col[x] = 0;
+			for (y = top; y < A->h*(part ? 30 : 45)/100; y++) { const u8 *p = A->scan + (long long)y*A->stride; for (x = 0; x < W; x++, p += 4)
+				if (part ? p[2] > 215 && p[1] < 45 && p[0] < 45 : p[2] > 6 && p[2] < 56 && p[1] > 206 && p[0] > 43 && p[0] < 93) col[x]++, all++; }
+		}
+		o[4] = all < least ? 0 : all; o[3] = 0;
+		if (o[4]) { for (x = 0, t = 0; x < W-1 && (t += col[x])*2 < all; x++); o[3] = (x - A->w*0.5f)/f*((my+10.5f+12.4f)*cosine + 6.41f*sine); }
+	}
+	/* claws: grey where flowers should be */
+	{
+		int strip[CW] = {0}, most = 0;
+		for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) if (ok[y*CW+x]) {
+			float X = x-21.5f-mx, Y = y-6.5f-my, *p = C+(y*CW+x)*3, s = X < 0 ? -X : X;
+			if (s > 15 || Y < -10.5f || Y > 10.5f) use[y*CW+x] = 0;
+			if (s < 14 && Y > -9.5f && Y < 6.5f && !(X > 5 && Y < -3) && !(s > 9 && Y > 2) && p[1] < p[2]+14 && p[2] > 50 && p[0] < p[2]+75 && p[0] > p[2]-40 && p[1] > 60) strip[x]++;
+		} else use[y*CW+x] = 0;
+		for (x = 2; x < CW-2; x++) { int t = strip[x-2]+strip[x-1]+strip[x]+strip[x+1]+strip[x+2]; if (t > most) most = t; }
+		o[5] = most;
+	}
+	/* red spots: 5 tiles from middle to rim, redder than what is round them */
+	base = middle(red, use, mx, my, 0, 40, &n);
+	for (; found < 5; found++) {
+		float top = 0.1f, sx = 0, sy = 0, sl = 0, cx, cy; int sn = 0;
+		for (cy = my-10.5f; cy < my+10.6f; cy++) for (cx = mx-15; cx < mx+15.1f; cx++) {
+			int in, out; float lv = middle(red, use, cx, cy, 0, 4.5f, &in), ar, s;
+			if (in < 9 || lv - base < 0.05f && lv < 0.25f) continue;
+			ar = middle(red, use, cx, cy, 5.7f, 7.1f, &out); s = lv - (out > 5 ? ar : base);
+			if (in < 30) { s = s > 0 ? s*s*(in/30.0f) : 0; if (s <= top*top) continue; s = top + (s - top*top)/(2*top); } /* less sure when little of it shows */
+			if (s > top) top = s, sx = cx, sy = cy, sl = lv, sn = in;
+		}
+		if (!sn) break;
+		o[7+found*4] = sx, o[8+found*4] = sy, o[9+found*4] = sl, o[10+found*4] = sn;
+		for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) { float dx = x-21.5f-sx, dy = y-6.5f-sy; if (dx*dx+dy*dy < 5.6f*5.6f) use[y*CW+x] = 0; }
+	}
+	o[6] = found; return 1;
+}
+/* the AI for the fight with the Coconut Crab: which way to walk. Works out the same numbers as features() in tools/train/crabsim.py and runs the
+   small net on them. work, in tiles and seconds: place of the character (right, ahead of the middle of the field), half the field's width and depth, walking
+   speed, last way, time since the last red spot, since the last claw and since the first of these claws, the crab (right, ahead, speed, seen), number
+   of red spots, of tokens; then x, y, size, age of each spot, then x, y of each token. out: how good each of the 9 ways is, 0 = stay, then clockwise */
+static float cut1(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
+static int mind(const args *A)
+{
+	static const float WX[9] = {0, 0, 0.70710678f, 1, 0.70710678f, 0, -0.70710678f, -1, -0.70710678f}, WY[9] = {0, 1, 0.70710678f, 0, -0.70710678f, -1, -0.70710678f, 0, 0.70710678f}, AHEAD[4] = {0.2f, 0.45f, 0.8f, 1.3f};
+	const float *g = A->work, *spot = g+15, *tok; int ns = (int)g[13], nt = (int)g[14], w, h, i, j, k, L, best = 0; float f[2][160], *x = f[0], *y = f[1], near = 1e9f, nx = 0, ny = 0; const u8 *m = A->model+4;
+	tok = spot + 4*ns;
+	for (i = 0; i < 160; i++) x[i] = 0;
+	for (w = 0; w < 9; w++) for (h = 0; h < 4; h++) {
+		float px = g[0] + WX[w]*AHEAD[h]*g[4], py = g[1] + WY[w]*AHEAD[h]*g[4], top = -1, old = 0, a = px < 0 ? -px : px, b = py < 0 ? -py : py;
+		for (i = 0; i < ns; i++) { const float *s = spot+4*i; float dx = px-s[0], dy = py-s[1], d = cut1((s[2] + 0.45f - __builtin_sqrtf(dx*dx+dy*dy))/2, -1, 1); if (d > top) top = d, old = cut1(s[3]/2, 0, 1); }
+		a = g[2]-a, b = g[3]-b; x[w*4+h] = top, x[36+w*4+h] = old, x[72+w*4+h] = cut1((a < b ? a : b)/2, -1, 1);
+	}
+	for (i = 0; i < nt; i++) {
+		float dx = tok[2*i]-g[0], dy = tok[2*i+1]-g[1], d = __builtin_sqrtf(dx*dx+dy*dy), e = -d/192, v = 1 + e*(1 + e/2*(1 + e/3));
+		for (k = 0; k < 6; k++) v *= v;
+		if (d > 60) continue;
+		for (w = 0; w < 9; w++) { float c = (dx*WX[w]+dy*WY[w])/(d + 1e-6f); if (c > 0) x[108+w] += c*v; }
+		if (d < near) near = d, nx = dx, ny = dy;
+	}
+	for (w = 0; w < 9; w++) if (x[108+w] > 3) x[108+w] = 3;
+	x += 117; if (near < 98) x[0] = cut1(nx/6, -1, 1), x[1] = cut1(ny/6, -1, 1), x[2] = 1;
+	x[3] = g[0]/g[2], x[4] = g[1]/g[3], x[5] = cut1((g[9]-g[0])/8, -2, 2), x[6] = cut1((g[10]-g[1])/8, -2, 2), x[7] = cut1(g[11]/8, -1, 1), x[8] = g[12];
+	x[9+(int)g[5]] = 1; x[18] = g[4]/8, x[19] = cut1(g[6]/3, 0, 1), x[20] = cut1(g[7]/3, 0, 1), x[21] = cut1(g[8]/3, 0, 1);
+	x = f[0]; L = *(const int*)A->model; /* the net: number of layers, then for each: inputs, outputs, scale, start values (floats), weights (16 bits) */
+	for (k = 0; k < L; k++) {
+		int I = ((const int*)m)[0], O = ((const int*)m)[1]; float scale = ((const float*)m)[2], *t; const float *b = (const float*)m+3; const short *c = (const short*)(b+O);
+		for (j = 0; j < O; j++, c += I) { float v = 0; for (i = 0; i < I; i++) v += x[i]*c[i]; v = v*scale + b[j]; y[j] = k < L-1 && v < 0 ? 0 : v; }
+		m = (const u8*)c; t = x, x = y, y = t;
+	}
+	for (i = 0; i < 9; i++) { A->out[i] = x[i]; if (x[i] > x[best]) best = i; }
+	return best;
+}
 /* model: "MK39", steps, floats needed, classes, width, height, 2 spare, then the steps, then the numbers.
    Returns how many things were found; for each one in out: class, score (before the sigmoid), x, y, log w, log h (x, y in cells of 8) */
 __attribute__((section(".text.start"))) int vision(args *A)
 {
 	if (A->force == 9) return track(A);
+	if (A->force == 8) return crab(A);
+	if (A->force == 7) return mind(A);
 	const int *m = (const int*)A->model; int n = m[1], W = m[4], H = m[5], nc = m[3], i, x, y, c, found = 0, fast = A->force ? A->force-1 : modern();
 	const step *s = (const step*)(m+8), *last = s+n-1; const float *num = (const float*)(s+n);
 	if (m[0] != 0x39334B4D) return -1;
