@@ -7,7 +7,7 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 
 ## A release
 1. Raise `VersionID` in `modules/begin.ahk`, write the Mark at the top of `CHANGES.md`, `git add` new files.
-2. `tools/test/run.sh`: everything at once, about 2 minutes. One part: `run.sh code|pages|start|play`. Look at the pictures in `/tmp/mk39-test/results/pages`.
+2. `tools/test/run.sh`: everything at once, about 2 minutes. One part: `run.sh code|pages|start|play|snail`. Look at the pictures in `/tmp/mk39-test/results/pages`.
 3. Merge, then on the merged source `python3 tools/build/release.py`: makes `Diablo Macro.exe` and `Mk.39 Macro.zip` in `/tmp/mk39-release`. It stops for a token, webhook, private server link or key, for files git doesn't know, and when version, Mark and CHANGES.md differ.
 4. On D's PC: the exe goes over `Diablo Macro.exe` in every folder of the vault note `Macro folders to update.md`, the zip over `Mk.39 Macro.zip`. Never write in an `app\` folder: the exe updates that itself and keeps settings, patterns and paths. Then the vault notes.
 
@@ -18,7 +18,8 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 | pages | every page opens and isn't empty; pictures to look at |
 | start | the exe in an empty folder; over an older install (settings, own pattern and way kept, old files gone) |
 | play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering, no errors |
+| snail | Stump Snail: the AI fetches pretend tokens and stays off the rim; a whole fight before a pretend game with a health bar |
 
 After a way was changed on purpose: `ACCEPT=1 tools/test/run.sh code` and commit `ways.txt`.
 
-Not covered: whether a way ends at the right place in the real game, night and bosses (they need saved pictures of the game), Discord, reading text by Windows (Wine can't). Under Wine a walk goes by a file instead of a pipe (`test/wine_walk.py`), in the test copy only.
+Not covered: whether a way ends at the right place in the real game, night and the other bosses (they need saved pictures of the game), Discord, reading text by Windows (Wine can't). Under Wine a walk goes by a file instead of a pipe (`test/wine_walk.py`), in the test copy only.

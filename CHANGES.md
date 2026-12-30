@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.V (1.29.5):**
+  - Stump Snail: the AI walks to tokens during the fight instead of standing still. It keeps to the middle of the field, away from the snail's head at the rim, and goes back to the sprinkler (Supreme) or its starting point every half minute. With "The AI goes to tokens" off, the fight is as before.
 - **Mark XXIX.IV (1.29.4):**
   - Discord: `PC upload` looks inside files, folders and zips, and refuses whatever holds the bot token, a webhook or a private server link, such as a folder made by Export Settings for yourself. A folder made to share can still be sent.
 - **Mark XXIX.III (1.29.3):**

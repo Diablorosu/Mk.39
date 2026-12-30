@@ -114,6 +114,8 @@
 	static Inside(x, y, more := 1)
 	{
 		side := AiField.side + x*Cos(AiField.turn) + y*Sin(AiField.turn), front := AiField.front + y*Cos(AiField.turn) - x*Sin(AiField.turn)
+		if AiField.round
+			return side*side + front*front <= (AiField.sideMax + more)**2
 		return (Abs(side) <= AiField.sideMax + more && Abs(front) <= AiField.frontMax + more)
 	}
 	static Remember(list)

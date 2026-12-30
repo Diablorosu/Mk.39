@@ -8,6 +8,8 @@ folder := A_Args[1], W := 1280, H := 720, Gdip_Startup()
 view := Gdip_CreateBitmap(W, H), g := Gdip_GraphicsFromImage(view), Gdip_GraphicsClear(g, 0xFF3C7A3C)
 Part(x, y, w, h, color) => (made := Gdip_CreateBitmap(w, h), to := Gdip_GraphicsFromImage(made), Gdip_GraphicsClear(to, color), Gdip_DeleteGraphics(to), Gdip_DrawImage(g, made, x, y, w, h, 0, 0, w, h), Gdip_DisposeImage(made))
 Part(0, H * 3 // 4 - 20, W, H // 4 + 20, 0xFFE0A020), Part(W // 2 - 200, 0, 400, 40, 0xFFF0F0F0)
+if (A_Args.Length > 1) ; a boss with 80% of its health, and honey that moves
+	Part(W // 2 - 100, 200, 160, 12, 0xFF1FE744), Part(W // 2 + 60, 200, 40, 12, 0xFF6B131A), Part(W // 2 - 85, 4, 20, 10, 0xFFFFE280)
 ; the word Pollen, dot for dot from the look the macro searches
 for y, line in PollenLabel.look
 	Loop Parse line

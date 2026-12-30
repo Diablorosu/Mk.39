@@ -124,16 +124,20 @@
 		this.Walk("f1")
 		dm_setStatus("Attacking", "Stump Snail")
 		Send "{" SC_1 "}"
-		dm_SendInput "{" RotUp " 2}"
+		; the snail circles along the rim and only its head hurts, so the AI keeps to the round middle; it knows the usual camera only
+		ai := TokenAI != "Off" && dm_AiReady(), supreme := (SprinklerType = "Supreme"), paces := ai || supreme
+		if !ai
+			dm_SendInput "{" RotUp " 2}"
 		health := BossHealth("Snail"), result := "", looks := empty := 0
-		paces := (SprinklerType = "Supreme"), squares := Legs("r2.5 f2.5 l2.5 b2.5 l2.5 f2.5 r2.5 b2.5 l2.5 b2.5 r2.5 f2.5 r2.5 b2.5 l2.5 f2.5")
+		way := (ai ? "if dm_Ai.Roam(30000)`n	return`n" : "") Legs("r2.5 f2.5 l2.5 b2.5 l2.5 f2.5 r2.5 b2.5 l2.5 b2.5 r2.5 f2.5 r2.5 b2.5 l2.5 f2.5")
 		Loop {
 			if (paces && !GetKeyState("F14")) {
-				dm_fieldDriftCompensation()
+				if supreme
+					dm_fieldDriftCompensation()
 				if (currentWalk.name = "snail")
 					Send "{F13}"
 				else
-					dm_createWalk(squares, "snail")
+					dm_createWalk(way, "snail", ai ? dm_AiVars({front: 0, side: 0, frontMax: 4, sideMax: 4, turn: 0, round: 1}) : "")
 				KeyWait "F14", "D T5 L"
 			}
 			Click "Down"
@@ -157,7 +161,8 @@
 		} until result != ""
 		dm_endWalk()
 		Click "Up"
-		dm_SendInput "{" RotDown " 2}"
+		if !ai
+			dm_SendInput "{" RotDown " 2}"
 		if (result = "won")
 			health.Over()
 		return result
