@@ -7,7 +7,7 @@
 		Loop this.wide ? 5 : 4 {
 			column := A_Index
 			Loop 4
-				this.tiles.Push({x: this.x - 200 + 80 * column - (this.wide ? 40 : 0), y: this.y - 200 + 80 * A_Index, pic: 0, gone: 0, unwanted: 0})
+				this.tiles.Push({x: this.x - 200 + 80 * column - (this.wide ? 40 : 0), y: this.y - 200 + 80 * A_Index, pic: 0, item: "", gone: 0})
 		}
 	}
 	__Delete() {
@@ -27,93 +27,143 @@
 	}
 	TurnsLeft(number) => this.Sees("Chances" number, -275 - (this.wide ? 40 : 0), -146, 100, 100, 10, 2)
 	Play() {
-		last := next := 0
-		Loop 10 {
+		this.wishes := this.Ranks(), this.played := 0, this.seen := "", this.two := 0
+		Loop 20 {
 			if (A_Index > 1 && !this.Open())
-				return
-			if next {
-				Loop 1000 {
-					if (last := this.TurnsLeft(1))
+				break
+			left := this.Left(), pairs := this.Pairs()
+			if (pairs.Length && (!left || pairs.Length >= left))
+				first := pairs[1][1], second := pairs[1][2], this.Turn(first)
+			else {
+				if !(first := this.Fresh())
+					if pairs.Length
+						first := pairs[1][1]
+					else if !(first := this.Any())
 						break
-					Sleep 10
-				}
+				this.Turn(first)
+				if !(second := this.Partner(first, left = 1) || this.Fresh(first) || this.Partner(first, 1) || this.Any(first))
+					break
 			}
-			pair := this.KnownPair(), first := pair ? pair[1] : this.Covered()
-			if !first
-				return
-			this.Turn(first), next := next || this.TurnsLeft(2)
-			second := pair ? pair[2] : this.Partner(first, last)
-			if (!second && !(second := this.Covered(first)))
-				return
-			this.Turn(second)
-			if (pair || this.Same(first, second))
-				first.gone := second.gone := 1
-			if last
-				return
+			this.Turn(second), this.played++
+			this.seen .= " | " this.About(first) " + " this.About(second)
+			if (left != 1 && this.Stay(first, second))
+				first.gone := second.gone := 1, this.seen .= " pair"
+			if (left = 1)
+				break
 		}
+		this.Ended()
 	}
-	KnownPair() {
+	Ranks() => MemoryWishes.Ranks(this.game || (this.wide ? "Extreme" : "Mega"), (name) => Form.Value(name))
+	Left() {
+		if (this.two && this.TurnsLeft(1))
+			return 1
+		if (this.two := this.two || this.TurnsLeft(2)) && this.TurnsLeft(2)
+			return 2
+		return (all := this.game ? Number(Form.Value("MemoryTurns" this.game) || 0) : 0) ? Max(1, all - this.played) : 0
+	}
+	Ended() {
+		if (this.game && this.played > 2)
+			Form.Keep("MemoryTurns" this.game, this.played)
+		try FileAppend(FormatTime(, "yyyy-MM-dd HH:mm:ss ") (this.game || "?") ", " this.played " turns" this.seen "`n", "settings\diagnostics\memory match.txt")
+	}
+	About(tile) => (tile.item || (tile.pic ? "?" : "not seen")) " " this.At(tile)
+	At(tile) {
+		for at, one in this.tiles
+			if (one = tile)
+				return at
+	}
+	Rank(tile) => this.wishes.Get(tile.item, this.wishes["Other"])
+	Pairs() {
+		pairs := []
 		for i, a in this.tiles
 			for j, b in this.tiles
-				if (j > i && !a.unwanted && !b.unwanted && this.Same(a, b))
-					return [a, b]
-		return 0
+				if (j > i && this.Same(a, b) && (rank := this.Rank(a))) {
+					at := 1
+					while (at <= pairs.Length && pairs[at][3] <= rank)
+						at++
+					pairs.InsertAt(at, [a, b, rank])
+				}
+		return pairs
 	}
-	Partner(tile, last) {
+	Partner(tile, unwanted) {
 		for other in this.tiles
-			if (other != tile && (last || !other.unwanted) && this.Same(tile, other))
+			if (other != tile && (unwanted || this.Rank(tile)) && this.Same(tile, other))
 				return other
 		return 0
 	}
-	Same(a, b) => a.pic && b.pic && !a.gone && !b.gone && dm_Seen(a.pic, b.pic, , , , , , 10, , 2) = 1
-	Covered(except := 0) {
-		for wanted in ["new", "seen"] {
-			some := []
-			for tile in this.tiles
-				if (tile != except && !tile.gone && (wanted = "seen" || !tile.pic))
-					some.Push(tile)
-			if some.Length
-				return some[Random(1, some.Length)]
-		}
-		return 0
+	Same(a, b) {
+		if (!a.pic || !b.pic || a.gone || b.gone || a.item != b.item)
+			return 0
+		inner := Gdip_CloneBitmapArea(b.pic, 4, 4, 42, 42), same := dm_Seen(a.pic, inner, , , , , , 14) = 1, Gdip_DisposeImage(inner)
+		return same
+	}
+	Fresh(except := 0) => this.Pick((tile) => tile != except && !tile.pic && !tile.gone)
+	Any(except := 0) => this.Pick((tile) => tile != except && !tile.gone)
+	Pick(fits) {
+		some := []
+		for tile in this.tiles
+			if fits(tile)
+				some.Push(tile)
+		return some.Length ? some[Random(1, some.Length)] : 0
 	}
 	Turn(tile) {
-		MouseMove tile.x, tile.y
-		Sleep 400
-		dm_SendInput "{Click Down}"
-		Sleep 100
-		dm_SendInput "{Click Up}"
-		Sleep 100
-		MouseMove this.x, this.y - 190
-		Sleep 400
-		shown := 0
-		Loop 300 {
-			view := Gdip_BitmapFromScreen(tile.x - 35 "|" tile.y - 20 "|45|30")
-			shown := dm_Seen(view, bitmaps["MMBorder"], , , , 8, 20, 1, , 2) = 1 && !this.Plain(view)
-			Gdip_DisposeImage(view)
-			if shown
-				break
-			Sleep 10
+		Loop 2 {
+			MouseMove tile.x, tile.y
+			Sleep 300
+			dm_SendInput "{Click Down}"
+			Sleep 100
+			dm_SendInput "{Click Up}"
+			Sleep 100
+			MouseMove this.x, this.y - 190
+			if (pic := this.Shown(tile)) {
+				if tile.pic
+					return Gdip_DisposeImage(pic)
+				return (tile.pic := pic, tile.item := GamePictures.Prize(pic), tile.item = "" ? this.KeepUnknown(pic) : 0)
+			}
 		}
-		Sleep 300
-		if (shown && !tile.pic)
-			tile.pic := Gdip_BitmapFromScreen(tile.x - 25 "|" tile.y - 25 "|50|50"), tile.unwanted := this.Unwanted(tile.pic)
 	}
-	Plain(view) {
-		first := Gdip_GetPixel(view, 26, 11)
-		Loop 9
-			if (Gdip_GetPixel(view, 26 + A_Index, 11 + A_Index) != first || Gdip_GetPixel(view, 35 - A_Index, 11 + A_Index) != first)
+	View(tile) => Gdip_BitmapFromScreen(tile.x - 25 "|" tile.y - 25 "|50|50")
+	Shown(tile) {
+		last := kept := 0, same := 0, stop := A_TickCount + 2500
+		while (A_TickCount < stop && same < 2) {
+			Sleep 40
+			view := this.View(tile), points := this.Points(view)
+			if this.Back(points)
+				Gdip_DisposeImage(view), last := 0, same := 0
+			else
+				same := (last && this.Alike(points, last)) ? same + 1 : 0, last := points, kept && Gdip_DisposeImage(kept), kept := view
+		}
+		return kept
+	}
+	Stay(a, b) {
+		stop := A_TickCount + 2500
+		while (A_TickCount < stop) {
+			Sleep 60
+			view := this.View(a), one := this.Back(this.Points(view)), Gdip_DisposeImage(view), view := this.View(b), two := this.Back(this.Points(view)), Gdip_DisposeImage(view)
+			if (one && two)
+				return 0
+		}
+		return !one && !two
+	}
+	Points(view) {
+		points := []
+		Loop 36
+			points.Push(Gdip_GetPixel(view, 5 + Mod(A_Index - 1, 6) * 8, 5 + (A_Index - 1) // 6 * 8) & 0xFFFFFF)
+		return points
+	}
+	Back(points) {
+		for c in points
+			if !this.Near(c, 0xB1803E, 8)
 				return 0
 		return 1
 	}
-	Unwanted(pic) {
-		if ((item := GamePictures.Prize(pic)) = "")
-			return (this.KeepUnknown(pic), 0)
-		if !MemoryPrizes().Has(item)
-			return 0
-		crossed := %item%MatchIgnore
-		return this.game ? !!(crossed & MemoryGames()[this.game].bit) : crossed = MemoryPrizes()[item].games
+	Alike(a, b) {
+		for at, c in a
+			if !this.Near(c, b[at], 4)
+				return 0
+		return 1
 	}
+	Near(a, b, most) => Abs((a >> 16 & 255) - (b >> 16 & 255)) <= most && Abs((a >> 8 & 255) - (b >> 8 & 255)) <= most && Abs((a & 255) - (b & 255)) <= most
 	KeepUnknown(pic) {
 		static folder := "settings\diagnostics\prizes"
 		try {

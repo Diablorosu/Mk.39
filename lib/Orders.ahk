@@ -1,6 +1,7 @@
 ﻿#Include "%A_LineFile%\..\SettingRules.ahk"
 #Include "%A_LineFile%\..\Countdown.ahk"
 #Include "%A_LineFile%\..\GameFacts.ahk"
+#Include "%A_LineFile%\..\MemoryWishes.ahk"
 #Include "%A_LineFile%\..\JsonText.ahk"
 class Orders {
 	static good := 0x4D4DFF, bad := 0xFF3B30
@@ -98,7 +99,7 @@ class Orders {
 				, ["PC activate [window]", "Brings a window to the front"], ["PC minimize [window]", "Minimises a window"], ["PC close [window]", "Closes a window, e.g. Roblox"]
 				, ["PC restart", "Restarts your computer"], ["PC debug", "Sends a report about the macro and the computer"], ["shiftlock [on/off]", "Switches Shift Lock in the game"]
 				, ["finditem [item]", "Looks for an item in your inventory and sends a picture"], ["shrine", "The next donations. ``shrine ready [n]``, ``shrine clear [n]``"]
-				, ["blender", "What the blender makes. ``blender ready [n]``, ``blender clear [n]``"], ["mm", "Memory Match games and what they leave out"]]
+				, ["blender", "What the blender makes. ``blender ready [n]``, ``blender clear [n]``"], ["mm", "Memory Match games, what they want first and what they leave out"]]
 				rows.Push(Orders.Row(sign row[1], row[2]))
 			return this.host.Answer(Map("embeds", [this.Card("More commands", "", , rows)]), 0)
 		}
@@ -460,17 +461,16 @@ class Orders {
 	}
 	Memory(words) {
 		static games := ["Normal", "Mega", "Night", "Extreme", "Winter"]
-		action := StrLower(this.First(&words)), sign := this.sign
+		action := StrLower(this.First(&words)), sign := this.sign, get := (name) => this.host.Get(name)
 		if (action = "") {
-			cards := [this.Card("Memory Match", "", , [Orders.Row(sign "mm enable [game]", "Plays this game"), Orders.Row(sign "mm disable [game]", "Leaves it out"), Orders.Row(sign "mm ignore [item] (game)", "Leaves an item out, or takes it again")])]
+			cards := [this.Card("Memory Match", "", , [Orders.Row(sign "mm enable [game]", "Plays this game"), Orders.Row(sign "mm disable [game]", "Leaves it out"), Orders.Row(sign "mm ignore [item] (game)", "Leaves an item out, or takes it again"), Orders.Row(sign "mm first [item] [game]", "Puts an item at the top of the list")])]
 			for game in games {
 				if (this.host.Get(game "MemoryMatchCheck") != 1)
 					continue
-				left := []
-				for key, prize in MemoryPrizes()
-					if (Number(this.host.Get(key "MatchIgnore") || 0) & MemoryGames()[game].bit)
-						left.Push(prize.name)
-				cards.Push(this.Card(game " Memory Match", "", , [Orders.Row("Ready in", Countdown.Text(Number(this.host.Get("Last" game "MemoryMatch") || 0) + MemoryGames()[game].wait - nowUnix())), Orders.Row("Leaves out", Orders.Joined(left))]))
+				left := [], wanted := [], off := MemoryWishes.Off(game, get)
+				for key in MemoryWishes.Order(game, get)
+					off.Has(key) ? left.Push(MemoryWishes.Name(key)) : wanted.Length < 6 ? wanted.Push(MemoryWishes.Name(key)) : 0
+				cards.Push(this.Card(game " Memory Match", "", , [Orders.Row("Ready in", Countdown.Text(Number(this.host.Get("Last" game "MemoryMatch") || 0) + MemoryGames()[game].wait - nowUnix())), Orders.Row("Wants first", Orders.Joined(wanted)), Orders.Row("Leaves out", Orders.Joined(left))]))
 			}
 			return this.host.Answer(Map("embeds", cards), 0)
 		}
@@ -478,8 +478,8 @@ class Orders {
 			game := Orders.Game(games, words)
 			return (this.host.Change(game "MemoryMatchCheck", on := (action = "enable")), this.Yes(game " Memory Match is " (on ? "on." : "off.")))
 		}
-		if (action != "ignore")
-			throw ValueError("Use ``mm enable``, ``mm disable`` or ``mm ignore``.")
+		if !(action = "ignore" || action = "first")
+			throw ValueError("Use ``mm enable``, ``mm disable``, ``mm ignore`` or ``mm first``.")
 		game := ""
 		for one in games
 			if RegExMatch(words, "i)^(.+)\s+" one "$", &part)
@@ -492,11 +492,19 @@ class Orders {
 			found := Orders.Like(keys, words, (key) => MemoryPrizes()[key].name, true)
 		if (found.Length != 1)
 			throw ValueError(found.Length ? "Which one do you mean: " Orders.Joined(found) "?" : "I don't know the item ``" words "``. Write it like ``royaljelly``.")
-		prize := MemoryPrizes()[found[1]], key := found[1] "MatchIgnore", now := Number(this.host.Get(key) || 0), bit := game ? MemoryGames()[game].bit : prize.games
-		if !(bit & prize.games)
+		key := found[1], prize := MemoryPrizes()[key], all := [], out := 1
+		for one in games
+			if (prize.games & MemoryGames()[one].bit && (game = "" || game = one))
+				all.Push(one), out := out && !MemoryWishes.Off(one, get).Has(key)
+		if !all.Length
 			throw ValueError(prize.name " can't be won in the " game " game.")
-		out := game ? !(now & bit) : !now
-		this.host.Change(key, out ? now | bit : now & ~bit)
+		if (action = "first") {
+			for one in all
+				this.host.Change("MemoryOrder" one, MemoryWishes.Moved(one, get, key, "")), this.host.Change("MemoryOff" one, MemoryWishes.Ticked(one, get, key, 1))
+			return this.Yes(prize.name " come first in " (game ? "the " game " game." : "all games."))
+		}
+		for one in all
+			this.host.Change("MemoryOff" one, MemoryWishes.Ticked(one, get, key, !out))
 		this.Yes(prize.name (out ? " are left out in " : " are taken again in ") (game ? "the " game " game." : "all games."))
 	}
 	static Game(games, word) {

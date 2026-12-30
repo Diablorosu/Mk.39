@@ -38,6 +38,7 @@
 	global LastStickerStack, LastStockings, LastStrawberryDis, LastStumpSnail, LastTreatDis, LastTunnelBear, LastWhirligig, LastWinterMemoryMatch, LastWreath
 	global LidArtCheck, LogQuestCheck, LogQuestProgress, MachineSSCheck, MagicBeanMatchIgnore, MainChannelCheck, MainChannelID, MaxAllowedPlanters
 	global MConvertFullBagHarvest, MegaMemoryMatchCheck, MemoryMatchInterruptCheck, MGatherPlanterLoot, MHarvestInterval, MicroConverterMatchIgnore, MondoAction
+	global MemoryOffNormal, MemoryOffMega, MemoryOffNight, MemoryOffExtreme, MemoryOffWinter, MemoryOrderNormal, MemoryOrderMega, MemoryOrderNight, MemoryOrderExtreme, MemoryOrderWinter, MemoryTurnsNormal, MemoryTurnsMega, MemoryTurnsNight, MemoryTurnsExtreme, MemoryTurnsWinter
 	global MondoBuffCheck, MondoLootDirection, MondoSecs, MonsterRespawnTime, MoonCharmMatchIgnore, MountainTopFieldCheck, MoveMethod, MoveSpeedNum
 	global MPlanterGather1, MPlanterGather2, MPlanterGather3, MPlanterGatherA, MPlanterHold1, MPlanterHold2, MPlanterHold3, MPlanterSmoking1, MPlanterSmoking2
 	global MPlanterSmoking3, MPuffMode1, MPuffMode2, MPuffMode3, MPuffModeA, MSlot1Cycle1AutoFull, MSlot1Cycle1Field, MSlot1Cycle1Glitter, MSlot1Cycle1Planter

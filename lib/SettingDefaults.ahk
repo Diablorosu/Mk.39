@@ -31,6 +31,9 @@
 	LastKingBeetle=1 | LastLidArt=1 | LastMegaMemoryMatch=1 | LastMondoBuff=1 | LastMountainBoost=1 | LastNightMemoryMatch=1 | LastNormalMemoryMatch=1
 	LastRBPDelevel=1 | LastRedBoost=1 | LastRoboPass=1 | LastRoyalJellyDis=1 | LastSamovar=1 | LastSnowMachine=1 | LastStickerPrinter=1 | LastStockings=1
 	LastStrawberryDis=1 | LastStumpSnail=1 | LastTreatDis=1 | LastTunnelBear=1 | LastWinterMemoryMatch=1 | LastWreath=1 | LidArtCheck=0 | MagicBeanMatchIgnore=0
+	MemoryOffNormal=* | MemoryOffMega=* | MemoryOffNight=* | MemoryOffExtreme=* | MemoryOffWinter=*
+	MemoryOrderNormal= | MemoryOrderMega= | MemoryOrderNight= | MemoryOrderExtreme= | MemoryOrderWinter=
+	MemoryTurnsNormal=0 | MemoryTurnsMega=0 | MemoryTurnsNight=0 | MemoryTurnsExtreme=0 | MemoryTurnsWinter=0
 	MegaMemoryMatchCheck=0 | MemoryMatchInterruptCheck=0 | MicroConverterMatchIgnore=0 | MondoAction=Buff | MondoBuffCheck=0 | MondoLootDirection=Random | MondoSecs=120
 	MonsterRespawnTime=0 | MoonCharmMatchIgnore=0 | NeonberryMatchIgnore=0 | NightBellMatchIgnore=0 | NightMemoryMatchCheck=0 | NormalMemoryMatchCheck=0
 	OilMatchIgnore=0 | PineappleMatchIgnore=0 | RBPDelevelCheck=0 | RedExtractMatchIgnore=0 | RoboPassCheck=0 | RoyalJellyDisCheck=0 | RoyalJellyMatchIgnore=0

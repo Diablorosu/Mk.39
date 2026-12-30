@@ -140,37 +140,24 @@ Petals: 1 +Strawberry, 2 +Clover, 3 +Spider
 	}
 	return quests
 }
-MemoryGames() => Map("Normal", {bit: 1, wait: 7200}, "Mega", {bit: 2, wait: 14400}, "Night", {bit: 4, wait: 28800}, "Extreme", {bit: 8, wait: 28800}
-	, "Winter", {bit: 16, wait: 14400})
+MemoryGames() => Map("Normal", {bit: 1, letter: "N", wait: 7200}, "Mega", {bit: 2, letter: "M", wait: 14400}, "Night", {bit: 4, letter: "I", wait: 28800}, "Extreme", {bit: 8, letter: "E", wait: 28800}
+	, "Winter", {bit: 16, letter: "W", wait: 14400})
 MemoryPrizes() {
 	static prizes := 0
 	if prizes
 		return prizes
-	prizes := Map()
-	for games, list in Map(
-		"Normal Mega Night Extreme Winter", "Treat=Treats, Ticket=Tickets, MicroConverter=Micro-Converters, MagicBean=Magic Beans, Glitter",
-		"Normal Mega Extreme", "SunflowerSeed=Sunflower Seeds, Blueberry=Blueberries, Strawberry=Strawberries, Pineapple=Pineapples, RoyalJelly=Royal Jellies",
-		"Normal Mega Extreme Winter", "Gumdrop=Gumdrops, JellyBean=Jelly Beans",
-		"Normal Mega Night", "MoonCharm=Moon Charms",
-		"Normal Mega Night Winter", "FieldDice=Field Dice",
-		"Normal Mega Night Extreme", "Oil=Oils, Enzyme=Enzymes",
-		"Normal Night Winter", "NightBell=Night Bells",
-		"Mega Night Winter", "Glue",
-		"Mega Extreme", "RedExtract=Red Extracts, BlueExtract=Blue Extracts, Coconut=Coconuts",
-		"Mega Night Extreme", "Stinger=Stingers",
-		"Mega Night Extreme Winter", "StarJelly=Star Jellies",
-		"Mega Extreme Winter", "TropicalDrink=Tropical Drinks",
-		"Mega", "CyanTrim=Cyan Sticker",
-		"Extreme", "CloudVial=Cloud Vials",
-		"Winter", "SoftWax=Soft Wax, HardWax=Hard Wax, SwirledWax=Swirled Wax, Honeysuckle=Honeysuckles, SuperSmoothie=Super Smoothies, SmoothDice=Smooth Dice, Neonberry=Neonberries, Gingerbread=Gingerbread Bears, SilverEgg=Silver Eggs",
-		"Extreme Winter", "GoldEgg=Gold Eggs",
-		"Normal Extreme Winter", "DiamondEgg=Diamond Eggs")
+	prizes := Map(), place := 0
+	for part in StrSplit("StarEgg=Star Egg:I|MythicEgg=Mythic Eggs:EW|SpiritSticker=Spirit Bear Sticker:E|CyanTrim=Cyan Sticker:M|DiamondEgg=Diamond Eggs:NEW|StarTreat=Star Treats:IEW|GoldEgg=Gold Eggs:EW"
+		. "|StarJelly=Star Jellies:MIEW|SilverEgg=Silver Eggs:W|FestiveBean=Festive Beans:W|CloudVial=Cloud Vials:E|NightBell=Night Bells:NIW|SuperSmoothie=Super Smoothies:W|SmoothDice=Smooth Dice:W|SwirledWax=Swirled Wax:W"
+		. "|HardWax=Hard Wax:W|SoftWax=Soft Wax:W|MagicBean=Magic Beans:NMIEW|Glitter:NMIEW|TropicalDrink=Tropical Drinks:MEW|Glue:MIW|RedExtract=Red Extracts:ME|BlueExtract=Blue Extracts:ME|Oil=Oils:NMIE|Enzyme=Enzymes:NMIE"
+		. "|FieldDice=Field Dice:NMIW|MicroConverter=Micro-Converters:NMIEW|JellyBean=Jelly Beans:NMEW|Stinger=Stingers:MIE|Coconut=Coconuts:ME|Neonberry=Neonberries:W|Gingerbread=Gingerbread Bears:W|Ticket=Tickets:NMIEW"
+		. "|Honeysuckle=Honeysuckles:NMEW|MoonCharm=Moon Charms:NMI|RoyalJelly=Royal Jellies:NME|Gumdrop=Gumdrops:NMEW|SunflowerSeed=Sunflower Seeds:NME|Pineapple=Pineapples:NME|Blueberry=Blueberries:NME|Strawberry=Strawberries:NME"
+		. "|Treat=Treats:NMIE", "|")
 	{
-		bits := 0
-		for game in StrSplit(games, " ")
-			bits += MemoryGames()[game].bit
-		for prize in StrSplit(list, ", ")
-			part := StrSplit(prize, "="), prizes[part[1]] := {name: part.Has(2) ? part[2] : part[1], games: bits}
+		RegExMatch(part, "^(\w+)=?(.*):(\w+)$", &m), bits := 0
+		for game, about in MemoryGames()
+			bits += InStr(m[3], about.letter, true) ? about.bit : 0
+		prizes[m[1]] := {name: m[2] || m[1], games: bits, place: ++place}
 	}
 	return prizes
 }

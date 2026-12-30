@@ -35,6 +35,7 @@
 #Include "ItemList.ahk"
 #Include "PrinterWindow.ahk"
 #Include "BlenderSlots.ahk"
+#Include "MemoryWishes.ahk"
 #Include "MemoryBoard.ahk"
 #Include "Trails.ahk"
 #Include "Stride.ahk"
@@ -64,7 +65,7 @@
 #Include "AdvancedPage.ahk"
 #Include "DebugReport.ahk"
 #Warn VarUnset, Off
-VersionID := "1.28.19"
+VersionID := "1.29.0"
 RunWith32() {
 	SplitPath A_AhkPath, , &folder
 	if (A_PtrSize = 4)
