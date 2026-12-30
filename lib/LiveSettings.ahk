@@ -7,8 +7,16 @@ class LiveSettings {
 		written := FileExist(this.file) ? FileGetTime(this.file) : ""
 		if (written = "" || (written = this.stamp && DateDiff(A_Now, written, "Seconds") > 3))
 			return false
-		fresh := Map(), fresh.CaseSense := false
-		for line in StrSplit(FileRead(this.file), "`n", "`r `t")
+		fresh := Map(), fresh.CaseSense := false, text := ""
+		Loop 5 {
+			try text := FileRead(this.file)
+			if (text != "")
+				break
+			Sleep 60
+		}
+		if (text = "")
+			return false
+		for line in StrSplit(text, "`n", "`r `t")
 			if (at := InStr(line, "=")) && !(SubStr(line, 1, 1) ~= "[\[;]")
 				fresh[SubStr(line, 1, at - 1)] := SettingFile.Value(SubStr(line, at + 1))
 		this.all := fresh, this.stamp := written
