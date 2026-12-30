@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.III (1.30.3):**
+  - Theme: drawing the window while another theme is being loaded no longer gives errors.
 - **Mark XXX.II (1.30.2):**
   - Theme: Steam, Charcoal and Paper have fixed colours. The colours menu always belongs to Mk.39: it stays the same when another theme is clicked, and what is changed there only changes Mk.39. Colours that were changed in the other three before no longer count.
   - Colours: the strips behind the sliders (Image strength, Card opacity, Fade) take the new colour at once instead of keeping the old one.

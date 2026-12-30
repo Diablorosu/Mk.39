@@ -29,8 +29,7 @@ class UiTheme
 		for name, value in custom
 			if RegExMatch(value, "i)^#?([0-9a-f]{6})$", &m)
 				this.Chosen[name] := StrUpper(m[1])
-		this.Colors := (this.Suit ? this.Chosen : this.Presets[this.Mode]).Clone()
-		c := this.Colors, this.Radius := this.Suit ? 6 : (this.Mode = "Steam") ? 3 : 12
+		c := (this.Suit ? this.Chosen : this.Presets[this.Mode]).Clone(), this.Radius := this.Suit ? 6 : (this.Mode = "Steam") ? 3 : 12
 		this.ImageStrength := imageStrength, this.PanelOpacity := panelOpacity, loaded := this.SetImage(imagePath, 1)
 		under := this.pImage ? this.Mix(this.Mix(c["Page"], this.ImageTone, imageStrength/100), c["Panel"], panelOpacity/100) : c["Panel"]
 		c["Text"] := this.Readable(c["Text"], under, 5)
@@ -89,6 +88,7 @@ class UiTheme
 		dark := (this.Light(under) < 0.18)
 		for name, pair in Map("Red", ["F08A7E", "B53333"], "Green", ["8FBF7A", "467A34"], "Orange", ["E5A84B", "A56A12"], "Link", [c["Accent"], c["Accent"]])
 			c[name] := this.Readable(pair[dark ? 1 : 2], under, 4)
+		this.Colors := c ; only now: a window can be drawn while this runs
 		return loaded
 	}
 	static Readable(hex, back, want)
