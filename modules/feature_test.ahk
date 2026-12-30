@@ -122,13 +122,24 @@
 				Sleep 700
 				return "walked in " begin " s, see picture"
 			case "plant":
-				global PlanterName1, PlanterField1, PlanterHarvestNow1
-				placed := dm_PlacePlanter(step[2], step[3], 1)
+				global PlanterName1, PlanterName2, PlanterName3
+				slot := 0
+				Loop 3
+					if (!slot && PlanterName%A_Index% = "None")
+						slot := A_Index
+				if !slot
+					return "ERROR no free slot"
+				placed := dm_PlacePlanter(step[2], step[3], slot)
 				Report(line, "placing returned " placed ", last status: " state ": " StrReplace(objective, "`n", " "), Round((A_TickCount - start) / 1000))
 				if (placed != "placed")
 					return ""
-				PlanterName1 := step[2], PlanterField1 := step[3], PlanterHarvestNow1 := 1
-				return "harvesting returned " dm_FetchPlanter(1) ", last status: " state ": " StrReplace(objective, "`n", " ")
+				dm_PlanterFill(slot, step[2], step[3], "None", nowUnix() - 1), dm_PlanterSet("PlanterHarvestNow", slot, 1)
+				IniWrite nowUnix(), "settings\dm_config.ini", "Planters", "PlanterPlaced" slot
+				IniWrite "", "settings\dm_config.ini", "Planters", "PlanterPending"
+				Loop 2
+					if (PlanterName%slot% != "None")
+						tries := A_Index, dm_FetchPlanter(slot)
+				return (PlanterName%slot% = "None" ? "FOUND, fetched at try " tries : "NOT FETCHED") ", last status: " state ": " StrReplace(objective, "`n", " ")
 			case "reset":
 				HiveConfirmed := 0
 				dm_Reset(0, 0, 0)
@@ -165,10 +176,9 @@
 	}
 	SetGlobal(name, value)
 	{
-		global
 		if !olds.Has(name)
-			try olds[name] := %name%
-		%name% := value
+			try olds[name] := dm_Global(name)
+		dm_Global(name, value)
 	}
 	PutBack()
 	{
@@ -185,4 +195,10 @@
 			pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight), Gdip_SaveBitmapToFile(pBM, folder "\" picture, 80), Gdip_DisposeImage(pBM)
 		dm_AppendFile("settings\test_results.txt", FormatTime(, "HH:mm:ss") "`t" line "`t" result "`t" seconds "s`t" picture "`r`n")
 	}
+}
+dm_Global(name, value?) {
+	global
+	if IsSet(value)
+		%name% := value
+	return %name%
 }
