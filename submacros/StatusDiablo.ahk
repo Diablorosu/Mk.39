@@ -12,6 +12,7 @@
 #Include "StatusLine.ahk"
 #Include "Orders.ahk"
 #Include "DebugReport.ahk"
+#Include "SecretCheck.ahk"
 SetWorkingDir(A_ScriptDir "\..")
 CoordMode("Mouse", "Client")
 if !A_Args.Length {
@@ -275,8 +276,8 @@ class Helper {
 					Click(words)
 				return "Clicked ``" (words || "here") "``."
 			case "upload":
-				if this.Secret(words)
-					throw Error("The settings hold the key to your bot, so they aren't sent to Discord.")
+				if (why := SecretCheck.Refuses(words))
+					throw Error(why)
 				if (why := DiscordLink.SendFile(words, this.answering))
 					throw Error(why)
 				return ""
@@ -305,14 +306,6 @@ class Helper {
 			default: return DebugReport.Make(WinExist("Mk.39 Macro ahk_class AutoHotkeyGUI") ? WinGetTitle() : "")
 		}
 		Bye() => SetTimer(() => Shutdown(6), -5000)
-	}
-	static Secret(path) {
-		path := Trim(path, " `"\/"), full := ""
-		Loop Files path, "FD"
-			full := A_LoopFileFullPath
-		size := DllCall("GetFullPathName", "Str", full || path, "UInt", 0, "Ptr", 0, "Ptr", 0), long := Buffer(size * 2 + 2, 0)
-		DllCall("GetFullPathName", "Str", full || path, "UInt", size, "Ptr", long, "Ptr", 0), long := RTrim(StrGet(long), "\")
-		return InStr(long, "dm_config") || (InStr(FileExist(path), "D") && InStr(A_WorkingDir "\settings\", long "\") = 1)
 	}
 }
 class Connection {

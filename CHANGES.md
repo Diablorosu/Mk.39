@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.IV (1.29.4):**
+  - Discord: `PC upload` looks inside files, folders and zips, and refuses whatever holds the bot token, a webhook or a private server link, such as a folder made by Export Settings for yourself. A folder made to share can still be sent.
 - **Mark XXIX.III (1.29.3):**
   - Memory Match: every prize of the five matches is recognised.
   - Memory Match: the list of each match has exactly the prizes that it can give.
