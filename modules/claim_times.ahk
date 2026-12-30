@@ -97,6 +97,8 @@ dm_ClaimPress(name)
 {
 	Loop 2
 	{
+		if dm_WrongSign()
+			return 0
 		dm_SendInput "{" SC_E " down}"
 		Sleep 100
 		dm_SendInput "{" SC_E " up}"

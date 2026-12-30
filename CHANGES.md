@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.X (1.28.10):**
+  - Before pressing E at a machine the macro reads the sign until two readings agree, and doesn't press when the sign costs tickets, belongs to something else or can't be read. At the Ant Pass it had pressed E twice on the machine that costs 10 tickets, because one reading of the sign had failed.
 - **Mark XXVIII.IX (1.28.9):**
   - Sunflower Field: another way past the end of the fence, tried in the game; the one of XXVIII.VIII still missed.
   - Pepper Patch: the way ends nearer to the middle; the last one ended too close to the other edge.

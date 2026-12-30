@@ -23,7 +23,7 @@ dm_gotoBooster(place) {
 		dm_LookAround("booster " place)
 	return note
 }
-dm_LookAround(place) => (dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser([[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
+dm_LookAround(place) => (dm_WrongSign(1), dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser([[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
 dm_gotoPlanter(field, arrive := 1) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive))
 dm_gotoField(field, way := "") {
 	dm_WaitForBees(field)
@@ -68,7 +68,7 @@ dm_StepCloser(steps) {
 	for step in steps {
 		if ((found[1] = 0 && !dm_WrongSign()) || dm_SignRed())
 			break
-		dm_WalkAll(dm_Walk(step*), 20)
+		dm_WalkAll(dm_Walk(step*), 20), dm_WrongSign(1)
 		Sleep 300
 		found := dm_imgSearch("e_button.png", 30, "high")
 	}
