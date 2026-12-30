@@ -54,7 +54,7 @@
 	static TunnelBear() {
 		this.Way("tunnelbear")
 		dm_SendInput "{" RotLeft " 2}{" RotDown " 3}"
-		Sleep 2000
+		Sleep 200
 		if TunnelBearBabyCheck
 			this.BabyLove()
 		dm_setStatus("Searching", "Tunnel Bear")

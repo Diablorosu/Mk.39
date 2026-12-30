@@ -45,7 +45,7 @@
 		"science", {fly: [-115, -85, 0, 1.2], then: "f12 l4"},
 		"gummybeacon", {fly: [-70, -5, 0, 0.8], then: "r5"},
 		"commando", {fly: [-146.5, -26, 0, 1.2], then: "f12 l12 b6 l3.5 w0.2 hop l6 w0.6 hop l6 w0.6 hop l6 w0.6 l1 hop l6 w0.6 l1 hop l6 w0.6 l6 t-2"},
-		"tunnelbear", {fly: [-114, -99, 0, 1.2], then: "f12 r10 f8 b9 l4.5 f7 w0.3 hop f3 w0.4 l6 w0.3 hop w0.25 l3 w0.5 l1 w1 t4"},
+		"tunnelbear", {fly: [-114, -99, 0, 1.2], then: "f12 r10 f8 b9 l4.5 f7 w0.3 hop f3 w0.4 l6 w0.3 hop w0.25 l3 w0.5 l1 w0.2 t4"},
 		"yellowcannon", {fly: [-115, -85, 0, 1.2], then: ""},
 		"redportal", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r16 b8"},
 		"bluecannon", {fly: [20, -85, 0, 0.8], then: "f7 r2"},
