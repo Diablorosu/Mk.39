@@ -10,7 +10,7 @@ dm_GoTo(kind, place, arrive := 1, way := "") {
 	return note
 }
 dm_FileWay(kind, place) => paths[kind].Get(StrReplace(place, " "), "")
-dm_OwnWay(kind, place) => (kind = "gtf") ? Flight.Way(place) : (kind = "gtp") ? Flight.PlanterWay(place) : (kind = "wf") ? Flight.Home(place) : Machines.Way((kind = "gtb") ? place " booster" : place)
+dm_OwnWay(kind, place) => (kind ~= "^(gtf|gtp|wf)$") ? (field := RegExReplace(place, "(?<=[a-z])(?=[A-Z])", " "), (kind = "gtf") ? Flight.Way(field) : (kind = "gtp") ? Flight.PlanterWay(field) : Flight.Home(field)) : Machines.Way((kind = "gtb") ? place " booster" : place)
 dm_gotoCollect(place, arrive := 1) {
 	note := dm_GoTo("gtc", place, arrive)
 	if (arrive && !youDied && !(place ~= "i)^(commando|tunnelbear|gluedis|samovar|dapper|coconutdis)$|portal|fight|shop"))

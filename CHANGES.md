@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XIII (1.28.13):**
+  - Vicious Bee in Mountain Top: the character goes there. It had stayed at the hives, because the way wasn't found under the name written without a space.
+  - Sticker Printer: the egg is chosen before the macro looks whether the printer is ready. It had taken the dim button for a resting printer and never printed.
 - **Mark XXVIII.XII (1.28.12):**
   - Night is also seen at the hives while snow lies there; the check only knew the green lawn.
 - **Mark XXVIII.XI (1.28.11):**
