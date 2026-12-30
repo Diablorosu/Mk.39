@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XI (1.28.11):**
+  - Vicious Bee: the macro goes for it at night again. Since Mark XXVIII.O the background script saw the night, but the main script didn't listen for it.
+  - Night is also seen in a busy field, from the black sky; it used to need a view of the ground.
+  - Test lists: settings changed for a test are put back when the list ends.
 - **Mark XXVIII.X (1.28.10):**
   - Before pressing E at a machine the macro reads the sign until two readings agree, and doesn't press when the sign costs tickets, belongs to something else or can't be read. At the Ant Pass it had pressed E twice on the machine that costs 10 tickets, because one reading of the sign had failed.
 - **Mark XXVIII.IX (1.28.9):**

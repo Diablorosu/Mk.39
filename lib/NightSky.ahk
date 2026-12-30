@@ -17,7 +17,22 @@
 		}
 		return seen ? Max(onField, onLawn) * 100 / seen : 0
 	}
-	static Is(shot) => this.Share(shot) >= 8
+	static Is(shot) => this.Share(shot) >= 8 || this.Black(shot)
+	static Black(shot) {
+		seen := black := dim := y := 0, from := shot.height * 15 // 100, to := shot.height * 3 // 4
+		while (y < shot.height) {
+			at := shot.pixels + y * shot.width * 4, stop := at + shot.width * 4, inside := (y >= from && y < to)
+			while (at < stop) {
+				color := NumGet(at, "UInt"), sum := ((color >> 16) & 255) + ((color >> 8) & 255) + (color & 255)
+				dim += (sum < 192), seen++, at += 64
+				if inside
+					black += (sum <= 9)
+			}
+			y += 16
+		}
+		black := black * 100 / Max(1, seen * 0.6)
+		return dim * 2 >= seen && black >= 6 && black <= 55
+	}
 }
 class NightWatch {
 	static sure := 6, lasts := 300

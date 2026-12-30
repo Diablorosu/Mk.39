@@ -10,6 +10,7 @@
 		OnMessage(Signals.item, dm_FindItem)
 		OnMessage(0x5560, dm_copyDebugLog)
 		OnMessage(Signals.ask, (what, *) => this.Ask(what))
+		OnMessage(Signals.setting, (what, value, *) => this.Dark(what, value), 255)
 	}
 	static Line(kind, text) {
 		Critical
@@ -31,6 +32,12 @@
 			case 2: dm_Pause()
 			case 3: stop()
 		}
+		return 0
+	}
+	static Dark(what, value) {
+		global CheckNight
+		if (what = Signals.settings["night"])
+			CheckNight := value
 		return 0
 	}
 	static Event(what, value) {
