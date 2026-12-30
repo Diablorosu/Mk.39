@@ -52,10 +52,12 @@
 		side := this.Corners[field][1], ahead := this.Corners[field][2]
 		return (side || ahead) ? "dm_Walk(" 5 * times (side ? ", " (side > 0 ? "LeftKey" : "RightKey") : "") (ahead ? ", " (ahead > 0 ? "BackKey" : "FwdKey") : "") ")`n" : ""
 	}
-	static Climb := "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 ", Above := Map("Pepper", ["r9 w0.5 hop f8 w0.5 hop f8 r10 w0.4 hop r10", 2], "Coconut", ["l24", 0])
+	static Climb := "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 ", Above := Map("Pepper", ["r9 w0.5 hop f8 w0.5 hop f8 r10 w0.4 hop r20 b12", 2], "Coconut", ["l24", 0])
 	static Way(place) {
 		if this.Above.Has(place)
 			return this.Fly(50, 25, 0, 0.8) Machines.Steps(this.Climb this.Above[place][1]) this.Turn(this.Above[place][2])
+		if (place = "Sunflower")
+			return "dm_gotoRamp()`n" Machines.Steps("b10 br20 b20 l8") this.Turn(2)
 		if this.OnFoot.Has(place)
 			return this.Steps(this.OnFoot[place]*)
 		if (place = "Mountain Top")

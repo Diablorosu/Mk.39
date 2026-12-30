@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.VIII (1.28.8):**
+  - Sunflower Field: the way goes through the gap in the fence; it had stopped in front of the fence.
+  - Pepper Patch: the way goes on into the field; from its edge the pattern had walked out of it.
+  - Tunnel Bear: the character walks away from it right after arriving, instead of standing still for three seconds.
 - **Mark XXVIII.VII (1.28.7):**
   - The macro no longer presses E on a sign that sells or generates something: in the star hall it had made a star amulet for 25 million honey instead of claiming royal jelly. If an amulet window opens after a claim, the old amulet is kept.
   - Royal Jelly Dispenser: the way goes on to the jar beside the star amulets.
