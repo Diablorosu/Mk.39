@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.III (1.29.3):**
+  - Memory Match: every prize of the five matches is recognised.
+  - Memory Match: the list of each match has exactly the prizes that it can give.
 - **Mark XXIX.II (1.29.2):**
   - Memory Match: Star Jellies, Glitter, Gold Eggs and Diamond Eggs are recognised.
 - **Mark XXIX.I (1.29.1):**

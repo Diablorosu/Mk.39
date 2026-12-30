@@ -147,11 +147,11 @@ MemoryPrizes() {
 	if prizes
 		return prizes
 	prizes := Map(), place := 0
-	for part in StrSplit("StarEgg=Star Egg:I|MythicEgg=Mythic Eggs:EW|SpiritSticker=Spirit Bear Sticker:E|CyanTrim=Cyan Sticker:M|DiamondEgg=Diamond Eggs:NEW|StarTreat=Star Treats:IEW|GoldEgg=Gold Eggs:EW"
-		. "|StarJelly=Star Jellies:MIEW|SilverEgg=Silver Eggs:W|FestiveBean=Festive Beans:W|CloudVial=Cloud Vials:E|NightBell=Night Bells:NIW|SuperSmoothie=Super Smoothies:W|SmoothDice=Smooth Dice:W|SwirledWax=Swirled Wax:W"
-		. "|HardWax=Hard Wax:W|SoftWax=Soft Wax:W|MagicBean=Magic Beans:NMIEW|Glitter:NMIEW|TropicalDrink=Tropical Drinks:MEW|Glue:MIW|RedExtract=Red Extracts:ME|BlueExtract=Blue Extracts:ME|Oil=Oils:NMIE|Enzyme=Enzymes:NMIE"
-		. "|FieldDice=Field Dice:NMIW|MicroConverter=Micro-Converters:NMIEW|JellyBean=Jelly Beans:NMEW|Stinger=Stingers:MIE|Coconut=Coconuts:ME|Neonberry=Neonberries:W|Gingerbread=Gingerbread Bears:W|Ticket=Tickets:NMIEW"
-		. "|Honeysuckle=Honeysuckles:NMEW|MoonCharm=Moon Charms:NMI|RoyalJelly=Royal Jellies:NME|Gumdrop=Gumdrops:NMEW|SunflowerSeed=Sunflower Seeds:NME|Pineapple=Pineapples:NME|Blueberry=Blueberries:NME|Strawberry=Strawberries:NME"
+	for part in StrSplit("MythicEgg=Mythic Eggs:W|SpiritSticker=Spirit Bear Sticker:E|CyanTrim=Cyan Sticker:M|DiamondEgg=Diamond Eggs:EW|StarTreat=Star Treats:IEW|GoldEgg=Gold Eggs:EW"
+		. "|StarJelly=Star Jellies:MIEW|SilverEgg=Silver Eggs:W|FestiveBean=Festive Beans:W|CloudVial=Cloud Vials:E|NightBell=Night Bells:IW|SuperSmoothie=Super Smoothies:W|SmoothDice=Smooth Dice:W|SwirledWax=Swirled Wax:W"
+		. "|HardWax=Hard Wax:W|SoftWax=Soft Wax:W|MagicBean=Magic Beans:NMIEW|Glitter:NMIEW|TropicalDrink=Tropical Drinks:EW|Glue:M|RedExtract=Red Extracts:E|BlueExtract=Blue Extracts:E|Oil=Oils:NMIEW|Enzyme=Enzymes:NMIEW"
+		. "|FieldDice=Field Dice:NMIW|MicroConverter=Micro-Converters:NMIEW|JellyBean=Jelly Beans:NMEW|Stinger=Stingers:IE|Coconut=Coconuts:ME|Gingerbread=Gingerbread Bears:W|Ticket=Tickets:NMIEW"
+		. "|Honeysuckle=Honeysuckles:NMIEW|MoonCharm=Moon Charms:NMI|RoyalJelly=Royal Jellies:NME|Gumdrop=Gumdrops:NMEW|SunflowerSeed=Sunflower Seeds:NME|Pineapple=Pineapples:NME|Blueberry=Blueberries:NME|Strawberry=Strawberries:NME"
 		. "|Treat=Treats:NMIE", "|")
 	{
 		RegExMatch(part, "^(\w+)=?(.*):(\w+)$", &m), bits := 0
