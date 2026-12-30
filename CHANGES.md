@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.II (1.29.2):**
+  - Memory Match: Star Jellies, Glitter, Gold Eggs and Diamond Eggs are recognised.
 - **Mark XXIX.I (1.29.1):**
   - Test lists can take pictures of the whole list of items.
 - **Mark XXIX.O (1.29.0):**
