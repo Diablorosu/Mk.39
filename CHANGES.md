@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XV (1.28.15):**
+  - Glue Dispenser and Gummy Bear: the character goes to the Gummy Bee itself, and a gumdrop is only used when the game says that the bee wants one.
 - **Mark XXVIII.XIV (1.28.14):**
   - The background scripts read the settings file again when the macro is writing it at that moment, instead of stopping with an error.
 - **Mark XXVIII.XIII (1.28.13):**

@@ -75,19 +75,37 @@ dm_StepCloser(steps) {
 	return found
 }
 dm_GummyLair() {
-	dm_OpenMenu("itemmenu")
-	dm_gotoCollect("gluedis", 0)
+	dm_OpenMenu("itemmenu"), dm_gotoCollect("gluedis", 0)
 	if (drop := dm_InventorySearch("gumdrops")) {
 		dm_GamePlace()
 		MouseMove windowX + drop[1], windowY + drop[2]
 	}
 	KeyWait "F14", "T120 L"
 	dm_endWalk()
-	if drop
+	if (drop && (near := dm_GummyNear()))
 		dm_Drag(windowX + drop[1], windowY + drop[2], windowX + windowWidth // 2, windowY + windowHeight // 2, 5)
 	dm_OpenMenu()
 	Sleep 1000
-	return drop ? 1 : 0
+	return drop && near
+}
+dm_GummyNear() {
+	static area := Shot(300, 200)
+	Loop 4 {
+		Loop 6 {
+			dm_GamePlace(), area.Take(windowX + windowWidth - 330, windowY + windowHeight - 200)
+			Loop 50 {
+				y := (A_Index - 1) * 4, green := 0
+				Loop 60
+					color := area.Color(A_Index * 5 - 1, y), green += (color >> 16) < 70 && (color >> 8 & 255) > 215 && (color & 255) > 130 && (color & 255) < 200
+				if (green > 30)
+					return 1
+			}
+			Sleep 200
+		}
+		if (A_Index < 4)
+			dm_WalkAll(Legs(["f2", "r1.5 f1", "l3 f1"][A_Index]), 20)
+	}
+	return 0
 }
 dm_gotoQuestgiver(giver) {
 	global HiveConfirmed, QuestLogRead := 0
