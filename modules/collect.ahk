@@ -89,17 +89,9 @@ dm_GlueDis() {
 	if !dm_ClaimStart("GlueDis")
 		return
 	Loop 2 {
-		dm_updateAction("Collect"), dm_Reset(), dm_OpenMenu("itemmenu"), dm_VisitNote("Glue Dispenser", A_Index)
-		dm_gotoCollect("gluedis", 0)
-		if !(drop := dm_InventorySearch("gumdrops")) {
-			dm_endWalk(), dm_OpenMenu()
+		dm_updateAction("Collect"), dm_Reset(), dm_VisitNote("Glue Dispenser", A_Index)
+		if !dm_GummyLair()
 			continue
-		}
-		MouseMove windowX + drop[1], windowY + drop[2]
-		KeyWait "F14", "T120 L"
-		dm_endWalk()
-		dm_Drag(windowX + drop[1], windowY + drop[2], windowX + windowWidth // 2, windowY + windowHeight // 2, 5), dm_OpenMenu()
-		Sleep 500
 		dm_WalkAll(Legs("f6"), 20)
 		Sleep 500
 		if ((state := Visits.Claim("GlueDis")) = "claimed") {
