@@ -1,9 +1,9 @@
 #!/bin/bash
-# run.sh [code|pages|start|play|snail|quests]: tests the macro outside the game. Without a name: all six at once, each with its own Wine and screen (about 3 minutes).
+# run.sh [code|pages|start|play|snail|crab|quests]: tests the macro outside the game. Without a name: all seven at once, each with its own Wine and screen (about 3 minutes).
 # ACCEPT=1 run.sh code: keeps the present ways as the right ones.
 if [ $# != 1 ]; then
 	. "$(dirname "$0")/wine.sh"; base=$WORK; stopwine; n=0; bad=0
-	for t in ${@:-code pages start play snail quests}; do
+	for t in ${@:-code pages start play snail crab quests}; do
 		n=$((n+1)); mkdir -p "$base/$t/home"; [ -d "$base/$t/wine" ] || { cp -al "$base/wine" "$base/$t/wine"; rm "$base/$t"/wine/*.reg; cp "$base"/wine/*.reg "$base/$t/wine/"; }
 		WORK=$base/$t SCREEN=:$((93+n)) RESULTS=$base/results "$0" $t > "$base/$t.txt" 2>&1 & jobs[n]=$!; names[n]=$t
 	done
@@ -71,6 +71,10 @@ pretend() { # <copy> [boss]: a copy of the macro and a pretend game
 snail() { # the Stump Snail: the AI's walk with pretend tokens, then the fight itself before a pretend game
 	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/snail.ahk")" > "$RESULTS/snail.txt"; cat "$RESULTS/snail.txt"; grep -q ^PASS "$RESULTS/snail.txt" || bad=1
 	pretend snail boss || return; sed -i 's/dm_gotoField("Stump")/Sleep(1)/' lib/Bosses.ahk; inside Snail
+}
+crab() { # the Coconut Crab: the AI in a drawn fight, its net against tools/train, then the macro's part before a pretend game
+	cd "$SRC"; mkdir -p "$RESULTS/crab"; engine 64 "$(winpath "$TOOLS/test/crab.ahk")" "$(winpath "$RESULTS/crab")" > "$RESULTS/crab.txt"; cat "$RESULTS/crab.txt"; grep -q ^PASS "$RESULTS/crab.txt" || bad=1
+	pretend crab boss || return; sed -i 's/dm_gotoField("Coconut")/Sleep(1)/' lib/Bosses.ahk; inside Crab
 }
 play() { # presses Start before a pretend game
 	pretend play || return; echo Play > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &

@@ -10,7 +10,7 @@
 	global BuckoQuestProgress, BuffDetectReset, BugrunInterruptCheck, BugrunLadybugsCheck, BugrunLadybugsLoot, BugrunMantisCheck, BugrunMantisLoot
 	global BugrunRhinoBeetlesCheck, BugrunRhinoBeetlesLoot, BugrunScorpionsCheck, BugrunScorpionsLoot, BugrunSpiderCheck, BugrunSpiderLoot, BugrunWerewolfCheck
 	global BugrunWerewolfLoot, CactusBoosterCheck, CactusFieldCheck, CandlesCheck, CandyPlanterCheck, ChickLevel, ChickTime, ClaimMethod, ClickCount, ClickDelay
-	global ClickDuration, ClickMode, ClockCheck, CloudVialMatchIgnore, CloverBoosterCheck, CloverFieldCheck, CoconutBoosterCheck, CoconutDisCheck
+	global ClickDuration, ClickMode, ClockCheck, CloudVialMatchIgnore, CloverBoosterCheck, CloverFieldCheck, CoconutBoosterCheck, CoconutCrabCheck, CoconutDisCheck
 	global CoconutFieldCheck, CoconutMatchIgnore, CommandoCheck, commandPrefix, ConvertBalloon, ConvertFullBagHarvest, ConvertMins, criticalCheck
 	global CriticalErrorPingCheck, CriticalSSCheck, CurrentFieldNum, CyanTrimMatchIgnore, DandelionBoosterCheck, DandelionFieldCheck, DeathSSCheck, DebugHotkey
 	global DebugLogEnabled, DiamondEggMatchIgnore, DisableToolUse, DisconnectPingCheck, DiscordCheck, DiscordHideSmall, DiscordMode, discordUID, discordUIDCommands
@@ -30,7 +30,7 @@
 	global HotbarWhile4, HotbarWhile5, HotbarWhile6, HotbarWhile7, HydroponicPlanterCheck, IgnoreIncorrectRobloxSettings, InputChickHealth, InputSnailHealth
 	global JellyBeanMatchIgnore, JoinTrips, KeyDelay, KingBeetleAmuletMode, KingBeetleBabyCheck, KingBeetleCheck, LastAntPass, LastBlackQuest, LastBlenderRot
 	global LastBlueberryDis, LastBlueBoost, LastBrownQuest, LastBugrunLadybugs, LastBugrunMantis, LastBugrunRhinoBeetles, LastBugrunScorpions, LastBugrunSpider
-	global LastBugrunWerewolf, LastCandles, LastClock, LastCoconutDis, LastComfortingField, LastCommando, LastConvertBalloon, LastEnzymes, LastExtremeMemoryMatch
+	global LastBugrunWerewolf, LastCandles, LastClock, LastCoconutCrab, LastCoconutDis, LastComfortingField, LastCommando, LastConvertBalloon, LastEnzymes, LastExtremeMemoryMatch
 	global LastFeast, LastGingerbread, LastGlitter, LastGlueDis, LastGuid, LastGummyBeacon, LastHoneyDis, LastHoneystorm, LastHotkey2, LastHotkey3, LastHotkey4
 	global LastHotkey5, LastHotkey6, LastHotkey7, LastInvigoratingField, LastKingBeetle, LastLidArt, LastMegaMemoryMatch, LastMicroConverter, LastMondoBuff
 	global LastMotivatingField, LastMountainBoost, LastNightMemoryMatch, LastNormalMemoryMatch, LastPlanterGatherSlot, LastRBPDelevel, LastRedBoost

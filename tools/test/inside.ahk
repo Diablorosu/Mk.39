@@ -234,6 +234,21 @@ TestSnail() {
 				pressed[key] := 1
 	}
 }
+TestCrab() {
+	; the fight with the Coconut Crab before a pretend game that shows a boss's bar but no field: the AI has to run and stand still, and all ends when the character dies
+	global youDied := 0, currentWalk
+	die := () => (youDied := 1)
+	Desk.main.window.Hide(), dm_GameFront(), Sleep(1500), SetTimer(die, -30000)
+	result := Bosses.CoconutCrab()
+	TestSay(result = "", "crab: stops when the character dies", "ended with '" result "'")
+	notes := FileExist(file := "settings\diagnostics\ai\walks.txt") ? FileRead(file) : ""
+	TestSay(InStr(notes, "coconut crab ("), "crab: the AI ran", "no round of the AI ended")
+	TestSay(!currentWalk.pid && !GetKeyState(FwdKey) && !GetKeyState("LButton"), "crab: lets go of everything at the end")
+	TestSay(!Bosses.Due("CoconutCrab"), "crab: switched off by default", "is due")
+	global CoconutCrabCheck := 1, youDied := 0
+	TestSay(Bosses.Due("CoconutCrab"), "crab: due once switched on", "is not due"), Bosses.Note("CoconutCrab")
+	TestSay(!Bosses.Due("CoconutCrab"), "crab: rests 36 hours after a win", "is due again")
+}
 TestPlay() {
 	Form.Keep("ClockCheck", 0), start()
 }

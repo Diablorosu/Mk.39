@@ -7,9 +7,14 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 
 ## A release
 1. Raise `VersionID` in `modules/begin.ahk`, write the Mark at the top of `CHANGES.md`, `git add` new files.
-2. `tools/test/run.sh`: everything at once, about 3 minutes. One part: `run.sh code|pages|start|play|snail|quests`. Look at the pictures in `/tmp/mk39-test/results/pages`.
+2. `tools/test/run.sh`: everything at once, about 3 minutes. One part: `run.sh code|pages|start|play|snail|crab|quests`. Look at the pictures in `/tmp/mk39-test/results/pages`.
 3. Merge, then on the merged source `python3 tools/build/release.py`: makes `Diablo Macro.exe` and `Mk.39 Macro.zip` in `/tmp/mk39-release`. It stops for a token, webhook, private server link or key, for files git doesn't know, and when version, Mark and CHANGES.md differ.
 4. On D's PC: the exe goes over `Diablo Macro.exe` in every folder of the vault note `Macro folders to update.md`, the zip over `Mk.39 Macro.zip`. Never write in an `app\` folder: the exe updates that itself and keeps settings, patterns and paths. Then the vault notes.
+
+## The AI for the Coconut Crab
+- `lib/CrabMind.ahk` (`dm_Crab`) runs the fight in the walk script. `lib/src/vision.c` does the counting: `force` 8 finds the field, red spots, claws and crab in the picture (2 ms), `force` 7 runs the net `lib/data/crab.bin`. After a change: `lib/src/build-vision.sh`, then its base64 goes into `Load()` of `lib/Vision.ahk` in pieces of 4000.
+- `tools/train` (needs torch and numpy): `crabsim.py` is the simulated fight, all measured numbers are in `draw`. `crabtrain.py 20 mind.pt [start.pt]` trains, `crabplay.py mind.pt` compares it with standing still, random walking and written rules, `crabexport.py mind.pt` writes `crab.bin` and checks that vision.c decides the same.
+- With "Save its pictures" on, fights are kept in `settings/diagnostics/ai/crab` on the PC: measure there first when a real fight goes differently. Never put those pictures on GitHub.
 
 ## What the tests cover
 | Part | Checks |
@@ -20,6 +25,7 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 | quests | the quest log of a pretend game (`questgame.ahk`): one click to open and one to shut, also in a slow game and with white behind the tabs; finished quests handed in, Honey Bee's not |
 | play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering, no errors |
 | snail | Stump Snail: the AI fetches pretend tokens and stays off the rim; a whole fight before a pretend game with a health bar |
+| crab | Coconut Crab: field, red spots, claws and bar drawn as the camera shows them, and the AI (vision, net, keys) has to dodge and fetch tokens for 45 seconds; then the macro's part before a pretend game |
 
 After a way was changed on purpose: `ACCEPT=1 tools/test/run.sh code` and commit `ways.txt`.
 
