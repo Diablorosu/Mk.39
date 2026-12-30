@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.II (1.30.2):**
+  - Coconut Crab: the AI knows where it is on the field also in snow and at night, knows the two big coconuts it got stuck on, and no longer takes the quest bars for the crab's health. It writes down every look of a fight (`settings\diagnostics\ai\crab.txt`), to train on.
+  - Coconut Crab: when the character has fallen off the field, the fight ends instead of waiting there.
+  - Test lists: `train|CoconutCrab|6` fights again and again for up to 6 hours and does nothing else, until the crab is beaten.
 - **Mark XXX.I (1.30.1):**
   - Test lists: `boss|CoconutCrab` (or another boss) fights once, without a second try.
 - **Mark XXX.O (1.30.0):**
