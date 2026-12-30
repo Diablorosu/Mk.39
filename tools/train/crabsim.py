@@ -4,7 +4,7 @@ Measured in pictures of a real fight (23 December, camera straight ahead): field
 strikes 7 times in 1.7 s, in turn straight ahead and slanting away from the player, to the front edge of the field; 1.6 to 2 s between bursts; then a red spot each
 1.06 s, 5 tiles from middle to rim, landing 2.15 s later. What differs or was not to be seen is drawn anew for every fight (see draw)."""
 import torch, math
-DT = 0.1; STEPS = 600; K = 5; T = 12           # a decision each 0.1 s, a minute a fight, at most 5 spots and 12 tokens at once
+DT = 0.1; STEPS = 600; K = 5; T = 12; ROCKS = ((-14., -3.5, 3.1), (13., .4, 3.4))           # a decision each 0.1 s, a minute a fight, at most 5 spots and 12 tokens at once
 s = math.sqrt(0.5)
 WAYS = torch.tensor([[0,0],[0,1],[s,s],[1,0],[s,-s],[0,-1],[-s,-s],[-1,0],[-s,s]])   # stay, then clockwise from ahead
 AHEAD = torch.tensor([0.2, 0.45, 0.8, 1.3])    # how many seconds of walking the AI looks ahead
@@ -38,12 +38,13 @@ class Fight:
     def u(self, a, b, *size): return a + (b - a)*torch.rand(self.n, *size, generator=self.g)
     def draw(self, m):
         new = dict(X=self.u(14.5, 15.5), Y=self.u(10, 11), gap=self.u(-.5, 1.5), body=self.u(2, 3.5), cspeed=self.u(7, 12), pause=self.u(1.5, 2.2), every=self.u(.21, .28), half=self.u(1.8, 2.8), slant=self.u(.5, 1.2),
-            other=(self.u(0, 1) < .25).float(), chase=(self.u(0, 1) < .25)*self.u(0, 5), jump=self.u(1, 1.12), fall=self.u(2, 2.3), big=self.u(4.8, 5.4), first=self.u(1.9, 2.9), rest=self.u(1.5, 2.6), speed=self.u(5.5, 10.5),
-            late=self.u(1, 3).long().clamp(max=2).float(), notice=self.u(.25, .6), miss=self.u(0, .3), blur=self.u(0, 1), rate=self.u(.4, 1.6), stay=self.u(4, 10), soak=self.u(.4, 1), health=self.u(100, 200), wall=self.u(0, 1.))
+            other=(self.u(0, 1) < .25).float(), chase=(self.u(0, 1) < .25)*self.u(0, 5), jump=self.u(1, 1.12), fall=self.u(2, 2.3), big=self.u(4.8, 5.4), first=self.u(1.9, 2.9), rest=self.u(1.5, 2.6), speed=self.u(5.5, 12),
+            late=self.u(1, 3).long().clamp(max=2).float(), notice=self.u(.25, .6), miss=self.u(0, .3), blur=self.u(0, 1), rate=self.u(.4, 1.6), stay=self.u(4, 10), soak=self.u(.5, 1), health=self.u(100, 160), wall=self.u(0, 1.))
         for k, (a, b) in self.real.items(): new[k] = self.u(a, b)
         for k, v in new.items(): self.P[k] = torch.where(m, v, self.P[k]) if k in self.P else v
         P = self.P; mm = m[:,None]
         self.me = torch.where(mm, torch.stack([self.u(-.7,.7)*P['X'], self.u(-.8,.5)*P['Y']], 1), self.me)
+        arrive = torch.stack([self.u(3, 7), self.u(0, 3)], 1); self.me = torch.where(mm & (self.u(0,1) < .5)[:,None], arrive, self.me)   # where the way to the field ends
         for name in ('left','age','tleft'): setattr(self, name, torch.where(mm, torch.tensor(0.), getattr(self, name)))
         for name, v in dict(hp=P['health'], cx=self.u(-1,1)*P['X']*.7, wait=self.u(0,1.5), v=torch.zeros(self.n), quiet=torch.full((self.n,), 3.), dir=torch.ones(self.n), t=torch.zeros(self.n)).items(): setattr(self, name, torch.where(m, v, getattr(self, name)))
         self.phase = torch.where(m, (self.u(0, 4)).long().clamp(max=3)*2, self.phase); self.count = torch.where(m, torch.tensor(0), self.count)
@@ -62,6 +63,8 @@ class Fight:
         P, n, i = self.P, self.n, self.i; cost = torch.zeros(n); self.t += DT
         self.old = torch.cat([a[:,None], self.old[:,:2]], 1); self.last = a
         do = self.old[i, P['late'].long()]; self.me = self.me + WAYS[do]*(P['speed']*DT)[:,None]
+        for x, y, r in ROCKS:                       # the two big coconuts stand in the way, on the left in front and on the right in the middle
+            off = self.me - torch.tensor([x, y]); far = off.norm(dim=1, keepdim=True); self.me = torch.where(far < r, torch.tensor([x, y]) + off/(far + 1e-6)*r, self.me)
         wallY = P['Y'] + P['gap']; out = (self.me[:,0].abs() > P['X'] + 1) | (self.me[:,1].abs() > P['Y'] + 1)
         # the crab
         ph = self.phase; go = ph % 2 == 0; goal = torch.maximum(torch.minimum(self.me[:,0], P['X'] - 1), 1 - P['X']); goal = torch.where(ph == 6, self.cx, goal)
@@ -107,7 +110,7 @@ class Fight:
         if over.any(): self.draw(over)
         return reward, over, info
 def mirror(f):
-    """the same moment seen in a mirror: the fight has no left or right side"""
+    """the same moment seen in a mirror. Not used in training since the big coconuts are known, which differ left and right"""
     g = f.clone(); a = 0
     for k in range(3): g[:,a:a+36] = f[:,a:a+36].view(-1,9,4)[:,FLIP].flatten(1); a += 36
     g[:,a:a+9] = f[:,a:a+9][:,FLIP]; a += 9

@@ -9,31 +9,31 @@ class dm_Crab {
 		return this.net && dm_Vision.Ready()
 	}
 	static Start() {
-		this.middle := 0, this.wrong := 0, this.spots := [], this.quiet := 3, this.claws := [3, 3], this.crab := {x: 0, y: 11, v: 0, unseen: 9}, this.way := 0, this.at := dm_QPC(), this.lost := 0, this.dodged := 0
+		this.middle := {x: -5, y: -1.5}, this.wrong := 0, this.fallen := 0, this.spots := [], this.quiet := 3, this.claws := [3, 3], this.crab := {x: -12, y: 11, v: 0, unseen: 9}, this.way := 0, this.at := dm_QPC(), this.lost := 0, this.dodged := 0
 	}
-	static Call(kind, scan, work, model, out, stride := 0, w := 0, h := 0) {
-		a := Buffer(56, 0), NumPut("Ptr", scan, "Ptr", work, "Ptr", model, "Ptr", out, "Int", stride, "Int", w, "Int", h, "Int", 0, "Float", 0, "Int", kind, a)
+	static Call(kind, scan, work, model, out, stride := 0, w := 0, h := 0, known := 0) {
+		a := Buffer(56, 0), NumPut("Ptr", scan, "Ptr", work, "Ptr", model, "Ptr", out, "Int", stride, "Int", w, "Int", h, "Int", known, "Float", 0, "Int", kind, a)
 		return DllCall(dm_Vision.code, "Ptr", a, "Int")
 	}
 	static See(pBM, x, y) {
 		Gdip_GetImageDimensions(pBM, &w, &h)
 		if (w < 300 || h < 200 || Gdip_LockBits(pBM, 0, 0, w, h, &stride, &scan, &data, 1))
 			return 0
-		this.Call(8, scan, dm_Vision.work.Ptr, 0, this.seen.Ptr, stride, w, h), Gdip_UnlockBits(pBM, &data)
+		NumPut("Float", this.middle.x - x, "Float", this.middle.y - y, this.seen)
+		this.Call(8, scan, dm_Vision.work.Ptr, 0, this.seen.Ptr, stride, w, h, 1), Gdip_UnlockBits(pBM, &data)
 		get := (n) => NumGet(this.seen, n * 4, "Float")
 		time := Min(1, dm_QPC() - this.at), this.at := dm_QPC()
 		; where the middle of the field is, slowly corrected: claws and spots hide its edges
-		fits := get(2) > 100, mx := x + get(0), my := y + get(1)
-		if (fits && (!this.middle || ++this.wrong > 5))
-			this.middle := {x: mx, y: my}, this.wrong := 0
-		else if (fits && Abs(mx - this.middle.x) < 4 && Abs(my - this.middle.y) < 4)
+		fits := get(2) > 60, mx := x + get(0), my := y + get(1)
+		if (fits && Abs(mx - this.middle.x) < 4 && Abs(my - this.middle.y) < 4)
 			this.middle.x += 0.15 * (mx - this.middle.x), this.middle.y += 0.15 * (my - this.middle.y), this.wrong := 0
+		else if (fits && ++this.wrong > 5)
+			this.middle := {x: mx, y: my}, this.wrong := 0
 		this.lost := fits ? 0 : this.lost + time
-		if !this.middle
-			return 0
 		dx := x - this.middle.x, dy := y - this.middle.y, c := this.crab
+		this.fallen := (fits && (dy < -12 || Abs(dx) > 17)) ? this.fallen + time : 0
 		if get(4) {
-			now := get(3) + dx, c.v := (c.unseen < 1) ? 0.7 * c.v + 0.3 * (now - c.x) / Max(0.03, c.unseen + time) : 0
+			now := Max(-14, Min(14, get(3) + dx)), c.v := (c.unseen < 1) ? 0.7 * c.v + 0.3 * (now - c.x) / Max(0.03, c.unseen + time) : 0
 			c.x := now, c.y := this.half[2] + 0.5, c.unseen := 0
 		} else
 			c.unseen += time
@@ -60,9 +60,29 @@ class dm_Crab {
 			i--
 		}
 		this.quiet := this.spots.Length ? 0 : this.quiet + time
-		shows := get(5) >= 19, fresh := shows && this.claws[1] > 0.8
+		shows := get(5) >= 15, fresh := shows && this.claws[1] > 0.8
 		this.claws := [shows ? 0 : this.claws[1] + time, fresh ? 0 : this.claws[2] + time]
 		return 1
+	}
+	; how much of the character's health is left, from the bar at the upper right
+	static Health(pBM) {
+		full := 0
+		Loop 24 {
+			c := Gdip_GetPixel(pBM, Gdip_GetImageWidth(pBM) - 138 + A_Index * 5, 19), r := c >> 16 & 255, g := c >> 8 & 255, b := c & 255
+			full += Max(r, g, b) - Min(r, g, b) > 90
+		}
+		return Round(full / 24 * 100)
+	}
+	; one line for each look, to train on: ms, place, health, middle's fit, crab, claws, tokens, way, then the red spots
+	static Log(line) {
+		static file := "settings\diagnostics\ai\crab.txt"
+		if !AiSave
+			return
+		try {
+			if (FileExist(file) && FileGetSize(file) > 6000000)
+				FileMove(file, "settings\diagnostics\ai\crab before.txt", 1)
+			FileAppend line "`n", file
+		}
 	}
 	static Age(red) {
 		last := this.ripe[1]
@@ -97,14 +117,18 @@ class dm_Crab {
 	static Fight(ms) {
 		if !this.Ready()
 			return 0
-		start := A_TickCount, dm_Ai.at := dm_Ai.ref := 0, this.Start()
+		start := A_TickCount, dm_Ai.at := dm_Ai.ref := 0, dm_Ai.x := dm_Ai.y := 0, dm_Ai.spots := [], this.Start(), this.Log("begin " FormatTime(, "MM-dd HH:mm:ss"))
 		while (A_TickCount - start < ms && this.lost < 6) {
+			if (this.fallen > 1.5) { ; beside the field: the fight is over, the macro sees this file
+				FileAppend("", "settings\crab fallen.txt")
+				break
+			}
 			dm_Ai.Remember(dm_Ai.Look())
 			if !dm_Ai.pBM {
 				Sleep 50
 				continue
 			}
-			on := this.See(dm_Ai.pBM, dm_Ai.x, dm_Ai.y), dm_Ai.Save("crab", 700, 600)
+			on := this.See(dm_Ai.pBM, dm_Ai.x, dm_Ai.y), health := AiSave ? this.Health(dm_Ai.pBM) : 0, dm_Ai.Save("crab", 700, 1500)
 			if (!on || this.lost > 2) {
 				dm_Ai.Hold("")
 				continue
@@ -113,7 +137,11 @@ class dm_Crab {
 			for s in dm_Ai.spots
 				if (s.kind != "petal" && (s.sure > 0.5 || s.times > 1))
 					tokens.Push(s)
-			dm_Ai.Count(), dm_Ai.Hold(this.Keys(this.Choose(dm_Ai.x, dm_Ai.y, dm_Ai.speed, tokens))), dm_Rest(10)
+			dm_Ai.Count(), dm_Ai.Hold(this.Keys(this.Choose(dm_Ai.x, dm_Ai.y, dm_Ai.speed, tokens)))
+			line := A_TickCount - start " " Round(dm_Ai.x - this.middle.x, 1) " " Round(dm_Ai.y - this.middle.y, 1) " " health " " Round(NumGet(this.seen, 8, "Float")) " " (this.crab.unseen ? "-" : Round(this.crab.x, 1)) " " Round(NumGet(this.seen, 20, "Float")) " " tokens.Length " " this.way
+			for s in this.spots
+				line .= " " Round(s.x, 1) "," Round(s.y, 1) "," Round(s.age, 2)
+			this.Log(line), dm_Rest(10)
 		}
 		dm_Ai.Hold(""), dm_Ai.Note("coconut crab (" this.dodged " red spots)", A_TickCount - start)
 		return 1

@@ -176,7 +176,9 @@
 		if youDied
 			return ""
 		dm_setStatus("Attacking", "Coconut Crab")
-		began := A_TickCount, seen := empty := 0, left := 100, result := "", way := "dm_Crab.Fight(60000)", vars := dm_AiVars({front: 0, side: 0, frontMax: 10, sideMax: 14, turn: 0, loot: 1}) "`n#Include `"CrabMind.ahk`"`n"
+		if FileExist(fell := "settings\crab fallen.txt")
+			FileDelete fell
+		began := A_TickCount, seen := 0, left := 100, result := "", way := "dm_Crab.Fight(60000)", vars := dm_AiVars({front: 0, side: 0, frontMax: 10, sideMax: 14, turn: 0, loot: 1}) "`n#Include `"CrabMind.ahk`"`n"
 		Loop {
 			if !GetKeyState("F14") {
 				if (currentWalk.name = "crab")
@@ -197,7 +199,7 @@
 				result := "won"
 			else if (!seen && gone > 25000)
 				result := "missing"
-			else if (gone > 60000)
+			else if (gone > 60000 || FileExist(fell))
 				break
 			else if (A_TickCount - began > 1800000)
 				dm_setStatus("Time Limit", "Coconut Crab"), result := "later"

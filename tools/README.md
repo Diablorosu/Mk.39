@@ -16,6 +16,8 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 - `tools/train` (needs torch and numpy): `crabsim.py` is the simulated fight, all measured numbers are in `draw`. `crabtrain.py 20 mind.pt [start.pt]` trains, `crabplay.py mind.pt` compares it with standing still, random walking and written rules, `crabexport.py mind.pt` writes `crab.bin` and checks that vision.c decides the same.
 - With "Save its pictures" on, fights are kept in `settings/diagnostics/ai/crab` on the PC: measure there first when a real fight goes differently. Never put those pictures on GitHub.
 
+Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCrab|6` (fights again and again for up to 6 hours, until it is won or not there three times) and `loop`, then Start. Each fight goes to `settings\test_results.txt`; with "Save its pictures" on, pictures go to `settings\diagnostics\ai\crab` and every look to `settings\diagnostics\ai\crab.txt` (ms, place, health %, fit, crab, claw cells, tokens, way, red spots as x,y,age).
+
 ## What the tests cover
 | Part | Checks |
 |---|---|

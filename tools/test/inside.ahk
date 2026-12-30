@@ -270,8 +270,8 @@ TestCrab() {
 	TestSay(InStr(notes, "coconut crab ("), "crab: the AI ran", "no round of the AI ended")
 	TestSay(!currentWalk.pid && !GetKeyState(FwdKey) && !GetKeyState("LButton"), "crab: lets go of everything at the end")
 	TestSay(!Bosses.Due("CoconutCrab"), "crab: switched off by default", "is due")
-	youDied := 0, FileAppend("boss|CoconutCrab`nloop`n", "settings\test_plan.txt", "UTF-8-RAW"), SetTimer(die, -70000), dm_FeatureTest(), said := FileRead("settings\test_results.txt", "UTF-8")
-	TestSay(InStr(said, "not won, died") && !FileExist("settings\test_plan.txt"), "crab: one try from a test list", said)
+	youDied := 0, FileAppend("train|CoconutCrab|0.015`nloop`n", "settings\test_plan.txt", "UTF-8-RAW"), SetTimer(die, -70000), dm_FeatureTest(), said := FileRead("settings\test_results.txt", "UTF-8")
+	TestSay(InStr(said, "not won, died") && InStr(said, "1 fights") && !FileExist("settings\test_plan.txt"), "crab: training from a test list", said)
 	global CoconutCrabCheck := 1, youDied := 0
 	TestSay(Bosses.Due("CoconutCrab"), "crab: due once switched on", "is not due"), Bosses.Note("CoconutCrab")
 	TestSay(!Bosses.Due("CoconutCrab"), "crab: rests 36 hours after a win", "is due again")

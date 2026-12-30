@@ -174,7 +174,7 @@ static float middle(const float *v, const u8 *use, float x0, float y0, float r, 
 static int crab(const args *A)
 {
 	float *o = A->out, *red = A->work, f = 0.714f*A->h, best = -1e9f, base, sine = 0.390731f, cosine = 0.920505f; float *C = red+CW*CH; int *I = (int*)(C+CW*CH*3);
-	u8 *ok = (u8*)(I+(CW+1)*(CH+1)), *use = ok+CW*CH; int x, y, i, j, n, bx = 0, by = 0, found = 0; float mx, my;
+	u8 *ok = (u8*)(I+(CW+1)*(CH+1)), *use = ok+CW*CH, plain[CW*CH]; int x, y, i, j, n, bx = 0, by = 0, found = 0; float mx, my, wx = o[0], wy = o[1];
 	for (i = 0; i <= CW; i++) I[i] = 0;
 	for (y = 0; y < CH; y++) {
 		I[(y+1)*(CW+1)] = 0;
@@ -193,8 +193,10 @@ static int crab(const args *A)
 			i = y*CW+x; ok[i] = q > 57; r = g = b = 0;
 			if (ok[i]) {
 				float k = 1.0f/q; r = sr*k, g = sg*k, b = sb*k, tex = m2*k - m1*k*m1*k; v = (r-g+45)/280; v = v < 0 ? 0 : v > 1 ? 1 : v;
-				n = (tex > 484 && g > b+5) || (v > 0.3f && g > b-12 && r > 1.6f*g) ? 1 : -1;
-			} else n = 0;
+				{ float m = m1*k; /* flowers: light and dark side by side, by day and, a third as bright, at night. Uniform brown, the big coconuts, hides what is behind it */
+				n = (tex > 0.045f*m*m && tex > 60 && g > b+2 && g > 0.85f*r) || (v > 0.3f && g > b-12 && r > 1.6f*g) || (g > r+6 && g > b+6 && b > 0.5f*g && b < 0.93f*g && tex > 12) ? 2 :
+					(r > 1.22f*b && r > g+4 && r < 200) || (r > g+12 && b > g+12) || (g > r+40 && g > b-3 && b > 0.7f*g) ? 0 : (b > 50 && b < 200 && b-r < 36 && r-b < 25) ? 0 : -2; } /* grey: claws, crab, snow;  brown; the coloured trail on the ground */
+			plain[i] = tex < 0.03f*m1*k*m1*k; } else n = 0;
 			red[i] = v, C[i*3] = r, C[i*3+1] = g, C[i*3+2] = b; use[i] = ok[i] && (g > b+8 || r > 1.7f*g);
 			I[(y+1)*(CW+1)+x+1] = n + I[y*(CW+1)+x+1] + I[(y+1)*(CW+1)+x] - I[y*(CW+1)+x];
 		}
@@ -202,15 +204,16 @@ static int crab(const args *A)
 	/* the field is 30 by 21 tiles: where does that fit best */
 	for (y = 11; y > -17; y--) for (x = -12; x < 30; x++) {
 		int a = y < 0 ? 0 : y, b = y+21 > CH ? CH : y+21, c = x < 0 ? 0 : x, d = x+30 > CW ? CW : x+30, t = I[b*(CW+1)+d] - I[a*(CW+1)+d] - I[b*(CW+1)+c] + I[a*(CW+1)+c];
+		if (A->max) { float dx = x-7-wx, dy = y+3.5f-wy; t -= (int)(dx*dx+dy*dy); } /* near where it should be */
 		if (t > best) best = t, bx = x, by = y;
 	}
-	mx = bx-7, my = by+3.5f; o[0] = mx, o[1] = my, o[2] = best;
+	mx = bx-7, my = by+3.5f; o[0] = mx, o[1] = my, o[2] = best/2;
 	/* the crab: its health bar, else its eyes */
 	{
 		short *col = (short*)(use+CW*CH+8); int W = A->w*3/4, top = A->h*9/100, part, all = 0, least = A->w*A->h/20000, t; if (W > 4000) W = 4000;
 		for (part = 0; part < 2 && all < least; part++) {
 			all = 0; for (x = 0; x < W; x++) col[x] = 0;
-			for (y = top; y < A->h*(part ? 30 : 45)/100; y++) { const u8 *p = A->scan + (long long)y*A->stride; for (x = 0; x < W; x++, p += 4)
+			for (y = top; y < A->h*(part ? 30 : 45)/100; y++) { const u8 *p = A->scan + (long long)y*A->stride; x = y < A->h*36/100 ? A->w*14/100 : 0; for (p += x*4; x < W; x++, p += 4) /* not the quests at the upper left */
 				if (part ? p[2] > 215 && p[1] < 45 && p[0] < 45 : p[2] > 6 && p[2] < 56 && p[1] > 206 && p[0] > 43 && p[0] < 93) col[x]++, all++; }
 		}
 		o[4] = all < least ? 0 : all; o[3] = 0;
@@ -222,7 +225,7 @@ static int crab(const args *A)
 		for (y = 0; y < CH; y++) for (x = 0; x < CW; x++) if (ok[y*CW+x]) {
 			float X = x-21.5f-mx, Y = y-6.5f-my, *p = C+(y*CW+x)*3, s = X < 0 ? -X : X;
 			if (s > 15 || Y < -10.5f || Y > 10.5f) use[y*CW+x] = 0;
-			if (s < 14 && Y > -9.5f && Y < 6.5f && !(X > 5 && Y < -3) && !(s > 9 && Y > 2) && p[1] < p[2]+14 && p[2] > 50 && p[0] < p[2]+75 && p[0] > p[2]-40 && p[1] > 60) strip[x]++;
+			if (s < 14 && Y > -9.5f && Y < 6.5f && !(X > 5 && Y < -3) && !(s > 9 && Y > 2) && p[1] < p[2]+14 && p[2] > 50 && p[0] < p[2]+75 && p[0] > p[2]-40 && p[1] > 60 && p[2] < p[1]+35 && plain[y*CW+x]) strip[x]++;
 		} else use[y*CW+x] = 0;
 		for (x = 2; x < CW-2; x++) { int t = strip[x-2]+strip[x-1]+strip[x]+strip[x+1]+strip[x+2]; if (t > most) most = t; }
 		o[5] = most;

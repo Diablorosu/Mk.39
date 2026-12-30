@@ -8,7 +8,7 @@ class Mind(nn.Module):
 def load(p): m = Mind(); m.load_state_dict(torch.load(p)); return m
 def train(minutes, out, start=None, N=1024, L=64, gamma=.985, lam=.95):
     from crabplay import measure
-    torch.manual_seed(0); m = load(start) if start else Mind(); opt = torch.optim.Adam(m.parameters(), 3e-4 if start else 7e-4, eps=1e-5); e = c.Fight(N, 1); f = e.see(); t0 = time.time(); it = 0; flip = torch.tensor(c.FLIP); lr0 = opt.param_groups[0]['lr']
+    torch.manual_seed(0); m = load(start) if start else Mind(); opt = torch.optim.Adam(m.parameters(), 3e-4 if start else 7e-4, eps=1e-5); e = c.Fight(N, 1); f = e.see(); t0 = time.time(); it = 0; lr0 = opt.param_groups[0]['lr']
     while (gone := (time.time() - t0)/60/minutes) < 1:
         opt.param_groups[0]['lr'] = lr0*(1 - .9*gone); F, A, LP, V, R, D = [], [], [], [], [], []
         with torch.no_grad():
@@ -20,7 +20,6 @@ def train(minutes, out, start=None, N=1024, L=64, gamma=.985, lam=.95):
         for _ in range(3):
             for ix in torch.randperm(len(F)).split(8192):
                 x, a = F[ix], A[ix]
-                if torch.rand(()) < .5: x, a = c.mirror(x), flip[a]
                 d = torch.distributions.Categorical(logits=m.pi(x)); q = (d.log_prob(a) - LP[ix]).exp(); ad = adv[ix]; ad = (ad - ad.mean())/(ad.std() + 1e-8)
                 loss = -torch.min(q*ad, q.clamp(.8, 1.2)*ad).mean() + .5*(m.v(x)[:,0] - ret[ix]).pow(2).mean()*.5 - ent*d.entropy().mean()
                 opt.zero_grad(); loss.backward(); nn.utils.clip_grad_norm_(m.parameters(), .5); opt.step()
