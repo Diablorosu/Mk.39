@@ -1,9 +1,9 @@
 #!/bin/bash
-# run.sh [code|pages|start|play|snail]: tests the macro outside the game. Without a name: all five at once, each with its own Wine and screen (about 2 minutes).
+# run.sh [code|pages|start|play|snail|quests]: tests the macro outside the game. Without a name: all six at once, each with its own Wine and screen (about 3 minutes).
 # ACCEPT=1 run.sh code: keeps the present ways as the right ones.
 if [ $# != 1 ]; then
 	. "$(dirname "$0")/wine.sh"; base=$WORK; stopwine; n=0; bad=0
-	for t in ${@:-code pages start play snail}; do
+	for t in ${@:-code pages start play snail quests}; do
 		n=$((n+1)); mkdir -p "$base/$t/home"; [ -d "$base/$t/wine" ] || { cp -al "$base/wine" "$base/$t/wine"; rm "$base/$t"/wine/*.reg; cp "$base"/wine/*.reg "$base/$t/wine/"; }
 		WORK=$base/$t SCREEN=:$((93+n)) RESULTS=$base/results "$0" $t > "$base/$t.txt" 2>&1 & jobs[n]=$!; names[n]=$t
 	done
@@ -21,8 +21,8 @@ waitfor() { local n=0; until grep -qs "$2" "$1"; do sleep 0.5; [ $((n+=1)) -gt $
 engine() { local bits=$1; shift; W timeout 60 "$WINE" submacros/AutoHotkey$bits.exe /ErrorStdOut=UTF-8 "$@" 2>&1 | tr -d '\r'; }
 inside() { # <job>: lets the macro test itself from within
 	echo $1 > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
-	waitfor settings/test/result.txt '^done' 120 || say FAIL "the macro didn't come to an end"
-	grep -v ^done settings/test/result.txt; grep -q ^FAIL settings/test/result.txt && bad=1; errors $(basename "$PWD")
+	waitfor settings/test/result.txt '^done' 200 || say FAIL "the macro didn't come to an end"
+	grep -v ^done settings/test/result.txt; grep -q ^FAIL settings/test/result.txt && bad=1; errors "$(basename "$PWD")"
 }
 pages() { copy inside; cd "$WORK/inside" || exit 2; inside Pages; rm -rf "$RESULTS/pages"; cp -r settings/test/pages "$RESULTS/"; }
 code() { # loads, names, ways, mark, memory match
@@ -36,6 +36,13 @@ code() { # loads, names, ways, mark, memory match
 	engine 64 test_trace.ahk | sed 's/^\xef\xbb\xbf//' > "$RESULTS/ways.txt"
 	[ -n "$ACCEPT" ] && cp "$RESULTS/ways.txt" "$TOOLS/test/ways.txt"
 	diff "$TOOLS/test/ways.txt" "$RESULTS/ways.txt" > "$RESULTS/ways.diff" && say PASS "ways: $(wc -l < "$RESULTS/ways.txt") as before" || { say FAIL "ways changed (ACCEPT=1 if meant)"; cut -c1-300 "$RESULTS/ways.diff" | head -20; }
+}
+quests() { # the quest log and the visits to the givers, before a pretend game with a quest log
+	copy quests; cd "$WORK/quests" || exit 2
+	sed -i 's/^dm_VisitGiver(giver) {/dm_VisitGiver(giver) => TestVisit(giver)\r\ndm_RealVisitGiver(giver) {/' modules/quests.ahk; tr -d '\r' < "$TOOLS/test/quests.txt" > settings/test/quests.txt
+	mkdir -p "$WORK/game"; cp submacros/AutoHotkey64.exe "$WORK/game/RobloxPlayerBeta.exe"
+	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/questgame.ahk")" "$(winpath "$WORK/quests")" > "$RESULTS/questgame.txt" 2>&1 &
+	waitfor settings/test/log.txt '' 1; sleep 3; inside Quests; W import -window root "$RESULTS/quests.png"; [ -s "$RESULTS/questgame.txt" ] && { say FAIL "questgame"; head -5 "$RESULTS/questgame.txt"; }; stopwine
 }
 errors() { local f="$WORK/$1/settings/diagnostics/errors.txt"; [ -s "$f" ] && { say FAIL "errors while running ($1)"; head -5 "$f"; } || say PASS "no errors ($1)"; }
 start() { # the exe: in an empty folder, and over an older install

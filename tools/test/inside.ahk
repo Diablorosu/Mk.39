@@ -237,3 +237,69 @@ TestSnail() {
 TestPlay() {
 	Form.Keep("ClockCheck", 0), start()
 }
+; Quests against questgame.ahk. Windows' reading of text is replaced by what the game says it shows; a visit to a giver by an order to the game
+TestVisits := []
+TestVisit(giver) {
+	global HiveConfirmed := 0, QuestLogRead := 0
+	TestVisits.Push(giver), dm_OpenMenu(), QuestOrderSend("talk " giver), Sleep(300), HiveConfirmed := 1
+	return 1
+}
+QuestOrderSend(order) {
+	FileAppend(order, "settings\test\order.txt")
+	while FileExist("settings\test\order.txt")
+		Sleep 30
+	Sleep 200
+}
+QuestClicks() => Integer(StrSplit(FileRead("settings\test\clicks.txt"), " ")[1])
+QuestShut() => StrSplit(FileRead("settings\test\clicks.txt"), " ")[2] = "0"
+QuestLines(owner, view, *) {
+	Gdip_GetImageDimensions(view, &w, &h), found := []
+	if (w != 306 || h < 300)
+		return found
+	Loop Parse FileRead("settings\test\log.txt", "UTF-8"), "`n", "`r"
+		if (A_LoopField != "")
+			p := StrSplit(A_LoopField, " ", , 5), found.Push({x: Integer(p[1]), y: Integer(p[2]), w: Integer(p[3]), h: Integer(p[4]), text: p[5]})
+	return found
+}
+TestQuests() {
+	global
+	local kind, name, before, been, start, used
+	dm_Ocr.DefineProp("Ready", {call: (*) => 1}), dm_Ocr.DefineProp("Lines", {call: QuestLines})
+	HiveConfirmed := 1, GatherFieldBoostedStart := nowUnix() - 3600, dm_GamePlace(dm_Game()), dm_GameTop(dm_Game()), QuestPinCheck := 0
+	for kind in ["Ladybugs", "RhinoBeetles", "Spider", "Mantis", "Scorpions", "Werewolf"]
+		LastBugrun%kind% := nowUnix()
+	for name in ["Polar", "Black", "Bucko", "Riley", "Brown", "Honey", "Beesmas", "Log"]
+		IniWrite 0, "settings\dm_config.ini", "Quests", name "QuestCheck"
+	IniWrite 0, "settings\dm_config.ini", "Quests", "QuestPinCheck"
+	Went() {
+		text := ""
+		for giver in TestVisits
+			text .= giver " "
+		return (TestVisits := [], Trim(text))
+	}
+	Round(what, visits, clicks) {
+		before := QuestClicks(), start := A_TickCount, dm_QuestRotate(), dm_OpenMenu(), been := Went(), used := QuestClicks() - before
+		TestSay(been = visits && used = clicks && QuestShut(), "quests: " what " (" used " clicks on the tab, " (A_TickCount - start) // 1000 " s)", "visited: " been ", wanted: " visits ", " clicks " clicks" (QuestShut() ? "" : ", left open"))
+	}
+	Slow(ms) => (QuestOrderSend("slow " ms), QuestLogRead := 0, before := QuestClicks(), dm_OpenMenu("questlog"), dm_OpenMenu(), TestSay(QuestClicks() - before = 2 && QuestShut(), "quests: a game that needs " ms " ms", QuestClicks() - before " clicks, not 2"), QuestOrderSend("slow 0"))
+	Slow(300), Slow(900)
+	QuestOrderSend("white 1"), before := QuestClicks(), dm_OpenMenu("questlog"), dm_OpenMenu()
+	TestSay(QuestClicks() - before = 2 && QuestShut(), "quests: snow behind the tabs", QuestClicks() - before " clicks, not 2"), QuestOrderSend("white 0")
+	if !IsSet(HandInQuestCheck) ; an older Mark: only the clicks can be compared
+		return
+	QuestOrderSend("deaf 1"), Round("nothing ticked, givers don't take them", "Brown Panda Polar", 8)
+	QuestOrderSend("deaf 0"), QuestLogRead := 0, Round("tried again only after an hour", "", 2)
+	Round("nothing ticked: not even looked at again", "", 0)
+	QuestOrderSend("finish Bucko"), QuestLogRead := 0, Round("nothing ticked: a finished one is handed in", "Bucko", 4)
+	IniWrite 1, "settings\dm_config.ini", "Quests", "PolarQuestCheck"
+	Round("Polar ticked: hands in and starts the next", "Polar", 2)
+	TestSay(QuestGatherField = "Pineapple", "quests: gathers for it", "field " QuestGatherField)
+	Round("next round goes by what was read", "", 0)
+	TestSay(QuestGatherField = "Pineapple", "quests: still gathers for it", "field " QuestGatherField)
+	QuestLogOld := 1, Round("after another trip it looks once", "", 2)
+	dm_OpenMenu("questlog"), QuestLogRead := A_TickCount - 400000, fieldOverrideReason := "Quest", dm_LogAfterTrip(""), dm_OpenMenu()
+	Round("read at the end of a trip, so not at the hive", "", 0)
+	IniWrite 1, "settings\dm_config.ini", "Quests", "BrownQuestCheck"
+	LastBrownQuest := nowUnix(), Round("Brown started less than an hour ago", "", 0)
+	TestSay(dm_ReadyFrom("Honey") && dm_ReadyFrom("Brown"), "quests: Honey Bee's stays, Brown's waits")
+}

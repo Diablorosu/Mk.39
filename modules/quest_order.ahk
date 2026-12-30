@@ -317,8 +317,7 @@ dm_QuestHome()
 dm_QuestRotate()
 {
 	global QuestGatherField, QuestGatherFieldSlot, RotateQuest, QuestOrder, QuestPinCheck, QuestPriorityCheck, QuestOff
-		, PolarQuestCheck, BlackQuestCheck, BuckoQuestCheck, RileyQuestCheck, BrownQuestCheck, HoneyQuestCheck, BeesmasQuestCheck, LogQuestCheck
-	static beesmasTurn := 0
+		, PolarQuestCheck, BlackQuestCheck, BuckoQuestCheck, RileyQuestCheck, BrownQuestCheck, HoneyQuestCheck, BeesmasQuestCheck, LogQuestCheck, HandInQuestCheck, QuestLogFor
 	if (dm_NightInterrupt() || dm_MondoInterrupt() || dm_GatherBoostInterrupt())
 		return
 	QuestOrder := IniRead("settings\dm_config.ini", "Quests", "QuestOrder", QuestOrder)
@@ -327,13 +326,13 @@ dm_QuestRotate()
 	if IsInteger(value := IniRead("settings\dm_config.ini", "Quests", "QuestPriorityCheck", QuestPriorityCheck))
 		QuestPriorityCheck := Integer(value)
 	QuestOff := IniRead("settings\dm_config.ini", "Quests", "QuestOff", QuestOff)
-	for name in ["Polar", "Black", "Bucko", "Riley", "Brown", "Honey", "Beesmas", "Log"]
+	for name in ["Polar", "Black", "Bucko", "Riley", "Brown", "Honey", "Beesmas", "Log", "HandIn"]
 		if ((value := IniRead("settings\dm_config.ini", "Quests", name "QuestCheck", "")) != "" && IsInteger(value))
 			%name%QuestCheck := Integer(value)
 	if !(BlackQuestCheck || BrownQuestCheck || BuckoQuestCheck || RileyQuestCheck || HoneyQuestCheck || PolarQuestCheck || BeesmasQuestCheck || LogQuestCheck)
 	{
-		if (!QuestLogRead && dm_Ocr.Ready())
-			dm_OpenMenu("questlog"), dm_LogScan(), dm_OpenMenu(), dm_QuestOrderShow()
+		if (dm_Ocr.Ready() && (!QuestLogRead || (HandInQuestCheck && A_TickCount-QuestLogRead > 1800000)))
+			dm_LogScan(), dm_HandInFinished(), dm_OpenMenu(), dm_QuestOrderShow()
 		return
 	}
 	if (!HiveConfirmed && FieldAt = "")
@@ -342,7 +341,25 @@ dm_QuestRotate()
 		if (dm_NightInterrupt() || dm_MondoInterrupt())
 			return
 	}
-	dm_OpenMenu("questlog")
+	QuestLogFor := 600000
+	try dm_QuestRound()
+	finally QuestLogFor := 45000
+}
+; what was read in the last 10 minutes counts, unless the character has been somewhere that may have moved a quest on
+dm_QuestRound()
+{
+	global QuestLogSince, QuestLogOld, QuestGatherField, QuestGatherFieldSlot, RotateQuest
+	static beesmasTurn := 0
+	if dm_Ocr.Ready()
+	{
+		if !dm_LogFresh()
+			dm_LogScan()
+		else if QuestLogOld
+			QuestLogSince := A_TickCount
+		QuestLogOld := 0, dm_HandInFinished()
+		if (dm_NightInterrupt() || dm_MondoInterrupt())
+			return
+	}
 	if !QuestPriorityCheck
 	{
 		dm_QuestUsual(), dm_QuestOrderShow()

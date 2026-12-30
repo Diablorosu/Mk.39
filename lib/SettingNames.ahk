@@ -25,7 +25,7 @@
 	global FieldUntilPack3, FixRobloxSettings, GameFrozenPingCheck, GatherFieldSipping, GatherPlanterLoot, GingerbreadCheck, GingerbreadMatchIgnore
 	global GlitterMatchIgnore, GlueDisCheck, GlueMatchIgnore, GoldEggMatchIgnore, GotoPlanterField, GuiTheme, GuiTransparency, GuiX, GuiY, GumdropMatchIgnore
 	global GummyBeaconCheck, HardWaxMatchIgnore, HarvestFullGrown, HarvestInterval, HeatTreatedPlanterCheck, HideErrors, HiveBees, HiveSlot, HoneyAverage
-	global HoneyDisCheck, HoneyQuestCheck, HoneyQuestProgress, HoneySSCheck, HoneystormCheck, HoneysuckleMatchIgnore, HoneyUpdateSSCheck, HotbarMax2, HotbarMax3
+	global HandInQuestCheck, HoneyDisCheck, HoneyQuestCheck, HoneyQuestProgress, HoneySSCheck, HoneystormCheck, HoneysuckleMatchIgnore, HoneyUpdateSSCheck, HotbarMax2, HotbarMax3
 	global HotbarMax4, HotbarMax5, HotbarMax6, HotbarMax7, HotbarTime2, HotbarTime3, HotbarTime4, HotbarTime5, HotbarTime6, HotbarTime7, HotbarWhile2, HotbarWhile3
 	global HotbarWhile4, HotbarWhile5, HotbarWhile6, HotbarWhile7, HydroponicPlanterCheck, IgnoreIncorrectRobloxSettings, InputChickHealth, InputSnailHealth
 	global JellyBeanMatchIgnore, JoinTrips, KeyDelay, KingBeetleAmuletMode, KingBeetleBabyCheck, KingBeetleCheck, LastAntPass, LastBlackQuest, LastBlenderRot

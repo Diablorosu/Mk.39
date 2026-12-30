@@ -38,7 +38,7 @@
 	TotalGatherTime += seconds, SessionGatherTime += seconds, GatherStartTime := 0
 	dm_setShiftLock(0)
 	if !GatherTrip.Urgent(trip.reason) {
-		dm_TurnCamera(-1), dm_OpenMenu(), dm_PlanterTimeUpdate(FieldName)
+		dm_TurnCamera(-1), dm_LogAfterTrip(trip.reason), dm_OpenMenu(), dm_PlanterTimeUpdate(FieldName)
 		onward := (trip.reason = "Next Quest Step") ? dm_StraightTo(FieldName) : 0
 		if (onward = 2)
 			return dm_GoGather()

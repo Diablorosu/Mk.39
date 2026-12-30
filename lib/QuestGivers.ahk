@@ -104,17 +104,17 @@
 	}
 	static Visit(giver) {
 		global
+		local had := dm_ReadyFrom(giver)
 		dm_updateAction("Quest"), dm_VisitGiver(giver), this.Read(giver, 1)
 		if (%giver%QuestComplete != 1) {
 			dm_setStatus("Starting", this.About[giver].shown " Quest: " %giver%Quest)
-			TotalQuestsComplete++, SessionQuestsComplete++, PostSubmacroMessage("StatMonitor", 0x5555, 5, 1)
-			IniWrite TotalQuestsComplete, "settings\dm_config.ini", "Status", "TotalQuestsComplete"
-			IniWrite SessionQuestsComplete, "settings\dm_config.ini", "Status", "SessionQuestsComplete"
+			if had
+				dm_CountQuest()
 		}
 	}
 	static Turn(giver) {
 		global
-		local about := this.About[giver], kind, busy := 0
+		local about := this.About[giver], kind, busy := 0, went
 		if !%giver%QuestCheck
 			return
 		dm_setShiftLock(0), RotateQuest := giver, this.Read(giver)
@@ -129,8 +129,9 @@
 			this.Visit(giver)
 		if (%giver%QuestComplete = 1)
 			return
+		went := Outings
 		if (about.HasOwnProp("boost") && QuestFeed != "None")
-			dm_updateAction("Quest"), dm_Feed(QuestFeed), busy := 1
+			dm_updateAction("Quest"), Outings += dm_Feed(QuestFeed), busy := 1
 		if (about.HasOwnProp("boost") && QuestAnt)
 			dm_Collect(), busy := 1
 		if (about.HasOwnProp("boost") && Quest%about.boost%)
@@ -140,8 +141,9 @@
 				dm_Bugrun(), dm_QuestHome(), busy := 1
 				break
 			}
-		if (!busy || dm_NightInterrupt())
+		if (!busy || Outings = went || dm_NightInterrupt())
 			return
+		QuestLogRead := 0
 		this.Read(giver, 1)
 		if (%giver%QuestComplete = 1)
 			this.Visit(giver)

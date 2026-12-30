@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.VII (1.29.7):**
+  - The quest log no longer opens and shuts again and again. When the game was slow to answer, or snow was behind the tabs, the macro clicked the tab up to ten times; now one click opens it and one shuts it.
+  - The quest log is read in the field at the end of a quest trip instead of at the hive, and what was read counts for 10 minutes, unless the character has been somewhere else in between.
+  - Every finished quest in the quest log is handed in, also of givers that aren't ticked. Honey Bee's stays, unless Honey Bee is ticked, and Gummy Bear's costs a gumdrop, so it is only handed in when it is ticked. A box on the Quests page switches this off.
 - **Mark XXIX.VI (1.29.6):**
   - Gathering: the way back to the sprinkler also works with the Diamond Drenchers, whose four posts it finds by their colour and by the square they stand in.
   - Gathering: the macro goes back to the sprinkler in every field and with every pattern once it is more than about 4 tiles away, and after each bloom. With "Stop drifting" ticked it goes back to the exact spot after every round, as before.

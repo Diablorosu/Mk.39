@@ -1,5 +1,5 @@
 ﻿dm_Start() {
-	global serverStart := nowUnix(), QueueGroup
+	global serverStart := nowUnix(), QueueGroup, QuestLogOld
 	static tasks := Map("Night", dm_Night, "Mondo", dm_Mondo, "Planter", dm_Planters, "Bugrun", dm_Bugrun, "Collect", dm_Collect
 		, "QuestRotate", dm_QuestRotate, "Boost", dm_Boost, "GoGather", dm_GoGather)
 	dm_GameFront()
@@ -8,7 +8,7 @@
 		played := 0
 		for name in priorityList
 			if !dm_GroupRests(name)
-				dm_FreshStart(), QueueGroup := name, tasks[name](), played := 1
+				dm_FreshStart(), QueueGroup := name, went := Outings, tasks[name](), played := 1, QuestLogOld := QuestLogOld || (Outings != went && !(name ~= "^(GoGather|QuestRotate)$"))
 		if !played
 			Sleep 1000
 	}
