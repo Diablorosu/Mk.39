@@ -1,9 +1,9 @@
 #!/bin/bash
-# run.sh [code|pages|start|play]: tests the macro outside the game. Without a name: all four at once, each with its own Wine and screen (about 2 minutes).
+# run.sh [code|pages|start|play|snail]: tests the macro outside the game. Without a name: all five at once, each with its own Wine and screen (about 2 minutes).
 # ACCEPT=1 run.sh code: keeps the present ways as the right ones.
 if [ $# != 1 ]; then
 	. "$(dirname "$0")/wine.sh"; base=$WORK; stopwine; n=0; bad=0
-	for t in ${@:-code pages start play}; do
+	for t in ${@:-code pages start play snail}; do
 		n=$((n+1)); mkdir -p "$base/$t/home"; [ -d "$base/$t/wine" ] || { cp -al "$base/wine" "$base/$t/wine"; rm "$base/$t"/wine/*.reg; cp "$base"/wine/*.reg "$base/$t/wine/"; }
 		WORK=$base/$t SCREEN=:$((93+n)) RESULTS=$base/results "$0" $t > "$base/$t.txt" 2>&1 & jobs[n]=$!; names[n]=$t
 	done
@@ -22,7 +22,7 @@ engine() { local bits=$1; shift; W timeout 60 "$WINE" submacros/AutoHotkey$bits.
 inside() { # <job>: lets the macro test itself from within
 	echo $1 > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
 	waitfor settings/test/result.txt '^done' 120 || say FAIL "the macro didn't come to an end"
-	grep -v ^done settings/test/result.txt; grep -q ^FAIL settings/test/result.txt && bad=1; errors inside
+	grep -v ^done settings/test/result.txt; grep -q ^FAIL settings/test/result.txt && bad=1; errors $(basename "$PWD")
 }
 pages() { copy inside; cd "$WORK/inside" || exit 2; inside Pages; rm -rf "$RESULTS/pages"; cp -r settings/test/pages "$RESULTS/"; }
 code() { # loads, names, ways, mark, memory match
@@ -53,13 +53,20 @@ start() { # the exe: in an empty folder, and over an older install
 	tr -d '\0' < app/settings/dm_config.ini | grep -q 'MoveSpeedNum=31.5' && [ -e app/patterns/Own.ahk ] && [ -e app/paths/gtf-own.ahk ] && say PASS "settings, pattern and way kept" || say FAIL "settings, pattern or way lost"
 	f=app/settings/diagnostics/errors.txt; [ -s $f ] && { say FAIL "errors while starting"; head -5 $f; }; stopwine
 }
-play() { # presses Start before a pretend game
-	copy play; cd "$WORK/play"
-	python3 -I "$TOOLS/test/wine_walk.py" modules/walking.ahk || { say FAIL "play not possible"; return; }
+pretend() { # <copy> [boss]: a copy of the macro and a pretend game
+	copy $1; cd "$WORK/$1"
+	python3 -I "$TOOLS/test/wine_walk.py" modules/walking.ahk || { say FAIL "$1 not possible"; return 1; }
 	mkdir -p "$WORK/game"; cp submacros/AutoHotkey64.exe "$WORK/game/RobloxPlayerBeta.exe"
 	W "$WINE" reg add 'HKLM\Software\Classes\roblox\shell\open\command' /ve /d "\"$(winpath "$WORK/game/RobloxPlayerBeta.exe")\" %1" /f >/dev/null 2>&1
-	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/game.ahk")" "$(winpath "$WORK/play")" >/dev/null 2>&1 &
-	sleep 3; echo Play > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
+	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/game.ahk")" "$(winpath "$WORK/$1")" $2 >/dev/null 2>&1 &
+	sleep 3
+}
+snail() { # the Stump Snail: the AI's walk with pretend tokens, then the fight itself before a pretend game
+	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/snail.ahk")" > "$RESULTS/snail.txt"; cat "$RESULTS/snail.txt"; grep -q ^PASS "$RESULTS/snail.txt" || bad=1
+	pretend snail boss || return; sed -i 's/dm_gotoField("Stump")/Sleep(1)/' lib/Bosses.ahk; inside Snail
+}
+play() { # presses Start before a pretend game
+	pretend play || return; echo Play > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
 	for line in 'Begin: Main Loop' 'Traveling: ' 'Gathering: '; do waitfor settings/debug_log.txt "$line" ${PLAY:-90} && say PASS "play reaches $line" || { say FAIL "play never reaches $line"; tail -5 settings/debug_log.txt; break; }; done
 	sleep 10; W import -window root "$RESULTS/play.png"; errors play; grep -q "Error: " settings/debug_log.txt && say FAIL "the macro stopped after an error"; cp settings/debug_log.txt "$RESULTS/play.log"; stopwine
 }

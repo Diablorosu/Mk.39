@@ -127,6 +127,25 @@ TestPages() {
 		TestSay(colors.Count > 8, "page " name, "looks empty")
 	}
 }
+TestSnail() {
+	; fights a pretend Stump Snail for 45 seconds: the walk has to be the AI's, and it has to press keys
+	global TokenAI := "Without path", SprinklerType := "Supreme", SnailTime := 0.75, youDied := 0
+	pressed := Map(), watch := () => (currentWalk.name = "snail" && Watched())
+	SetTimer watch, 50
+	Desk.main.window.Hide(), dm_GameFront(), Sleep(1500)
+	result := Bosses.StumpSnail()
+	SetTimer watch, 0
+	TestSay(result = "later", "snail: fights until the time is over", "ended with '" result "'")
+	TestSay(pressed.Count > 2, "snail: walks in " pressed.Count " directions", "stands still")
+	notes := FileExist(file := "settings\diagnostics\ai\walks.txt") ? FileRead(file) : ""
+	TestSay(InStr(notes, "without path"), "snail: the AI did the walking", "no round of the AI ended")
+	TestSay(!currentWalk.pid && !GetKeyState(FwdKey) && !GetKeyState("LButton"), "snail: lets go of everything at the end")
+	Watched() {
+		for key in [FwdKey, LeftKey, BackKey, RightKey]
+			if GetKeyState(key)
+				pressed[key] := 1
+	}
+}
 TestPlay() {
 	Form.Keep("ClockCheck", 0), start()
 }
