@@ -1,5 +1,5 @@
 ﻿dm_FeatureTest(){
-	static plan := "settings\test_plan.txt", sets := "settings\test_sets.txt"
+	static plan := "settings\test_plan.txt", sets := "settings\test_sets.txt", olds := Map()
 	if !FileExist(plan)
 		return
 	dm_setStatus("Begin", "Feature test")
@@ -21,6 +21,7 @@
 		{
 			try FileDelete plan
 			try FileDelete sets
+			PutBack()
 			global HiveConfirmed := 0
 			dm_setStatus("End", "Feature test")
 			return
@@ -48,6 +49,7 @@
 	}
 	try FileDelete plan
 	try FileDelete sets
+	PutBack()
 	global HiveConfirmed := 0
 	dm_setStatus("End", "Feature test")
 	return
@@ -164,7 +166,14 @@
 	SetGlobal(name, value)
 	{
 		global
+		if !olds.Has(name)
+			try olds[name] := %name%
 		%name% := value
+	}
+	PutBack()
+	{
+		for name, value in olds.Clone()
+			RunStep(["set", name, value])
 	}
 	Report(line, result, seconds)
 	{
