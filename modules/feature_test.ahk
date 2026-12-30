@@ -202,3 +202,4 @@ dm_Global(name, value?) {
 		%name% := value
 	return %name%
 }
+dm_PhotographItems() => ItemList.Photograph()
