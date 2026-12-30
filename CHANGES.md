@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XVIII (1.28.18):**
+  - Two status lines at the same moment no longer cause an error that stops a trip to a petal.
 - **Mark XXVIII.XVII (1.28.17):**
   - Planters in Pine Tree, Cactus and Pumpkin are placed where the way to the field ends: the way to the corner led out of the field, and from Pine Tree into Pumpkin.
 - **Mark XXVIII.XVI (1.28.16):**
