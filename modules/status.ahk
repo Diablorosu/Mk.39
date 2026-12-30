@@ -1,6 +1,6 @@
 ﻿dm_setStatus(what := 0, about := 0) {
 	global state, objective, LastCollected, LastProgress
-	static unsent := [], told := 0
+	static unsent := [], told := 0, sending := -5000
 	if (what = "Collected")
 		LastCollected := about
 	if (what != "Detected")
@@ -17,8 +17,12 @@
 	unsent.Push(FormatTime(, "[MM/dd][HH:mm:ss] ") line)
 	if (unsent.Length > 50)
 		unsent.RemoveAt(1)
-	while (unsent.Length && Signals.Wait(Signals.messenger, 0xC2, 0, StrPtr(unsent[1])) = 1)
-		unsent.RemoveAt(1)
+	if (A_TickCount - sending < 5000)
+		return
+	while (unsent.Length && (sending := A_TickCount, Signals.Wait(Signals.messenger, 0xC2, 0, StrPtr(unsent[1])) = 1))
+		if (unsent.Length)
+			unsent.RemoveAt(1)
+	sending := -5000
 }
 dm_updateAction(action) {
 	global CurrentAction, PreviousAction
