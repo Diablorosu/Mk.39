@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXVIII.XVII (1.28.17):**
+  - Planters in Pine Tree, Cactus and Pumpkin are placed where the way to the field ends: the way to the corner led out of the field, and from Pine Tree into Pumpkin.
+- **Mark XXVIII.XVI (1.28.16):**
+  - Test lists: placing and fetching a planter leaves the planters that stand in other fields alone. Changing a setting in a list works again.
 - **Mark XXVIII.XV (1.28.15):**
   - Glue Dispenser and Gummy Bear: the character goes to the Gummy Bee itself, and a gumdrop is only used when the game says that the bee wants one.
 - **Mark XXVIII.XIV (1.28.14):**
