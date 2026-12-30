@@ -1,9 +1,14 @@
 # Changes in Mk.39 Macro
 
-- **Mark XXX.II (1.30.2):**
+- **Mark XXX.IV (1.30.4):**
   - Coconut Crab: the AI knows where it is on the field also in snow and at night, knows the two big coconuts it got stuck on, and no longer takes the quest bars for the crab's health. It writes down every look of a fight (`settings\diagnostics\ai\crab.txt`), to train on.
   - Coconut Crab: when the character has fallen off the field, the fight ends instead of waiting there.
   - Test lists: `train|CoconutCrab|6` fights again and again for up to 6 hours and does nothing else, until the crab is beaten.
+- **Mark XXX.III (1.30.3):**
+  - Theme: drawing the window while another theme is being loaded no longer gives errors.
+- **Mark XXX.II (1.30.2):**
+  - Theme: Steam, Charcoal and Paper have fixed colours. The colours menu always belongs to Mk.39: it stays the same when another theme is clicked, and what is changed there only changes Mk.39. Colours that were changed in the other three before no longer count.
+  - Colours: the strips behind the sliders (Image strength, Card opacity, Fade) take the new colour at once instead of keeping the old one.
 - **Mark XXX.I (1.30.1):**
   - Test lists: `boss|CoconutCrab` (or another boss) fights once, without a second try.
 - **Mark XXX.O (1.30.0):**

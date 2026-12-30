@@ -142,9 +142,9 @@
 				return (PlanterName%slot% = "None" ? "FOUND, fetched at try " tries : "NOT FETCHED") ", last status: " state ": " StrReplace(objective, "`n", " ")
 			case "train":
 				; the same boss again and again and nothing else, until it is beaten, isn't there three times or the hours are over
-				gone := 0, fights := 0, until := A_TickCount + (step.Has(3) ? step[3] : 6) * 3600000
-				while (A_TickCount < until && gone < 3) {
-					result := RunStep(["boss", step[2]]), Report("train|" step[2] "|" ++fights, result, Round((A_TickCount - start) / 1000))
+				gone := 0, fights := 0, end := A_TickCount + (step.Has(3) ? step[3] : 6) * 3600000
+				while (A_TickCount < end && gone < 3) {
+					result := RunStep(["boss", step[2]]), Report("train|" step[2] "|" (fights += 1), result, Round((A_TickCount - start) / 1000))
 					if (SubStr(result, 1, 3) = "won")
 						break
 					gone := (InStr(result, "missing") = 1 || InStr(result, "later") = 1) ? gone + 1 : 0

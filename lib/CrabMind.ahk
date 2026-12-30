@@ -31,7 +31,7 @@ class dm_Crab {
 			this.middle := {x: mx, y: my}, this.wrong := 0
 		this.lost := fits ? 0 : this.lost + time
 		dx := x - this.middle.x, dy := y - this.middle.y, c := this.crab
-		this.fallen := (dy < -12 || Abs(dx) > 17) ? this.fallen + time : 0
+		this.fallen := (fits && (dy < -12 || Abs(dx) > 17)) ? this.fallen + time : 0
 		if get(4) {
 			now := Max(-14, Min(14, get(3) + dx)), c.v := (c.unseen < 1) ? 0.7 * c.v + 0.3 * (now - c.x) / Max(0.03, c.unseen + time) : 0
 			c.x := now, c.y := this.half[2] + 0.5, c.unseen := 0
