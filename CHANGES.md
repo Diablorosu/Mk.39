@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.II (1.30.2):**
+  - Theme: Steam, Charcoal and Paper have fixed colours. The colours menu always belongs to Mk.39: it stays the same when another theme is clicked, and what is changed there only changes Mk.39. Colours that were changed in the other three before no longer count.
+  - Colours: the strips behind the sliders (Image strength, Card opacity, Fade) take the new colour at once instead of keeping the old one.
 - **Mark XXX.I (1.30.1):**
   - Test lists: `boss|CoconutCrab` (or another boss) fights once, without a second try.
 - **Mark XXX.O (1.30.0):**
