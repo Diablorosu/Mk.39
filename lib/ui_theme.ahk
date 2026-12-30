@@ -25,11 +25,12 @@ class UiTheme
 	static Load(base, custom := Map(), imagePath := "", imageStrength := 100, panelOpacity := 90)
 	{
 		this.Serial++, this.Mode := this.Presets.Has(base) ? base : "Mk39", this.Suit := (this.Mode = "Mk39"), this.Flat := this.Suit || this.Mode = "Steam"
-		this.Colors := this.Presets[this.Mode].Clone()
+		this.Chosen := this.Presets["Mk39"].Clone()
 		for name, value in custom
 			if RegExMatch(value, "i)^#?([0-9a-f]{6})$", &m)
-				this.Colors[name] := StrUpper(m[1])
-		c := this.Colors, this.Radius := this.Suit ? 6 : (this.Mode = "Steam") ? 3 : 12, this.Chosen := c.Clone()
+				this.Chosen[name] := StrUpper(m[1])
+		this.Colors := (this.Suit ? this.Chosen : this.Presets[this.Mode]).Clone()
+		c := this.Colors, this.Radius := this.Suit ? 6 : (this.Mode = "Steam") ? 3 : 12
 		this.ImageStrength := imageStrength, this.PanelOpacity := panelOpacity, loaded := this.SetImage(imagePath, 1)
 		under := this.pImage ? this.Mix(this.Mix(c["Page"], this.ImageTone, imageStrength/100), c["Panel"], panelOpacity/100) : c["Panel"]
 		c["Text"] := this.Readable(c["Text"], under, 5)
@@ -88,9 +89,6 @@ class UiTheme
 		dark := (this.Light(under) < 0.18)
 		for name, pair in Map("Red", ["F08A7E", "B53333"], "Green", ["8FBF7A", "467A34"], "Orange", ["E5A84B", "A56A12"], "Link", [c["Accent"], c["Accent"]])
 			c[name] := this.Readable(pair[dark ? 1 : 2], under, 4)
-		for name in this.Choices
-			if !this.Chosen.Has(name)
-				this.Chosen[name] := c[name]
 		return loaded
 	}
 	static Readable(hex, back, want)
@@ -162,14 +160,14 @@ dm_LoadTheme()
 	}
 	mode := IniRead(ini, "Settings", "GuiTheme", "Mk39"), custom := Map()
 	for name in UiTheme.Choices
-		custom[name] := IniRead(ini, "Appearance", dm_LookKey(name, mode), "")
+		custom[name] := IniRead(ini, "Appearance", dm_LookKey(name), "")
 	try image := Trim(FileRead(dm_LookImage(mode), "UTF-8"), " `t`r`n")
 	catch
 		image := ""
 	return UiTheme.Load(mode, custom, image
 		, IniRead(ini, "Appearance", "UiImageStrength", 100), IniRead(ini, "Appearance", "UiPanelOpacity", 90))
 }
-dm_LookKey(name, mode := UiTheme.Mode) => ((mode = "Mk39") ? "Suit" : "Ui") name
+dm_LookKey(name) => "Suit" name
 dm_LookImage(mode := UiTheme.Mode) => (mode = "Mk39") ? "settings\background_image_suit.txt" : "settings\background_image.txt"
 class UiTick
 {
@@ -851,6 +849,13 @@ class UiGui extends Gui
 			this.ui.quiet := 1
 			DllCall("RedrawWindow", "Ptr", this.ui.hwnd, "Ptr", page ? this.PageArea() : 0, "Ptr", 0, "UInt", 0xA8)
 			DllCall("RedrawWindow", "Ptr", this.ui.hwnd, "Ptr", page ? this.PageArea() : 0, "Ptr", 0, "UInt", 0x145)
+			for c in this.ui.items
+				if (c.UiKind = "slider") ; Windows keeps a picture of a slider with its background, and only makes a new one for a new size
+				{
+					c.GetPos(, , &w, &h)
+					Loop 2
+						DllCall("SetWindowPos", "Ptr", c.Hwnd, "Ptr", 0, "Int", 0, "Int", 0, "Int", w + 2 - A_Index, "Int", h, "UInt", 0x1E)
+				}
 			for c in this.ui.items
 				if ((!page || c.UiPlace != "") && UiGui.Windows.Has(this.ui.hwnd) && DllCall("IsWindowVisible", "Ptr", c.Hwnd))
 					DllCall("RedrawWindow", "Ptr", c.Hwnd, "Ptr", 0, "Ptr", 0, "UInt", 0x185)

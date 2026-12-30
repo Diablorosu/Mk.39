@@ -4,7 +4,7 @@
 	local names, i, item, c, y
 	MainGui.SetFont("w700")
 	MainGui.Add("GroupBox", "x5 y25 w245 h50", "Theme")
-	MainGui.Add("GroupBox", "x5 y77 w245 h180", "Colours")
+	MainGui.Add("GroupBox", "x5 y77 w245 h180", "Colours of Mk.39")
 	MainGui.Add("GroupBox", "x255 y25 w240 h232", "Background image")
 	MainGui.SetFont("s8 cDefault Norm", "Tahoma")
 	for i, item in [["Mk39", "Mk.39"], ["Steam", "Steam"], ["Charcoal", "Charcoal"], ["Paper", "Paper"]]

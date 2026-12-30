@@ -214,6 +214,31 @@ TestPages() {
 		Gdip_DisposeImage(view)
 		TestSay(colors.Count > 8, "page " name, "looks empty")
 	}
+	TestThemes()
+}
+TestThemes() { ; the colours menu belongs to Mk.39, the other themes can't be changed, also not by colours kept by an older Mark
+	Shown() {
+		text := ""
+		for name in UiTheme.Choices
+			text .= MainGui["Hex" name].Value " " MainGui["Reset" name].Enabled " " UiTheme.Chosen[name] "|"
+		return text
+	}
+	Desk.main.Open("Appearance"), Sleep(300)
+	IniWrite "#123456", "settings\dm_config.ini", "Appearance", "UiPage"
+	dm_ThemeButton(MainGui["ThemeMk39"]), dm_SetColor("Accent", "#00AA11"), dm_ApplyTheme(), before := Shown()
+	TestSay(UiTheme.Colors["Accent"] = "00AA11", "theme Mk39: takes the chosen colour", UiTheme.Colors["Accent"])
+	for mode in ["Steam", "Charcoal", "Paper"] {
+		dm_ThemeButton(MainGui["Theme" mode]), preset := UiTheme.Presets[mode]
+		TestSay(UiTheme.Mode = mode && UiTheme.Colors["Page"] = preset["Page"] && UiTheme.Colors["Accent"] = preset["Accent"], "theme " mode ": its own colours", UiTheme.Colors["Page"] " " UiTheme.Colors["Accent"])
+		TestSay(Shown() = before, "theme " mode ": colours menu stays", Shown())
+		MainGui["HexPlay"].Value := "#ABCDEF", dm_TypeColor(MainGui["HexPlay"])
+		TestSay(UiTheme.Colors["Play"] = (preset.Has("Play") ? preset["Play"] : preset["Accent"]), "theme " mode ": can't be changed", UiTheme.Colors["Play"])
+		dm_ResetColor(MainGui["ResetPlay"])
+	}
+	WinGetPos(&x, &y, &w, &h, Desk.main.window), Sleep(400)
+	view := Gdip_BitmapFromScreen(x "|" y "|" w "|" h), Gdip_SaveBitmapToFile(view, "settings\test\pages\Theme on Paper.png"), Gdip_DisposeImage(view)
+	dm_ThemeButton(MainGui["ThemeMk39"]), TestSay(Shown() = before && UiTheme.Colors["Accent"] = "00AA11", "theme Mk39: back as it was", Shown())
+	dm_ResetColor(MainGui["ResetLook"]), IniDelete("settings\dm_config.ini", "Appearance", "UiPage")
 }
 TestSnail() {
 	; fights a pretend Stump Snail for 45 seconds: the walk has to be the AI's, and it has to press keys
