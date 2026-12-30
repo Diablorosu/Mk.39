@@ -1,10 +1,5 @@
-﻿; Reads and writes JSON.
-; JSON.parse(text, trueAsObject := false, asMap := true): objects become a Map, or plain objects with asMap = false; lists become an Array.
-; true, false and null become 1, 0 and "". With trueAsObject they become JSON.true, JSON.false and JSON.null, so that writing them back gives the same words.
-; JSON.stringify(value) gives the text on one line.
-class JSON {
+﻿class JSON {
 	static true := {word: "true"}, false := {word: "false"}, null := {word: "null"}
-
 	static parse(text, trueAsObject := false, asMap := true) {
 		reader := JSON.Reader(text, trueAsObject, asMap)
 		value := reader.Value()
@@ -12,7 +7,6 @@ class JSON {
 			reader.Fail("more text after the end")
 		return value
 	}
-
 	static stringify(value) {
 		if !IsObject(value)
 			return (value is Number) ? String(value) : JSON.Quote(value)
@@ -28,7 +22,6 @@ class JSON {
 			parts .= "," JSON.Quote(String(name)) ":" JSON.stringify(item)
 		return "{" SubStr(parts, 2) "}"
 	}
-
 	static Quote(text) {
 		static short := Map(8, "\b", 9, "\t", 10, "\n", 12, "\f", 13, "\r", 34, '\"', 92, "\\")
 		out := '"', from := 1
@@ -39,29 +32,23 @@ class JSON {
 		}
 		return out SubStr(text, from) '"'
 	}
-
 	class Reader {
 		__New(text, trueAsObject, asMap) {
 			this.text := text, this.at := 1, this.asMap := asMap
 			this.words := trueAsObject ? Map("true", JSON.true, "false", JSON.false, "null", JSON.null) : Map("true", 1, "false", 0, "null", "")
 		}
-
 		Fail(why) {
 			throw ValueError("JSON: " why, -2, "at character " this.at)
 		}
-
-		; the next character that isn't a space, without passing it
 		Peek() {
 			this.at := RegExMatch(this.text, "[^ \t\r\n]", , this.at) || StrLen(this.text) + 1
 			return SubStr(this.text, this.at, 1)
 		}
-
 		Take(sign) {
 			if (this.Peek() != sign)
 				this.Fail("expected " sign)
 			this.at++
 		}
-
 		Value() {
 			switch this.Peek() {
 				case "{": return this.Members()
@@ -74,7 +61,6 @@ class JSON {
 				return (this.at += m.Len, this.words[m[0]])
 			this.Fail("no value here")
 		}
-
 		Members() {
 			found := this.asMap ? Map() : {}
 			this.Take("{")
@@ -94,7 +80,6 @@ class JSON {
 			this.Take("}")
 			return found
 		}
-
 		Items() {
 			found := []
 			this.Take("[")
@@ -108,7 +93,6 @@ class JSON {
 			this.Take("]")
 			return found
 		}
-
 		Word() {
 			static marks := Map("b", "`b", "f", "`f", "n", "`n", "r", "`r", "t", "`t", '"', '"', "\", "\", "/", "/")
 			this.Take('"')

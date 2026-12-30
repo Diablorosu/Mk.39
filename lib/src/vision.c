@@ -1,5 +1,4 @@
 /* Mk.39 Macro - runs the small model that recognises things in pictures (no outside service, no other library).
-   Copyright (C) 2026 D. New code, not part of Natro Macro or Revolution Macro. GNU GPL v3 or later, see LICENSE.md.
    Build with build-vision.sh. The model file is made by export.py: a list of steps with their numbers.
    Maps are stored as [y][x][channel], channels rounded up to 16, with an empty border of one cell round them. */
 typedef unsigned char u8; typedef unsigned int u32;

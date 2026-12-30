@@ -1,0 +1,207 @@
+﻿class Bosses {
+	static List := Map("TunnelBear", {hours: 48, again: 7200, tries: 3, shown: "Tunnel Bear"}, "KingBeetle", {hours: 24, again: 7200, shown: "King Beetle"}
+		, "StumpSnail", {hours: 96, again: 7200, shown: "Stump Snail"}, "Commando", {hours: 0.5, again: 1800, tries: 3, shown: "Commando Chick"})
+	static Rest(name) => Floor(this.List[name].hours * 3600 * dm_RespawnShare())
+	static Due(name) => %name%Check && nowUnix() - Last%name% > this.Rest(name)
+	static Note(name, again?) {
+		global LastTunnelBear, LastKingBeetle, LastStumpSnail, LastCommando
+		IniWrite Last%name% := nowUnix() - (IsSet(again) ? this.Rest(name) - again : 0), "settings\dm_config.ini", "Collect", "Last" name
+	}
+	static Fight(name) {
+		boss := this.List[name], tries := boss.HasOwnProp("tries") ? 3 : 2
+		Loop tries {
+			dm_Reset(1, Max(0, Min(20, 50 - HiveBees)) * 1000)
+			dm_setStatus("Traveling", boss.shown)
+			result := this.%name%()
+			if (result = "won") {
+				this.Note(name), dm_CountUp("BossKills")
+				return
+			}
+			if (result = "missing" && !youDied && (tries = 2 || A_Index = 3)) {
+				dm_setStatus("Missing", boss.shown), this.Note(name, boss.again)
+				return
+			}
+			if (result = "later" || ((result = "" || result = "missing") && A_Index = tries)) {
+				this.Note(name, 1800)
+				return
+			}
+			if (result = "stop")
+				return
+		}
+	}
+	static Near() => HealthBars().Length && BossHealth.widest > windowWidth // 9
+	static Seen(seconds, right := 0) {
+		end := A_TickCount + seconds * 1000
+		Loop {
+			if HealthBars(right).Length
+				return 1
+			Sleep 200
+		} until A_TickCount > end
+		return 0
+	}
+	static Says(picture, near := 25) => dm_imgSearch(picture, near, "lowright")[1] = 0
+	static BabyLove() {
+		dm_setStatus("Waiting", "BabyLove Buff")
+		Sleep 1500
+		Loop 30 {
+			if dm_Buff("babylove")
+				return
+			Sleep 1000
+		}
+	}
+	static Way(name) => (dm_WaitForBees(), dm_gotoCollect(name))
+	static Walk(way, limit := 60) => dm_WalkAll(Legs(way), limit)
+	static TunnelBear() {
+		this.Way("tunnelbear")
+		dm_SendInput "{" RotLeft " 2}{" RotDown " 3}"
+		Sleep 2000
+		if TunnelBearBabyCheck
+			this.BabyLove()
+		dm_setStatus("Searching", "Tunnel Bear")
+		this.Walk("b27 l2.5")
+		if !this.Seen(5)
+			return "missing"
+		dm_setStatus("Attacking", "Tunnel Bear")
+		dm_SendInput "{" RotUp " 3}"
+		end := A_TickCount + 240000
+		while (A_TickCount < end && !youDied) {
+			if this.Says("tunnelbeardead.png") {
+				dm_SendInput "{" RotDown " 3}"
+				dm_setStatus("Looting", "Tunnel Bear"), this.Walk("f54 b81")
+				return "won"
+			}
+			if (A_TickCount - end + 240000 < 3000 || this.Near())
+				this.Walk("b1", 5)
+			else
+				Sleep 500
+		}
+		return ""
+	}
+	static KingBeetle() {
+		dm_gotoField("Blue Flower")
+		this.Walk("fr22.5 f18")
+		dm_SendInput "{" RotRight " 2}"
+		Sleep 1000
+		if KingBeetleBabyCheck
+			this.Walk("b9"), this.BabyLove(), this.Walk("f6.75 l6.75")
+		dm_WalkAll(Legs("r5") "Hop()`n" Legs("r3 fr5"), 30)
+		dm_SendInput "{" RotLeft " 2}"
+		dm_setStatus("Searching", "King Beetle")
+		if !this.Seen(5, 1)
+			return "missing"
+		dm_setStatus("Attacking", "King Beetle")
+		Sleep 2000
+		at := [0, 0], won := 0
+		for step in [[0, 0], [0, 9], [9, 0], [0, 9], [9, 0], [6.4, 6.4], [6.4, 6.4]] {
+			Sprinklers.Step(-step[2], step[1]), at[1] += step[1], at[2] += step[2]
+			Sleep 800
+			if (won := this.Says("king.png"))
+				break
+		}
+		if !won {
+			dm_SendInput "{" RotLeft "}"
+			Loop 300 {
+				if (won := this.Says("king.png")) || youDied
+					break
+				Sleep 1000
+			}
+			dm_SendInput "{" RotRight "}"
+		}
+		if !won
+			return ""
+		if !dm_AmuletPrompt((KingBeetleAmuletMode = 1) ? 1 : 3, "King Beetle") {
+			dm_setStatus("Looting", "King Beetle")
+			Sprinklers.Step(at[2] - 15, 0), Sprinklers.Step(0, 5 - at[1])
+			dm_loot(13.5, 7, "right", 1)
+		}
+		return "won"
+	}
+	static StumpSnail() {
+		dm_gotoField("Stump")
+		dm_setStatus("Searching", "Stump Snail")
+		if !this.Seen(3)
+			return "missing"
+		this.Walk("f1")
+		dm_setStatus("Attacking", "Stump Snail")
+		Send "{" SC_1 "}"
+		dm_SendInput "{" RotUp " 2}"
+		health := BossHealth("Snail"), result := "", looks := empty := 0
+		paces := (SprinklerType = "Supreme"), squares := Legs("r2.5 f2.5 l2.5 b2.5 l2.5 f2.5 r2.5 b2.5 l2.5 b2.5 r2.5 f2.5 r2.5 b2.5 l2.5 f2.5")
+		Loop {
+			if (paces && !GetKeyState("F14")) {
+				dm_fieldDriftCompensation()
+				if (currentWalk.name = "snail")
+					Send "{F13}"
+				else
+					dm_createWalk(squares, "snail")
+				KeyWait "F14", "D T5 L"
+			}
+			Click "Down"
+			Sleep 50
+			if (Mod(++looks, 4) = 0 && dm_AmuletPrompt((ShellAmuletMode = 1) ? 1 : 3, "Shell") = 1)
+				result := "won"
+			else if youDied
+				break
+			else if dm_NightInterrupt()
+				result := "stop"
+			else if (Mod(looks, 10) = 0) {
+				empty := dm_activeHoney() ? 0 : empty + 1
+				if (empty >= 10)
+					break
+			}
+			if (Mod(looks, 20) = 0 && (DisconnectCheck() || dm_MondoInterrupt()))
+				result := "stop"
+			if (result = "" && SnailTime != "Kill" && health.Minutes > SnailTime)
+				dm_setStatus("Time Limit", "Stump Snail"), result := "later"
+			health.Look()
+		} until result != ""
+		dm_endWalk()
+		Click "Up"
+		dm_SendInput "{" RotDown " 2}"
+		if (result = "won")
+			health.Over()
+		return result
+	}
+	static Commando() {
+		this.Way("commando")
+		if youDied
+			return ""
+		Loop {
+			if !this.Says("ChickFled.png", 50)
+				break
+			if (A_Index = 5)
+				return ""
+			dm_WalkAll(dm_Walk(5, BackKey) "`nSleep 4000`n" dm_Walk(6, FwdKey) "`nHop()`nHyperSleep(1500)", 20)
+		}
+		dm_setStatus("Searching", "Commando Chick")
+		dm_SendInput "{" ZoomIn " 4}"
+		if !(won := this.Says("ChickDead.png", 50)) {
+			if !this.Seen(5)
+				return this.Says("ChickDead.png", 50) ? this.ChickLoot() : "missing"
+			dm_setStatus("Attacking", "Commando Chick")
+			health := BossHealth("Chick"), gone := 0
+			Loop {
+				Click
+				Sleep 100
+				if this.Says("ChickDead.png", 50)
+					break
+				if youDied
+					return ""
+				if (Mod(A_Index, 20) = 0 && (DisconnectCheck() || dm_MondoInterrupt()))
+					return "stop"
+				if (ChickTime != "Kill" && health.Minutes > ChickTime) {
+					dm_setStatus("Time Limit", "Commando Chick")
+					return "later"
+				}
+				health.Look()
+				gone := HealthBars().Length ? 0 : gone || A_TickCount
+			} until (gone && A_TickCount - gone > 60000)
+			health.Over()
+		}
+		return this.ChickLoot()
+	}
+	static ChickLoot() {
+		dm_setStatus("Looting", "Commando Chick"), this.Walk("r5"), dm_loot(9, 4, "left"), dm_setStatus("Defeated", "Commando Chick")
+		return "won"
+	}
+}

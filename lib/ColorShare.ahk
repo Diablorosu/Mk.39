@@ -1,7 +1,4 @@
-﻿; Diablo Macro - how much of a picture has a certain colour
-; Copyright (C) 2026 D. New code, not part of Natro Macro. Licensed under the GNU GPL v3 or later, see LICENSE.md.
-; colors: array of 0xRRGGBB; top: the first row that counts. Looks at one pixel in every step x step square. Returns 0-100 (percent)
-ColorShare(pBitmap, colors, variation := 4, step := 16, top := 0)
+﻿ColorShare(pBitmap, colors, variation := 4, step := 16, top := 0)
 {
 	Gdip_GetImageDimensions(pBitmap, &w, &h)
 	if (!w || !h || Gdip_LockBits(pBitmap, 0, 0, w, h, &stride, &scan, &data, 1))

@@ -1,6 +1,4 @@
-﻿; Writes the macro's log, sends its lines to Discord, and carries out the commands that D writes there.
-; What a line looks like is in lib\StatusLine.ahk, what the commands are in lib\Orders.ahk, how Discord is reached in lib\DiscordLink.ahk.
-#SingleInstance Force
+﻿#SingleInstance Force
 #NoTrayIcon
 #MaxThreads 255
 #Include "%A_ScriptDir%\..\lib"
@@ -20,8 +18,7 @@ if !A_Args.Length {
 	MsgBox("The macro starts this script by itself.", "Mk.39 Macro")
 	ExitApp()
 }
-
-waiting := [] ; lines of the macro that weren't sent yet
+waiting := []
 OnMessage(0xC2, NewLine, 255)
 OnMessage(Signals.text, Letter, 255)
 OnMessage(Signals.setting, NumberChanged, 255)
@@ -29,7 +26,6 @@ OnMessage(0x5553, (*) => (LiveSettings.Again(), 0), 255)
 OnMessage(Signals.alive, (*) => (Signals.Post(Signals.guard, Signals.alive, 3), 0))
 OnMessage(0x5559, ItemFound)
 OnExit(Goodbye)
-
 Choices.Read()
 bot := Orders(Helper), Connection.Begin()
 Loop {
@@ -40,23 +36,17 @@ Loop {
 	}
 	Sleep(100)
 }
-
-; an error in one part is written down and doesn't end the others: this script also keeps the log
 Safely(part) {
 	try part()
 	catch as e
 		dm_NoteError(e)
 }
-
-; ---- what comes in ----
-
 NewLine(kind, line, *) {
 	Critical()
 	text := StrGet(line), waiting.Push(text)
-	LogFile.Add(text) ; at once: sending can take a minute
-	return 1 ; tells the macro that it arrived
+	LogFile.Add(text)
+	return 1
 }
-; a finished message of the hourly report, as Discord wants it
 Letter(kind, letter, *) {
 	Critical()
 	text := StrGet(NumGet(letter + 2 * A_PtrSize, "Ptr"))
@@ -66,13 +56,12 @@ Letter(kind, letter, *) {
 NumberChanged(which, value, *) {
 	if (which = Signals.settings["MacroState"])
 		Helper.playing := value
-	else if (which = 221) ; in a public server
+	else if (which = 221)
 		Choices.public := value
 	else
 		LiveSettings.Again()
 	return 0
 }
-; the answer to "find item": the place of the item from the top of the screen, or 0 and why not
 ItemFound(top, why, *) {
 	SetTimer(() => Safely(Answer), -10)
 	return 0
@@ -83,9 +72,6 @@ ItemFound(top, why, *) {
 		DiscordLink.Say("Here it is.", {color: Orders.good, picture: Snaps.Take(area.x, top, 306, 97)})
 	}
 }
-
-; ---- settings ----
-
 class Choices {
 	static public := 0
 	static Get(name) => LiveSettings.Get(name)
@@ -101,20 +87,16 @@ class Choices {
 	static Bot() => this.Get("discordMode") "|" this.Get("discordCheck") "|" this.Get("bottoken") "|" this.Get("MainChannelID") "|" this.Get("MainChannelCheck")
 	static Reports() => (this.Get("ReportChannelCheck") = 1 && StrLen(this.Get("ReportChannelID")) > 16) ? this.Get("ReportChannelID") : ""
 }
-
-; ---- the log ----
-
 class LogFile {
 	static path := "settings\debug_log.txt", most := 8000000, kept := 4194304
 	static Add(line) {
 		if (Choices.Get("DebugLogEnabled") = 1)
 			try FileAppend(StrReplace(line, "`n", " - ") "`n", this.path)
 	}
-	; a log that got too long keeps its newest part
 	static Trim() {
 		if (!FileExist(this.path) || FileGetSize(this.path) < this.most)
 			return
-		Critical() ; no line may come in between
+		Critical()
 		try {
 			file := FileOpen(this.path, "r"), file.Seek(-this.kept, 2), file.ReadLine(), text := file.Read(), file.Close()
 			file := FileOpen(this.path, "w"), file.Write(text), file.Close()
@@ -122,9 +104,6 @@ class LogFile {
 		Critical("Off")
 	}
 }
-
-; ---- lines to Discord ----
-
 NextLine() {
 	if !waiting.Length
 		return
@@ -136,7 +115,7 @@ NextLine() {
 		if (wants != "none" || calls || set("DiscordHideSmall") != 1 || !line.Small()) {
 			picture := 0
 			if (wants != "none")
-				Safely(() => picture := (wants = "game") ? (Snaps.Game() || Snaps.Screen()) : Snaps.Honey(1, wants = "both")) ; without a picture the line still goes out
+				Safely(() => picture := (wants = "game") ? (Snaps.Game() || Snaps.Screen()) : Snaps.Honey(1, wants = "both"))
 			Post.Line({text: line.shown, color: line.Color(set), ping: calls ? "<@" set("discordUID") ">" : "", picture: picture, channel: line.Leaders() ? Choices.Reports() : ""})
 		}
 	}
@@ -145,7 +124,6 @@ NextLine() {
 }
 class Post {
 	static late := [], tried := 0
-	; what can't be sent now is kept, at most 30 lines and without the picture, and goes out in the right order later
 	static Line(message) {
 		if !this.late.Length {
 			DiscordLink.Say(message.text, message)
@@ -168,7 +146,6 @@ class Post {
 		}
 	}
 }
-; one message with the honey and the bag that changes every second while the character gathers or converts
 class HoneyMessage {
 	static on := 0, color := 0, id := ""
 	static Update() {
@@ -184,7 +161,6 @@ class HoneyMessage {
 			this.id := ""
 	}
 }
-; tells others that it is night here, only when this is the own server
 TellNight(set) {
 	if (set("NightAnnouncementCheck") != 1 || Choices.public || set("NightAnnouncementWebhook") = "")
 		return
@@ -192,15 +168,12 @@ TellNight(set) {
 	DiscordLink.Send(Map("content", (who = "") ? "" : "<@" who ">", "embeds", [Map("title", "Night in " (name = "" ? "the" : name "'s") " server", "url", link, "color", 0x1B2A49
 		, "description", "There may be a Vicious Bee in [this server](" link ").", "timestamp", FormatTime(A_NowUTC, "yyyy-MM-ddTHH:mm:ssZ"))]), , , set("NightAnnouncementWebhook"))
 }
-
-; ---- pictures ----
-
 class Snaps {
 	static Take(x, y, w, h) {
 		if (w < 1 || h < 1)
 			return 0
 		made := Picture(w, h), seen := Shot(w, h).Take(x, y)
-		Loop w * h ; the screen knows no transparency, a file has to say that it is solid
+		Loop w * h
 			NumPut("UInt", NumGet(seen.pixels, A_Index * 4 - 4, "UInt") | 0xFF000000, made.pixels, A_Index * 4 - 4)
 		return made
 	}
@@ -208,7 +181,6 @@ class Snaps {
 		area := GameWindow.Area(GameWindow.Handle())
 		return this.Take(area.x, area.y, area.w, area.h)
 	}
-	; all: every screen, else only the first
 	static Screen(all := true) {
 		size := (number) => DllCall("GetSystemMetrics", "Int", number)
 		return all ? this.Take(size(76), size(77), size(78), size(79)) : this.Take(0, 0, A_ScreenWidth, A_ScreenHeight)
@@ -220,7 +192,6 @@ class Snaps {
 		}
 		return this.Screen()
 	}
-	; the two bars at the top of the game: honey left of the middle, the bag right of it. In the picture they stand below each other
 	static Honey(honey, bag) {
 		handle := GameWindow.Handle(), area := GameWindow.Area(handle)
 		if (area.w <= 600)
@@ -233,20 +204,13 @@ class Snaps {
 		return both
 	}
 }
-
-; ---- commands ----
-
-; reads the channel once a second
 Listen() {
 	if (Choices.Get("discordCheck") != 1 || !DiscordLink.bot || DiscordLink.channel = "")
 		return
 	for order in DiscordLink.News(DiscordLink.channel)
-		; the first look finds the newest message, which may be old. An old command, or a restart that was already done, mustn't be carried out again
 		if !(order.first && (order.text ~= "i)^\s*.{0,3}\s*(pc\s+)?restart\b" || nowUnix() - DiscordLink.WrittenAt(order.id) > 90))
 			Helper.answering := order.id, bot.Do(order)
 }
-
-; what Orders asks for
 class Helper {
 	static playing := 0, answering := ""
 	static Get(name) => Choices.Get(name)
@@ -260,7 +224,6 @@ class Helper {
 		}
 		DiscordLink.Send(DiscordLink.Reply(message, this.answering), files)
 	}
-	; the macro puts its answer in a file, because a message between scripts is only a number
 	static Ask(what, more := "") {
 		reply := "settings\bot_reply.txt", question := "settings\bot_ask.txt", text := ""
 		for file in [reply, question]
@@ -299,7 +262,6 @@ class Helper {
 		member := DiscordLink.Ask("guilds/" JSON.parse(channel.text)["guild_id"] "/members/" writer)
 		return (member.status = 200) ? JSON.parse(member.text)["roles"] : []
 	}
-
 	static Computer(action, words, file) {
 		switch action {
 			case "send": return (Send(words), "Sent ``" words "``.")
@@ -344,7 +306,6 @@ class Helper {
 		}
 		Bye() => SetTimer(() => Shutdown(6), -5000)
 	}
-	; whether a path leads to the settings file or a folder that holds it
 	static Secret(path) {
 		path := Trim(path, " `"\/"), full := ""
 		Loop Files path, "FD"
@@ -354,10 +315,6 @@ class Helper {
 		return InStr(long, "dm_config") || (InStr(FileExist(path), "D") && InStr(A_WorkingDir "\settings\", long "\") = 1)
 	}
 }
-
-; ---- the start ----
-
-; says hello, and looks what is still missing before commands can work
 class Connection {
 	static at := 0
 	static Begin() => (Choices.Get("discordCheck") = 1 && DiscordLink.Say("Connected to Discord.", {color: Orders.good}), this.CheckSoon())
@@ -393,8 +350,6 @@ class Connection {
 		return ""
 	}
 }
-
-; the last lines go out, but not for long: a new start waits two seconds for this script to end
 Goodbye(*) {
 	Critical()
 	DiscordLink.hurry := true, begin := A_TickCount

@@ -1,26 +1,11 @@
-﻿; The commands that D writes in Discord, such as "?status" or "?field pine tree". This part understands them and answers; what they do to the
-; macro, the computer and the settings file is the work of the host, so that all of it can be tried without them:
-;   host.Get(name)                 the value of a setting, "" when it isn't there
-;   host.Change(name, value)       stores a setting and tells the other scripts
-;   host.Answer(message, picture)  sends a message as an answer: a Map as Discord wants it. picture: a Picture, or 0
-;   host.Ask(what, more)           asks the macro for a text: 1 status, 2 queue, 3 quests, 4 quest priority, 5 the quests of somebody. "" when it is silent
-;   host.Main(action, value)       "start", "pause", "stop", "rejoin", "amulet", "shift lock", "find item": what the macro answers, or "" when it isn't there
-;   host.Screen(kind)              a Picture of "all" screens, the first "screen", the front "window" or the "game"
-;   host.Computer(action, words, file)   what reaches the computer itself. Returns what to say; an error says why not
-;   host.playing                   0 stopped, 1 paused, 2 running
-;   host.Roles(writer)             the roles of a member of the server
-#Include "%A_LineFile%\..\SettingRules.ahk"
+﻿#Include "%A_LineFile%\..\SettingRules.ahk"
 #Include "%A_LineFile%\..\Countdown.ahk"
 #Include "%A_LineFile%\..\GameFacts.ahk"
 #Include "%A_LineFile%\..\JsonText.ahk"
-
 class Orders {
 	static good := 0x4D4DFF, bad := 0xFF3B30
-	static computer := "i)^(send|click|upload|download|activate|minimi[sz]e|close|restartpc|debug(log)?)$" ; these need PC in front, so that none is sent by accident
-
+	static computer := "i)^(send|click|upload|download|activate|minimi[sz]e|close|restartpc|debug(log)?)$"
 	__New(host) => (this.host := host, this.screen := "all")
-
-	; order: {text, writer, file} as DiscordLink.News gives it
 	Do(order) {
 		if (InStr(order.text, this.sign) != 1)
 			return
@@ -34,8 +19,6 @@ class Orders {
 			this.No(e.Message)
 	}
 	sign => this.host.Get("commandPrefix")
-
-	; who may use commands: everybody in the channel, one person, or everybody with a role (&number)
 	Allowed(writer) {
 		who := this.host.Get("discordUIDCommands")
 		if (who = "" || who = writer)
@@ -46,7 +29,6 @@ class Orders {
 					return true
 		return false
 	}
-
 	Choose(words) {
 		static methods := Map("", "Help", "help", "Help", "ss", "Look", "screenshot", "Look", "stop", "Stop", "reload", "Stop", "start", "Start", "pause", "Pause", "resume", "Resume", "unpause", "Resume"
 			, "restart", "Restart", "rejoin", "Rejoin", "keep", "Keep", "replace", "Replace", "shiftlock", "ShiftLock", "finditem", "FindItem", "log", "Log", "status", "Status", "queue", "Queue"
@@ -55,7 +37,7 @@ class Orders {
 		name := StrLower(this.First(&words))
 		if (name = "pc") {
 			name := StrLower(this.First(&words))
-			if (name = "restart") ; without PC it restarts only the macro
+			if (name = "restart")
 				name := "restartpc"
 			if !(name ~= Orders.computer)
 				return this.No("``" this.sign "PC`` goes in front of send, click, upload, download, activate, minimize, close, restart and debug, for example ``" this.sign "PC close Roblox``. All other commands work without it.")
@@ -71,9 +53,6 @@ class Orders {
 			return this.No("There is no command ``" this.sign name "``. ``" this.sign "help`` shows them.")
 		this.%methods[name]%(words)
 	}
-
-	; ---- answers ----
-
 	Yes(text, picture := 0) => (text != "") && this.Say(text, Orders.good, picture)
 	No(text) => this.Say(text, Orders.bad)
 	Say(text, color, picture := 0) => this.host.Answer(Map("embeds", [this.Card("", text, color)]), picture)
@@ -88,7 +67,6 @@ class Orders {
 		return card
 	}
 	static Row(name, value, beside := true) => Map("name", name, "value", (value = "") ? "none" : SubStr(value, 1, 1000), "inline", beside ? JSON.true : JSON.false)
-	; the first word, taken off the rest
 	First(&words) {
 		at := RegExMatch(words, "\s"), word := at ? SubStr(words, 1, at - 1) : words, words := at ? Trim(SubStr(words, at)) : ""
 		return word
@@ -99,20 +77,18 @@ class Orders {
 			text .= (A_Index > 1 ? ", " : "") one
 		return text
 	}
-	; a number from 1 to most, or an error
 	static Slot(word, most := 3) {
 		if !(word ~= "^[1-9]$" && word <= most)
 			throw ValueError("Say which place you mean, 1 to " most ".")
 		return Integer(word)
 	}
-
 	Help(words) {
 		sign := this.sign, rows := []
 		if (words ~= "i)^s(et)?$") {
 			cards := []
 			for part, names in SettingRules.All()
 				cards.Push(this.Card(part, Orders.Joined(names)))
-			for card in cards ; one message each, as Discord allows 6,000 letters in one
+			for card in cards
 				this.host.Answer(Map("embeds", [card]), 0)
 			return
 		}
@@ -138,9 +114,6 @@ class Orders {
 			rows.Push(Orders.Row(sign row[1], row[2]))
 		this.host.Answer(Map("embeds", [this.Card("Commands", "", , rows)]), 0)
 	}
-
-	; ---- the macro itself ----
-
 	Look(words) {
 		if (this.First(&words) != "mode")
 			return this.host.Answer(Map(), this.host.Screen(this.screen))
@@ -148,7 +121,6 @@ class Orders {
 			throw ValueError("The mode must be ``all``, ``window`` or ``screen``.")
 		this.screen := StrLower(words), this.Yes("Screenshots now show: " this.screen ".")
 	}
-	; asks the macro for an action; when it doesn't answer, that is an error
 	Main(action, value := 0) {
 		if ((answer := this.host.Main(action, value)) = "")
 			throw Error("The macro doesn't answer. It may be closed or still starting.")
@@ -193,7 +165,7 @@ class Orders {
 			throw ValueError("Say which item: ``" this.sign "finditem royal jelly``.")
 		if !(item := Orders.Nearest(InventoryItems(), words))
 			throw ValueError("I don't know the item ``" words "``.")
-		this.Main("find item", item) ; the picture comes when the macro found it
+		this.Main("find item", item)
 	}
 	Log(*) => ((why := this.host.SendLog()) != "") && this.No(why)
 	Status(*) => this.Report(1)
@@ -204,8 +176,6 @@ class Orders {
 			throw Error("The macro doesn't answer. It may be closed or still starting.")
 		this.Yes(text, (what = 1) ? this.host.Screen("game") : 0)
 	}
-
-	; the entry that needs the fewest changes to become these words; 0 when none comes near
 	static Nearest(list, words) {
 		wanted := RegExReplace(StrLower(words), "[^a-z0-9]"), best := 0, least := Min(7, StrLen(wanted))
 		for one in list {
@@ -217,7 +187,6 @@ class Orders {
 		}
 		return best
 	}
-	; how many letters must be changed, added or left out
 	static Distance(a, b) {
 		row := []
 		Loop StrLen(b) + 1
@@ -229,10 +198,6 @@ class Orders {
 		}
 		return row[row.Length]
 	}
-
-	; ---- quests ----
-
-	; those that fit a name, as {name, giver, beesmas: only their Beesmas quest}. Without a name: all of them
 	static Givers(name := "") {
 		static all := [["Polar Bear", "Polar"], ["Black Bear", "Black"], ["Bucko Bee", "Bucko"], ["Riley Bee", "Riley"], ["Brown Bear", "Brown"], ["Honey Bee", "Honey"], ["Bee Bear", "Bee"], ["Mother Bear", "Mother"]
 			, ["Panda Bear", "Panda"], ["Science Bear", "Science"], ["Onett", "Onett"], ["Dapper Bear", "Dapper"], ["Stick Bug", "Stick"], ["Robo Bear", "Robo"], ["Spirit Bear", "Spirit"], ["Gummy Bear", "Gummy"]]
@@ -256,7 +221,6 @@ class Orders {
 			names.Push(one.name)
 		return this.Joined(names)
 	}
-	; "quest black bear", or the name of a quest. Without a name: the quests the macro does
 	Quest(words) {
 		words := Trim(RegExReplace(words, "[“”„«»" Chr(34) "|]"), " '``‘’")
 		if (words = "")
@@ -266,7 +230,6 @@ class Orders {
 			throw ValueError("Which one do you mean: " Orders.Names(found) "?")
 		this.Report(5, found.Length ? found[1].name "|" found[1].giver "|" found[1].beesmas : words "|?|0")
 	}
-	; "black bear 1", with or without quotes: its place in the priority list. Returns whether it was such a command
 	Place(words) {
 		words := RegExReplace(words, "[“”„«»‘’``']", '"'), quoted := (SubStr(words, 1, 1) = '"')
 		if !(words ~= "[a-zA-Z]")
@@ -289,9 +252,6 @@ class Orders {
 			throw ValueError("Send ``" this.sign "priority enable`` or ``" this.sign "priority disable``. ``" this.sign "priority`` alone shows the list.")
 		this.Report(4, (words = "") ? "" : (words ~= "i)^(on|e)") ? "enable" : "disable")
 	}
-
-	; ---- fields, features ----
-
 	Field(words) {
 		if (words = "") {
 			text := "**Fields to gather in**`n"
@@ -310,7 +270,6 @@ class Orders {
 		this.host.Change("FieldName" slot, found[1])
 		this.Yes((slot = 1 ? "The main field" : "Field " slot) " is now " found[1] ". This counts from the next trip to a field.")
 	}
-	; those whose name is, or else begins with (or holds) these letters
 	static Like(list, words, name, begin := false) {
 		letters := RegExReplace(StrLower(words), "[^a-z0-9]"), found := []
 		if (letters = "")
@@ -324,8 +283,6 @@ class Orders {
 		}
 		return found
 	}
-
-	; everything that is only on or off and that the macro does: {name, key, on}
 	Switches() {
 		static names := Map("StingerCheck", "Vicious Bee", "MondoBuffCheck", "Mondo Chick", "CommandoCheck", "Commando Chick", "ClockCheck", "Wealth Clock", "AntPassBuyCheck", "Buy Ant Pass", "QueueDiscord", "Queue messages"
 			, "DiscordHideSmall", "Hide small messages", "StayCheck", "Stay longer", "JoinTrips", "Join trips", "StraightOn", "Straight on", "BlockedCheck", "Blocked walks", "FeastCheck", "Beesmas Feast", "WreathCheck", "Honey Wreath"
@@ -377,9 +334,6 @@ class Orders {
 			this.host.Change(one.key, on)
 		this.Yes(Orders.Names(found) (found.Length = 1 ? " is " : " are ") (on ? "on." : "off."))
 	}
-
-	; ---- planters ----
-
 	Planters(words) {
 		action := StrLower(this.First(&words))
 		switch action {
@@ -407,7 +361,6 @@ class Orders {
 		}
 		throw ValueError("I don't know ``planter " action "``. ``" this.sign "planters`` shows what is possible.")
 	}
-	; a place that has a planter
 	Planted(word) {
 		if ((name := this.host.Get("PlanterName" (slot := Orders.Slot(word)))) = "" || name = "None")
 			throw Error("There is no planter in place " slot ".")
@@ -432,9 +385,6 @@ class Orders {
 		}
 		this.host.Answer(Map("embeds", cards), 0)
 	}
-
-	; ---- timers ----
-
 	Timers(words) {
 		action := StrLower(this.First(&words))
 		if (action = "")
@@ -471,9 +421,6 @@ class Orders {
 				cards.Push(this.Card(group, "", [0x8B1A1A, 0xF5C518, 0x1F8A4C][A_Index], groups[group]))
 		this.host.Answer(Map("embeds", cards), 0)
 	}
-
-	; ---- shrine and blender ----
-
 	Shrine(words) {
 		action := StrLower(this.First(&words))
 		if (action = "") {
@@ -511,9 +458,6 @@ class Orders {
 		this.host.Change("BlenderItem" slot, "None"), this.host.Change("BlenderAmount" slot, 0), this.host.Change("BlenderIndex" slot, 1)
 		this.Yes("Place " slot " of the blender is empty now.")
 	}
-
-	; ---- memory match ----
-
 	Memory(words) {
 		static games := ["Normal", "Mega", "Night", "Extreme", "Winter"]
 		action := StrLower(this.First(&words)), sign := this.sign
@@ -537,7 +481,7 @@ class Orders {
 		if (action != "ignore")
 			throw ValueError("Use ``mm enable``, ``mm disable`` or ``mm ignore``.")
 		game := ""
-		for one in games ; the game may stand at the end
+		for one in games
 			if RegExMatch(words, "i)^(.+)\s+" one "$", &part)
 				game := one, words := part[1]
 		keys := []
@@ -551,7 +495,7 @@ class Orders {
 		prize := MemoryPrizes()[found[1]], key := found[1] "MatchIgnore", now := Number(this.host.Get(key) || 0), bit := game ? MemoryGames()[game].bit : prize.games
 		if !(bit & prize.games)
 			throw ValueError(prize.name " can't be won in the " game " game.")
-		out := game ? !(now & bit) : !now ; without a game: all of them leave it out, or none does
+		out := game ? !(now & bit) : !now
 		this.host.Change(key, out ? now | bit : now & ~bit)
 		this.Yes(prize.name (out ? " are left out in " : " are taken again in ") (game ? "the " game " game." : "all games."))
 	}
@@ -561,9 +505,6 @@ class Orders {
 				return game
 		throw ValueError("The game must be one of: " this.Joined(games) ".")
 	}
-
-	; ---- settings ----
-
 	Prefix(words) {
 		if (words = "" || words ~= "\s")
 			throw ValueError("Send the new sign, one to three letters without a space.")

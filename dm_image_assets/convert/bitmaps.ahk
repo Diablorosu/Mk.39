@@ -1,3 +1,0 @@
-﻿bitmaps["makehoney"] := Gdip_CreateBitmapFromFile("dm_image_assets\own\makehoney.png")
-bitmaps["collectpollen"] := Gdip_CreateBitmapFromFile("dm_image_assets\own\collectpollen.png")
-bitmaps["collectpollen2"] := Gdip_BitmapFromBase64("iVBORw0KGgoAAAANSUhEUgAAAE8AAAATCAYAAADReFAKAAAA7klEQVR4nO2WQQ7EIAhFxTQx3v+wxhVdOWGIouLY2o4v6aIRqPyCAuYBBIzYYufBwey9UOyVH7uDgBFbxe/lmBF0FldXVo3XV95MtngDqMSbeY6sSi7ngy7mnKRzpuaTW1/p3NLkTLE8iAcH1LmlwnI+yS+tSYLewWjOxpC25QFa1Zd8Su9aAdNPoY8mTmmPvT/ZSka1QDmBV2rLErQrWn1ytvu27YQW0h6SB9iVpyRgxC2egtS6fymetv25n5VuVM2t9CRGR52vyqPBVhlmZ8Nz7ikYyw358PnWqvtFzp9R5a0iSWhy9uAgYEQPDk4rirAuSsrc1QAAAABJRU5ErkJggg==")

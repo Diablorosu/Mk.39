@@ -1,6 +1,4 @@
-﻿; What each setting is before D changes it. Names and meaning must stay: exported settings have to work in every later Mark.
-; Name#3=x stands for Name1=x, Name2=x and Name3=x. A | separates two settings.
-SettingDefaults() => "
+﻿SettingDefaults() => "
 (
 	[Appearance]
 	SuitAccent= | SuitButtons= | SuitPage= | SuitPanel= | SuitPlay= | SuitSidebar= | SuitText= | UiAccent= | UiButtons= | UiImageStrength=100 | UiPage= | UiPanel=
@@ -88,8 +86,6 @@ SettingDefaults() => "
 	AiPictures=1 | AutoResetPack=3 | BlockedCheck=1 | BloomMode=Petal quests | JoinTrips=1 | PetalAI=1 | QuestShare=Always | QuestStuckMins=10 | QuestTries=1
 	SpikeAI=1 | StarAI=1 | StayCheck=1 | StayPack=10 | StraightOn=1 | TokenAI=Compare
 )"
-
-; how a field is gathered: pattern, size, width, camera, turns, sprinkler, distance from it, left and right swapped
 FieldDefaults() => "
 (
 	Bamboo: CornerXSnake, M, 3, Left, 2, Upper Left, 4, 1
@@ -110,6 +106,4 @@ FieldDefaults() => "
 	Stump: Stationary, S, 1, None, 1, Center, 1, 0
 	Sunflower: CornerXSnake, M, 4, None, 1, Upper Left, 8, 1
 )"
-
-; what is the same for every field
 FieldShared() => Map("percent", 95, "gathertime", 10, "convert", "Walk", "drift", 0, "shiftlock", 0, "invertFB", 0)

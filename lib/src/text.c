@@ -1,5 +1,4 @@
 /* Diablo Macro - finds a word on the screen even when its letters are drawn softer or spaced up to 3 px differently
-   Copyright (C) 2026 D. GNU GPL v3 or later. New code, not part of Natro Macro.
    Both pictures are turned into "how much is this pixel text" (0-255). The word is cut into strips of 16 px; each strip may
    sit up to 3 px left or right of its place, and at most 1 px from its neighbour. Returns 1 and the best place, or 0 */
 #include <emmintrin.h>

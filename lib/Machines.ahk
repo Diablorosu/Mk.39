@@ -1,30 +1,74 @@
-﻿; The ways to machines, dispensers, boosters and other things of the game that are used with E. Each says where the character gets near it, and
-; what stands around there: a corner or a wall to run into, so that small differences of the landing are gone, and how far the thing is from it.
-;	fly: a place on the map, see Flight.ahk: x, y, where the camera looks afterwards, the least time in the cannon
-;	throw: the cannon alone, for so many seconds;	glide: [seconds in the cannon, direction, seconds with the glider], until a wall ends it
-;	foot: a place near the ramp to walk to: x, y, where the camera looks;	from: "ramp" or "hive", for the rest
-; Then, as the camera looks at that moment: Cfl = into the corner ahead on the left, >r = to the right until a wall, @5,-24 = to the place 5 tiles
-; to the right and 24 back, f8 = 8 tiles ahead, t2 or t-2 = turn the camera by so many eighths, w0.5 = wait,
-; g:f1.3 = jump, open the glider and go 1.3 seconds, over19 = over the wooden step beside the hives
-
-class Machines {
+﻿class Machines {
 	static Places := Map(
 		"stockings", {fly: [-106, -22, 0, 1.1], then: "w0.3"},
 		"treatdis", {fly: [-94.5, -116.5, 4, 1.8], then: ""},
-		"royaljellydis", {fly: [-84, 0, 0, 0.8], then: ">f"},
+		"royaljellydis", {fly: [-90, 10, 0, 0.8], then: "b4 l14"},
 		"stickerprinter", {throw: 4, then: "@-31,-3"},
-		"honeydis", {from: "hive", then: ""}, ; how far depends on the hive
+		"honeydis", {from: "hive", then: ""},
 		"wreath", {from: "ramp", then: "over19 @-1.8,-1.8"},
-		"gingerbread", {foot: [4, -60.5, 4], then: "r3.3 f2"},
+		"gingerbread", {fly: [4, -60.5, 4, 0.8], then: "r3.3 f2"},
+		"feast", {fly: [-20, -110, 0, 1.2], then: ""},
+		"polar", {fly: [-20, -98, 0, 0.8], then: ""},
+		"snowmachine", {fly: [-120, -55, 0, 1.2], then: ""},
+		"blueberrydis", {fly: [-100, -55, 0, 0.8], then: "b7 l11 hop l14 f8 l3 f4 l4 b3"},
+		"clock", {fly: [-133, -34, 0, 1.2], then: ""},
+		"honey", {fly: [50, -115, 0, 1.2], then: "b19 r3"},
+		"onett", {fly: [-60, -175, 0, 1.2], then: "b26 hop b30 r16 b5"},
+		"crib", {fly: [-60, -175, 0, 1.2], then: "b26 hop b34 r5 hop b5"},
+		"candles", {fly: [80, 15, 0, 0.8], then: "l4 b5"},
+		"robo", {fly: [62, -60, 0, 0.8], then: ""},
+		"black", {from: "ramp", then: "b14 r15"},
+		"riley", {fly: [40, -38, 0, 0.8], then: "hop f5 r3"},
+		"brown", {fly: [-127, -24, 0, 1.2], then: "r6 f4"},
+		"normalmm", {fly: [-90, -112, 0, 1.2], then: "f6 r9"},
+		"honeylb", {fly: [20, 45, 0, 0.8], then: "r6 b1"},
+		"wintermm", {fly: [50, -115, 0, 1.2], then: "b19 r9 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l4"},
+		"stickerstack", {fly: [50, -115, 0, 1.2], then: "b19 r9 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l6 f4 hop f3 l10 f6"},
+		"robopass", {fly: [-60, -175, 0, 1.2], then: "r6 hop r22 f1 r7"},
+		"megamm", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r15"},
+		"blender", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r8 f26 r3"},
+		"extrememm", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 f2"},
+		"windshrine", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 r12 w0.4 hop r10 b30 w0.4 hop b13 r1"},
+		"antpass", {fly: [-75, 40, 0, 0.8], then: "f28 l30 b12 r11 b10"},
+		"rbpdelevel", {fly: [62, -60, 0, 0.8], then: "f14 l13 b5 hop l5 w0.3 r3 hop r5 b5 l6"},
+		"honeystorm", {fly: [-122, -31, 0, 1.2], then: "r13 b4"},
+		"red booster", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r16 l6 f9"},
+		"strawberrydis", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r16 r8 f25 l11 b3"},
+		"samovar", {fly: [-175, -165, 0, 1.2], then: "r8 b20 hop b4 w0.4 hop b6 r8 b14 w0.3 hop b5 w0.3 hop l8 f4 w0.3 hop l8"},
+		"gluedis", {fly: [-62, 47, 0, 0.8], then: "f5 l5 w1.2 f3 w0.3 hop l2 w0.3 hop l3 b1 r1 f2 r9"},
+		"nightmm", {fly: [-60, -175, 0, 1.2], then: "l27"},
+		"blue booster", {fly: [-100, -55, 0, 0.8], then: "b7 l11 hop l14 b6 l40 f30 r20 b10 w0.3 hop b14 r4 w0.4 hop b12 r2"},
+		"bucko", {fly: [-100, -55, 0, 0.8], then: "b7 l11 hop l14 b6 l40 f30 r20 b10 w0.3 hop b14 r4 w0.4 hop b8 w0.4 l8 w0.3 hop l5"},
+		"spirit", {fly: [50, 25, 0, 0.8], then: Flight.Climb},
+		"lidart", {fly: [-60, -175, 0, 1.2], then: "b26 hop b34 r5 hop b5"},
+		"dapper", {fly: [-175, -165, 0, 1.2], then: "r8 b20 hop b4 w0.4 hop b6 r8 b14 w0.3 hop b5 w0.3 hop l8"},
+		"science", {fly: [-115, -85, 0, 1.2], then: "f12 l4"},
+		"gummybeacon", {fly: [-70, -5, 0, 0.8], then: "r5"},
+		"commando", {fly: [-146.5, -26, 0, 1.2], then: "f12 l12 b6 l3.5 w0.2 hop l6 w0.6 hop l6 w0.6 hop l6 w0.6 l1 hop l6 w0.6 l1 hop l6 w0.6 l6 t-2"},
+		"tunnelbear", {fly: [-114, -99, 0, 1.2], then: "f12 r10 f8 b9 l4.5 f7 w0.3 hop f3 w0.4 l6 w0.3 hop w0.25 l3 w0.5 l1 w1 t4"},
+		"yellowcannon", {fly: [-115, -85, 0, 1.2], then: ""},
+		"redportal", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r16 b8"},
+		"bluecannon", {fly: [20, -85, 0, 0.8], then: "f7 r2"},
+		"panda", {fly: [-72, -76, 0, 0.8], then: ""},
+		"coconutdis", {fly: [50, 25, 0, 0.8], then: Flight.Climb "l45"},
+		"bee", {from: "ramp", then: "b8 l41 b6.5"},
+		"mother", {from: "ramp", then: "b9 br6.75 t2 r45 b8 r5"},
+		"clock-blueberrydis", {on: 1, then: "r25 b45 f8 t-2 f17 r16 l5 f8 t1"},
+		"clock-stockings", {on: 1, then: "f6.5 hop f6.5 r24.5 f3"},
+		"snowmachine-honeystorm", {on: 1, then: "l18 r7 f11 l2 w1"},
+		"antpass-challenge", {on: 1, then: "fr12 f4"},
+		"challenge-passshop", {on: 1, then: "l6 bl10"},
+		"passshop-challenge", {on: 1, then: "fr10 r6"},
+		"challenge-fight", {on: 1, then: "b9 fr3 f1"},
 		"mountain booster", {throw: 3, then: "@40,0"})
-	static Wall := 26 ; how far it runs to a wall
-
-	; the way there as code for a walk, "" when it isn't known here
+	static Wall := 26
 	static Way(place) {
-		if !this.Places.Has(place)
+		if !this.Places.Has(place := StrLower(place))
 			return ""
 		it := this.Places[place], ms := s => Round(s * 1000), press := 'Send "{" SC_E " down}"`nHyperSleep(100)`nSend "{" SC_E " up}"`n'
-		if it.HasOwnProp("fly")
+		if it.HasOwnProp("on")
+			way := ""
+		else if it.HasOwnProp("fly")
 			way := Flight.Fly(it.fly*)
 		else if it.HasOwnProp("throw")
 			way := "dm_gotoRamp()`ndm_gotoCannon()`n" press "HyperSleep(" ms(it.throw) - 100 ")`n"
@@ -35,20 +79,17 @@ class Machines {
 			way := Flight.Steps(it.foot*)
 		else
 			way := "dm_gotoRamp()`n"
-		if (place = "honeydis") ; beside the last hive, 8.6 tiles further to the left. First away from the own hive
+		if (place = "honeydis")
 			return "dm_Walk(3, BackKey, LeftKey)`ndm_Walk(9.2 * (7 - HiveSlot) + 6.5, LeftKey)`n"
 		return way this.Steps(it.then)
 	}
-
 	static Names := Map("f", "FwdKey", "b", "BackKey", "l", "LeftKey", "r", "RightKey")
-	; "{" FwdKey " down}..." for one or two letters, as the inside of a text
 	static Keys(letters, move) {
 		text := ""
 		for letter in StrSplit(letters)
 			text .= '{" ' this.Names[letter] ' " ' move "}"
 		return text
 	}
-	; straight to a place: ahead or back first, which leads away from the wall, then to the side
 	static Go(side, ahead) => (ahead ? "dm_Walk(" Abs(ahead) ", " (ahead > 0 ? "FwdKey" : "BackKey") ")`n" : "") (side ? "dm_Walk(" Abs(side) ", " (side > 0 ? "RightKey" : "LeftKey") ")`n" : "")
 	static Steps(line) {
 		code := ""
@@ -59,6 +100,8 @@ class Machines {
 				code .= "dm_Walk(" m[2] ", " this.Names[SubStr(m[1], 1, 1)] (StrLen(m[1]) > 1 ? ", " this.Names[SubStr(m[1], 2)] : "") ")`n"
 			else if RegExMatch(step, "^t(-?\d)$", &m)
 				code .= 'Send "{" ' (m[1] < 0 ? "RotLeft" : "RotRight") ' " ' Abs(m[1]) '}"`nHyperSleep(100)`n'
+			else if (step = "hop")
+				code .= "Hop()`n"
 			else if RegExMatch(step, "^w([\d.]+)$", &m)
 				code .= "HyperSleep(" Round(m[1] * 1000) ")`n"
 			else if RegExMatch(step, "^over([\d.]+)$", &m)
@@ -75,34 +118,5 @@ class Machines {
 				throw ValueError("This isn't a step of a way", , step)
 		}
 		return code
-	}
-}
-
-; Tries them out like the ways to the fields: in turns with the older way, until both have arrived three times. The macro has arrived when the
-; game shows the sign with the E, or the red one of a machine that isn't ready yet
-class MachineTry extends TryOut {
-	static Choose(place) {
-		this.Field := place, this.Way := ""
-		if ((MoveMethod != "Cannon" && !(Machines.Places.Has(place) && (Machines.Places[place].HasOwnProp("from") || Machines.Places[place].HasOwnProp("foot")))) || (way := Machines.Way(place)) = "")
-			return ""
-		own := this.Count("own"), older := this.Count("older")
-		this.Way := (this.Count("own missed") < 2 && (own <= older || older >= 3)) ? "own" : "older"
-		return this.Way = "own" ? way : ""
-	}
-	static Arrived() {
-		if (this.Way = "")
-			return
-		seen := 0
-		Loop 5
-			if (seen := (dm_imgSearch("e_button.png", 30, "high")[1] = 0 || dm_SignRed()))
-				break
-			else
-				Sleep 200
-		this.Add(this.Way)
-		if ((number := this.Count(this.Way)) <= 3)
-			this.Picture(this.Field " " this.Way " " number (seen ? "" : " not in reach"))
-		if !seen
-			this.Missed()
-		this.Way := ""
 	}
 }

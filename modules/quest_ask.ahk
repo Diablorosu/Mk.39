@@ -1,13 +1,4 @@
-﻿/*
-Diablo Macro - what the quest of an NPC asks for, for the Discord command "quest"
-Written for Diablo Macro on 2026-12-26. Licensed under GPL-3.0, see LICENSE.md.
-
-It answers from the last reading of the quest log (settings\diagnostics\quests\quest log.txt), so nothing is opened in the game and
-it also works right after a start. The names of the quests are from https://bee-swarm-simulator.fandom.com
-*/
-
-; the NPC who gives a quest ("Black", "Mother" ...), "" when it isn't known
-dm_QuestGiver(quest)
+﻿dm_QuestGiver(quest)
 {
 	static names := "", quests := Map("Black", "Start Honey, Dandelion Deed, Pollen Fetcher, Red Request, Into The Blue, Variety Fetcher, Bamboo Boogie, Cobweb Sweeper, Leisure Loot, White Pollen Wrangler, Pineapple Picking, Weed Wacker, Red + Blue = Gold, Colorless Collection, Spirit of Springtime, Lucky Landscaping, Azure Adventure, Pink Pineapples, Blue Mushrooms, Rojo-A-Go-Go, Pumpkin Plower, Bouncing Around Biomes, Blue Pineapples, Rose Request, Search For The White Clover, Stomping Grounds, Collecting Cliffside, Mountain Meandering, Quest Of Legends, High Altitude, Blissfully Blue, Rouge Round Up, White As Snow, Solo On The Stump, Colorful Craving, Pumpkins Please, Smorgasbord, White Clover Redux, Strawberry Field Forever, Tasting The Sky, Whispy and Crispy, Walk Through The Woods, Get Red-y, One Stop On The Tip Top, Pretty Pumpkins, Black Bear Why, Bee A Star, Rocky Red Mountain, Can't Without Ants, The 15 Bee Zone, Bubble Trouble, Sweet And Sour, Rare Red Clover, Low Tier Treck, Okey-Pokey, Capsaicin Collector, Mountain Mix, You Blue It, Getting Stumped, All-Whitey Then, Red Delicacy, Boss Battles, Myth In The Making"
 		, "Mother", "Treat Tutorial, Bonding With Bees, Search For A Sunflower Seed, The Gist Of Jellies, Search For Strawberries, Binging On Blueberries, Royal Jelly Jamboree, Search For Sunflower Seeds, Picking Out Pineapples, Seven To Seven, Eight To Eight, Sights On The Stars, The Family Final"
@@ -31,16 +22,15 @@ dm_QuestGiver(quest)
 				names.Push([dm_Letters(A_LoopField), giver])
 	}
 	giver := "", longest := 0
-	for item in names ; the title can have a number at its end, or a letter too much
+	for item in names
 		if ((quest.letters = item[1] || (StrLen(item[1]) > 7 && InStr(quest.letters, item[1]))) && StrLen(item[1]) > longest)
 			giver := item[2], longest := StrLen(item[1])
-	if !giver ; "Complete! Talk to Black Bear."
+	if !giver
 		for step in quest.steps
 			if RegExMatch(step.text, "i)Talk to (\w+)", &m)
 				return m[1]
 	return giver
 }
-; "Black Bear|Black|0" = name, giver, only the Beesmas quest. Giver "" = all Beesmas quests, "?" = the name is one of a quest
 dm_QuestAsk(ask)
 {
 	part := StrSplit(ask, "|"), text := "", others := Map(), search := dm_Letters(part[1])
@@ -56,7 +46,7 @@ dm_QuestAsk(ask)
 			for step in quest.steps
 			{
 				done += step.done
-				if !(step.done && part[2] = "") ; all Beesmas quests at once: only what is left to do, or it is too long for one message
+				if !(step.done && part[2] = "")
 					steps .= "`n" (step.done ? "✅ " : "▫ ") dm_QuestStepText(step)
 			}
 			text .= (text = "" ? "" : "`n`n") "**" quest.title "**" (quest.beesmas ? " (Beesmas)" : "") (done = quest.steps.Length ? ", finished" : ", " done " of " quest.steps.Length " steps done") steps
@@ -74,7 +64,6 @@ dm_QuestAsk(ask)
 	}
 	return text "`n`nQuest log read at " FormatTime(read, "HH:mm") (SubStr(read, 1, 8) = A_YYYY A_MM A_DD ? "" : FormatTime(read, " 'on' d MMMM")) "."
 }
-; the quests as they were read last, from the file. read = the time of that
 dm_LogSaved(&read)
 {
 	log := [], read := ""
@@ -92,12 +81,11 @@ dm_LogSaved(&read)
 	}
 	return log
 }
-; "Collect 5.OOO.OOO Goo. 3.982.818/5.ooo.ooo" -> "Collect 5,000,000 Goo. 3,982,818/5,000,000 (79%)"
 dm_QuestStepText(step)
 {
 	text := RegExReplace(RegExReplace(step.text, "^ollect", "Collect"), "\bI\b", "1"), at := 1
-	text := RegExReplace(StrReplace(StrReplace(text, "the amboo", "the Bamboo"), "+lanters", " Planters"), "\.(?= (or|then) )", ",") ; letters that Windows misreads
-	while (at := RegExMatch(text, "(?<![a-zA-Z0-9])[0-9IlOo]{1,3}([.,][0-9Oo]{3})+(?![a-zA-Z0-9])", &m, at)) ; the game writes commas
+	text := RegExReplace(StrReplace(StrReplace(text, "the amboo", "the Bamboo"), "+lanters", " Planters"), "\.(?= (or|then) )", ",")
+	while (at := RegExMatch(text, "(?<![a-zA-Z0-9])[0-9IlOo]{1,3}([.,][0-9Oo]{3})+(?![a-zA-Z0-9])", &m, at))
 	{
 		number := RegExReplace(RegExReplace(StrReplace(m[0], ".", ","), "[Oo]", "0"), "[Il]", "1")
 		text := SubStr(text, 1, at-1) number SubStr(text, at+StrLen(m[0])), at += StrLen(number)
@@ -105,7 +93,7 @@ dm_QuestStepText(step)
 	if step.done
 		return Trim(RegExReplace(text, "i)\s*Complete\W?(\s*Talk to .*)?$"))
 	text := RegExReplace(RegExReplace(text, "[\s|]+$"), "\. on$", ".")
-	if (RegExMatch(text, "\s([\d,]+)/([\d,]+)$", &m) && RegExMatch(text, "\d[\d,]*", &goal) && goal.Pos < m.Pos && StrLen(goal[0]) = StrLen(m[2])) ; the goal stands in the sentence too, where it is read better
+	if (RegExMatch(text, "\s([\d,]+)/([\d,]+)$", &m) && RegExMatch(text, "\d[\d,]*", &goal) && goal.Pos < m.Pos && StrLen(goal[0]) = StrLen(m[2]))
 		text := SubStr(text, 1, m.Pos) m[1] "/" goal[0]
 	if (RegExMatch(text, "\s([\d,]+)/([\d,]+)$", &m) && (all := StrReplace(m[2], ",")) > 0)
 		return text " (" Min(100, StrReplace(m[1], ",")*100//all) "%)"

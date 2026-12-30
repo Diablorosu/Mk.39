@@ -1,135 +1,62 @@
-﻿/*
-Diablo Macro
-This file is based on Natro Macro v1.1.2 (https://github.com/NatroTeam/NatroMacro), Copyright (C) Natro Team.
-Modified for Diablo Macro on 2026-12-23; see CHANGES.md.
-
-This program is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License
-as published by the Free Software Foundation, either version 3 of the License, or (at your option) any later version.
-It is distributed WITHOUT ANY WARRANTY. See LICENSE.md.
-*/
-
-dm_hotbar(boost:=0){
-	global state, fieldOverrideReason, GatherStartTime, ActiveHotkeys, bitmaps
-		, HotbarMax2, HotbarMax3, HotbarMax4, HotbarMax5, HotbarMax6, HotbarMax7
-		, LastHotkey2, LastHotkey3, LastHotkey4, LastHotkey5, LastHotkey6, LastHotkey7
-		, beesmasActive, QuestBoostCheck
-	;whileNames:=["Always", "Attacking", "Gathering", "At Hive"]
-	;ActiveHotkeys.push([val, slot, HBSecs, LastHotkey%slot%])
-	for key, val in ActiveHotkeys {
-		;ActiveLen:=ActiveHotkeys.Length
-		;temp1:=ActiveHotkeys[1][1]
-		;temp2:=ActiveHotkeys[key][2]
-		;temp3:=ActiveHotkeys[key][3]
-		;temp4:=ActiveHotkeys[key][4]
-		;always
-		if(ActiveHotkeys[key][1]="Always" && (nowUnix()-ActiveHotkeys[key][4])>ActiveHotkeys[key][3]) {
-			HotkeyNum:=ActiveHotkeys[key][2]
-			send "{sc00" HotkeyNum+1 "}"
-			LastHotkeyN:=nowUnix()
-			IniWrite LastHotkeyN, "settings\dm_config.ini", "Boost", "LastHotkey" HotkeyNum
-			ActiveHotkeys[key][4]:=LastHotkeyN
-			break
-		}
-		;attacking
-		else if(state="Attacking" && ActiveHotkeys[key][1]="Attacking" && (nowUnix()-ActiveHotkeys[key][4])>ActiveHotkeys[key][3]) {
-			HotkeyNum:=ActiveHotkeys[key][2]
-			send "{sc00" HotkeyNum+1 "}"
-			LastHotkeyN:=nowUnix()
-			IniWrite LastHotkeyN, "settings\dm_config.ini", "Boost", "LastHotkey" HotkeyNum
-			ActiveHotkeys[key][4]:=LastHotkeyN
-			break
-		}
-		;gathering
-		else if(state="Gathering" && (fieldOverrideReason!="Quest" || (QuestBoostCheck = 1 && fieldOverrideReason="Quest")) && ActiveHotkeys[key][1]="Gathering" && (nowUnix()-ActiveHotkeys[key][4])>ActiveHotkeys[key][3]) {
-			HotkeyNum:=ActiveHotkeys[key][2]
-			send "{sc00" HotkeyNum+1 "}"
-			LastHotkeyN:=nowUnix()
-			IniWrite LastHotkeyN, "settings\dm_config.ini", "Boost", "LastHotkey" HotkeyNum
-			ActiveHotkeys[key][4]:=LastHotkeyN
-			break
-		}
-		;GatherStart
-		else if(state="Gathering" && (fieldOverrideReason="None" || fieldOverrideReason="Boost" || (QuestBoostCheck = 1 && fieldOverrideReason="Quest")) && (nowUnix()-GatherStartTime)<10 && ActiveHotkeys[key][1]="GatherStart" && (nowUnix()-ActiveHotkeys[key][4])>ActiveHotkeys[key][3]) {
-			HotkeyNum:=ActiveHotkeys[key][2]
-			send "{sc00" HotkeyNum+1 "}"
-			LastHotkeyN:=nowUnix()
-			IniWrite LastHotkeyN, "settings\dm_config.ini", "Boost", "LastHotkey" HotkeyNum
-			if(ActiveHotkeys[key][3]<=10) {
-				ActiveHotkeys[key][4]:=LastHotkeyN+10
-			} else {
-				ActiveHotkeys[key][4]:=LastHotkeyN
-			}
-			break
-		}
-		;at hive
-		else if(state="Converting" && ActiveHotkeys[key][1]="At Hive" && (nowUnix()-ActiveHotkeys[key][4])>ActiveHotkeys[key][3]) {
-			HotkeyNum:=ActiveHotkeys[key][2]
-			send "{sc00" HotkeyNum+1 "}"
-			LastHotkeyN:=nowUnix()
-			IniWrite LastHotkeyN, "settings\dm_config.ini", "Boost", "LastHotkey" HotkeyNum
-			ActiveHotkeys[key][4]:=LastHotkeyN
-			break
-		}
-		;snowflake
-		else if(beesmasActive && (ActiveHotkeys[key][1]="Snowflake") && (nowUnix()-ActiveHotkeys[key][4])>ActiveHotkeys[key][3]) {
-			GetRobloxClientPos()
-			offsetY := GetYOffset()
-			;check that roblox window exists
-			if (windowWidth > 0) {
-				pBMArea := Gdip_BitmapFromScreen(windowX "|" windowY+offsetY+30 "|" windowWidth "|50")
-				;check that: science buff visible and e button not visible (buffs not obscured)
-				if ((Gdip_ImageSearch(pBMArea, bitmaps["science"]) = 1) && (Gdip_ImageSearch(pBMArea, bitmaps["e_button"]) = 0)) {
-					if (Gdip_ImageSearch(pBMArea, bitmaps["snowflake_identifier"], &pos, , 20, , , , , 7) = 1) {
-						;detect current snowflake buff amount
-						x := SubStr(pos, 1, InStr(pos, ",")-1)
-
-						(digits := Map()).Default := ""
-						Loop 10
-						{
-							n := 10-A_Index
-							if ((n = 1) || (n = 3))
-								continue
-							Gdip_ImageSearch(pBMArea, bitmaps["buffdigit" n], &list, x-32, 15, x-8, 50, 1, , 5, 5, , "`n")
-							Loop Parse list, "`n"
-								if (A_Index & 1)
-									digits[Integer(A_LoopField)] := n
-						}
-						for m,n in [1,3]
-						{
-							Gdip_ImageSearch(pBMArea, bitmaps["buffdigit" n], &list, x-32, 15, x-8, 50, 1, , 5, 5, , "`n")
-							Loop Parse list, "`n"
-							{
-								if (A_Index & 1)
-								{
-									if (((n = 1) && (digits[A_LoopField - 5] = 4)) || ((n = 3) && (digits[A_LoopField - 1] = 8)))
-										continue
-									digits[Integer(A_LoopField)] := n
-								}
-							}
-						}
-						num := ""
-						for m,n in digits
-							num .= n
-					}
-					else
-						num := 0
-
-					HotkeyNum:=ActiveHotkeys[key][2]
-					;use snowflake if detected snowflake buff is below user selected maximum (num = "" implies 100% or indeterminate)
-					if ((num != "") && (num < HotbarMax%HotkeyNum%)) {
-						send "{sc00" HotkeyNum+1 "}"
-						LastHotkeyN:=nowUnix()
-						IniWrite LastHotkeyN, "settings\dm_config.ini", "Boost", "LastHotkey" HotkeyNum
-						ActiveHotkeys[key][4]:=LastHotkeyN
-						Gdip_DisposeImage(pBMArea)
-						break
-					}
-				}
-				else
-					Gdip_DisposeImage(pBMArea)
-			}
+﻿class Hotbar {
+	static slots := []
+	static own := Map("Microconverter", "MicroConverterKey", "Whirligig", "WhirligigKey", "Enzymes", "EnzymesKey", "Glitter", "GlitterKey")
+	static Load() {
+		global MicroConverterKey, WhirligigKey, EnzymesKey, GlitterKey
+		for , variable in this.own
+			%variable% := "None"
+		this.slots := []
+		for when in ["Always", "Attacking", "Gathering", "At Hive", "GatherStart", "Snowflake"]
+			Loop 6
+				if (HotbarWhile%A_Index + 1% = when)
+					this.slots.Push({slot: A_Index + 1, when: when, wait: HotbarTime%A_Index + 1%, last: LastHotkey%A_Index + 1%})
+		Loop 6 {
+			slot := 8 - A_Index, use := HotbarWhile%slot%
+			if this.own.Has(use)
+				variable := this.own[use], %variable% := this.Key(slot)
 		}
 	}
+	static Key(slot) => "sc00" slot + 1
+	static Press() {
+		for one in this.slots {
+			if (nowUnix() - one.last <= one.wait || !this.Now(one))
+				continue
+			Send "{" this.Key(one.slot) "}"
+			one.last := nowUnix(), dm_KeepSetting("LastHotkey" one.slot, one.last)
+			if (one.when = "GatherStart" && one.wait <= 10)
+				one.last += 10
+			return
+		}
+	}
+	static Now(one) {
+		field := state = "Gathering" && (fieldOverrideReason = "None" || fieldOverrideReason = "Boost" || (fieldOverrideReason = "Quest" && QuestBoostCheck = 1))
+		switch one.when {
+			case "Always": return 1
+			case "Attacking": return state = "Attacking"
+			case "Gathering": return field
+			case "GatherStart": return field && nowUnix() - GatherStartTime < 10
+			case "At Hive": return state = "Converting"
+			case "Snowflake": return beesmasActive && this.FewSnowflakes(HotbarMax%one.slot%)
+		}
+		return 0
+	}
+	static FewSnowflakes(most) {
+		if (!dm_GamePlace() || !windowWidth)
+			return 0
+		if (!dm_FindHud() || dm_imgSearch("e_button.png", 30, "buff")[1] = 0)
+			return 0
+		if !GamePictures.Known("buffs\snowflake")
+			return A_Sec < 5 && Mod(A_Min, 5) = 0
+		return dm_Buff("snowflake") < most
+	}
 }
-
-;quest functions //todo: pending rewrite: lots of code duplication and inefficiencies!
+dm_Buff(name) {
+	static row := 0
+	dm_GamePlace(), top := dm_GameTop()
+	if (windowWidth < 300)
+		return 0
+	if (!row || row.width != windowWidth)
+		row := Shot(windowWidth, 160)
+	return BuffBar.Read(row.Take(windowX, windowY), top + 2).Get(name, 0)
+}
+dm_hotbar(*) => Hotbar.Press()

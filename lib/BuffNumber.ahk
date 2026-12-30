@@ -1,11 +1,4 @@
-﻿/*
-Reads the number on a buff icon, such as x4 on Haste. The icons are 38 pixels wide and high; the number is compared pixel by pixel
-with how the game draws it since December 2026: o = white of the digit, # = black edge around it, . = either.
-Written for Diablo Macro on 2026-12-24. Licensed under GPL-3.0, see LICENSE.md.
-*/
-
-; places in the 10x14 pixels of one digit that are white and black. 10 stands for the 0 of x10
-BuffDigits()
+﻿BuffDigits()
 {
 	static edges := 0, digits := Map(
 		2, "..#####.../.##.oo.##./#.oooooo##/.oo.##.o.#/##.#.##o.#/....##.o.#/...##.oo#./.##.oo.##./.#.oo.##../##oo##..../#.o#######/#ooooooo.#/#oooooooo#/##########",
@@ -30,8 +23,6 @@ BuffDigits()
 	}
 	return edges
 }
-
-; how well the brightness of 10x14 pixels fits a digit, 0 to 1
 MatchBuffDigit(pixels, n)
 {
 	digit := BuffDigits()[n], hits := 0
@@ -41,8 +32,6 @@ MatchBuffDigit(pixels, n)
 		hits += (pixels[i] <= 120)
 	return hits / (digit.white.Length + digit.black.Length)
 }
-
-; the digit that fits best, 0 if none does
 FindBuffDigit(pixels)
 {
 	best := 0.9, found := 0

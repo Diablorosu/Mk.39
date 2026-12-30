@@ -1,10 +1,6 @@
-﻿; Diablo Macro - finds the box that asks how much food a bee gets. Used by the macro (dm_Feed) and the Bitterberry Auto-Feeder
-; Copyright (C) 2026 D. New code, not part of Natro Macro. Licensed under the GNU GPL v3 or later, see LICENSE.md.
-; the box "How many ... will you feed to ... Bee?" in the middle of the game: x is the left side of its green Feed button and y the middle, on the screen.
-; By its colours, because Roblox now draws the word Feed too differently from bitmaps["feed"]
-dm_FeedBox(&x, &y)
+﻿dm_FeedBox(&x, &y)
 {
-	if !GetRobloxClientPos()
+	if !dm_GamePlace()
 		return 0
 	left := windowX+windowWidth//2-300, top := windowY+windowHeight//2-250
 	pBMScreen := Gdip_BitmapFromScreen(left "|" top "|600|500")
@@ -13,7 +9,6 @@ dm_FeedBox(&x, &y)
 	Gdip_DisposeImage(pBMScreen)
 	return found
 }
-; a green button with a red one (Cancel) below it, both on light blue
 dm_FeedBoxIn(pBitmap, &x, &y)
 {
 	x := y := 0, Gdip_GetImageDimensions(pBitmap, &w, &h)
@@ -37,7 +32,7 @@ dm_FeedBoxIn(pBitmap, &x, &y)
 				green := gap := 0
 			if (red >= 7)
 			{
-				Loop 10 ; the light blue to the left of the button
+				Loop 10
 					if ((col >= 3*A_Index) && (Color(col-3*A_Index, last) = "blue"))
 					{
 						x := col, y := last-3*(green-1)//2
@@ -49,7 +44,6 @@ dm_FeedBoxIn(pBitmap, &x, &y)
 	}
 	Gdip_UnlockBits(pBitmap, &data)
 	return x ? 1 : 0
-
 	Color(px, py)
 	{
 		c := NumGet(scan, py*stride + 4*px, "UInt"), r := (c >> 16) & 0xFF, g := (c >> 8) & 0xFF, b := c & 0xFF

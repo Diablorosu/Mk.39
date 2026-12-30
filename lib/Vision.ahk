@@ -1,16 +1,9 @@
-﻿; Mk.39 Macro - sees tokens, petals, blooms, spikes and star spots with a small model that runs on this PC
-; Copyright (C) 2026 D. New code, not part of Natro Macro or Revolution Macro. Licensed under the GNU GPL v3 or later, see LICENSE.md.
-; Nothing is sent anywhere: the engine is the machine code below (C source: lib\src\vision.c), the model is lib\data\vision.bin.
-class dm_Vision
+﻿class dm_Vision
 {
 	static kinds := ["token", "petal", "bloom", "mark", "leaf", "spike", "star"]
-	; the camera of the macro: looks 23 degrees down from 6.41 tiles above the ground, measured in the flower rows of 8 pictures.
-	; ahead: how far in front of the camera the character stands, in tiles
 	static height := 6.41, pitch := 0.401426, ahead := 12.4
 	static model := 0, code := 0, work := 0, found := Buffer(200*24), took := 0
 	static ground := Buffer(180*105), before := Buffer(180*105)
-
-	; 1 when it can be used: 64-bit AutoHotkey and the model file
 	static Ready(file := "lib\data\vision.bin")
 	{
 		if this.model
@@ -28,8 +21,6 @@ class dm_Vision
 			return 0
 		return 1
 	}
-	; what is in a picture of the game: an array of {kind, sure (0 to 1), x, y, w, h (pixels), right, ahead, up (tiles from the
-	; character's feet), wide (tiles)}. least: how sure it must be
 	static Look(pBM, least := 0.3)
 	{
 		list := [], start := A_TickCount
@@ -45,8 +36,8 @@ class dm_Vision
 			p := this.found.Ptr + (A_Index-1)*24
 			t := {kind: this.kinds[Round(NumGet(p, 0, "Float"))+1], sure: 1/(1+Exp(-NumGet(p, 4, "Float"))), x: NumGet(p, 8, "Float")*8*sx, y: NumGet(p, 12, "Float")*8*sy
 				, w: 16*Exp(Min(4, NumGet(p, 16, "Float")))*sx, h: 16*Exp(Min(4, NumGet(p, 20, "Float")))*sy}
-			part := (t.kind = "spike") ? 0.15 : 0.4 ; spikes may lie half over each other
-			for other in list ; the same thing found twice
+			part := (t.kind = "spike") ? 0.15 : 0.4
+			for other in list
 				if (other.kind = t.kind && Abs(other.x - t.x) < part*Max(t.w, other.w) && Abs(other.y - t.y) < part*Max(t.h, other.h))
 				{
 					if (t.sure > other.sure)
@@ -61,8 +52,6 @@ class dm_Vision
 		this.took := A_TickCount - start
 		return list
 	}
-	; how far the character went since the kept picture of the ground, from the flowers: the keys alone don't tell when a wall stops it.
-	; right, ahead: the expected way, becomes the one that was found. Returns 1 when that is clear. Keep the picture with KeepGround()
 	static Moved(pBM, &right, &ahead, compare := 1)
 	{
 		Gdip_GetImageDimensions(pBM, &w, &h)
@@ -77,22 +66,20 @@ class dm_Vision
 		return clear
 	}
 	static KeepGround() => (last := this.before, this.before := this.ground, this.ground := last)
-	; from the picture to the field
 	static Place(t, w, h)
 	{
 		f := 0.714*h, down := this.pitch + ATan((t.y - h/2)/f)
-		if (t.kind = "petal") ; in the air: a petal is about 1.9 tiles long, which tells how far away it is
+		if (t.kind = "petal")
 		{
 			far := 1.9*f/Max(t.w, t.h), low := (t.y - h/2)/f*far
 			t.ahead := far*Cos(this.pitch) - low*Sin(this.pitch) - this.ahead, t.up := this.height - far*Sin(this.pitch) - low*Cos(this.pitch)
-			; one that seems to be under the ground is nearer than its size says
 			if (t.up < 0.2)
 				far := (this.height - 0.2)/Sin(Max(0.05, down))*Cos(down - this.pitch), t.ahead := (this.height - 0.2)/Tan(Max(0.05, down)) - this.ahead, t.up := 0.2
 		}
-		else ; on the ground, or floating a little above it
+		else
 		{
 			t.up := (t.kind = "spike" || t.kind = "star") ? 0 : 0.6
-			if (down < 0.05) ; above the horizon
+			if (down < 0.05)
 				down := 0.05
 			far := (this.height - t.up)/Sin(down)*Cos(down - this.pitch), t.ahead := (this.height - t.up)/Tan(down) - this.ahead
 		}
@@ -109,7 +96,7 @@ class dm_Vision
 		DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", &size := 0, "Ptr", 0, "Ptr", 0)
 		p := DllCall("VirtualAlloc", "Ptr", 0, "UPtr", size, "UInt", 0x3000, "UInt", 0x04, "Ptr")
 		DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", p, "UInt*", &size, "Ptr", 0, "Ptr", 0)
-		DllCall("VirtualProtect", "Ptr", p, "UPtr", size, "UInt", 0x20, "UInt*", &old := 0) ; run only, no longer writable
+		DllCall("VirtualProtect", "Ptr", p, "UPtr", size, "UInt", 0x20, "UInt*", &old := 0)
 		return p
 	}
 }

@@ -1,24 +1,9 @@
-﻿/*
-Diablo Macro - the quests of the quest log: those of Beesmas, the winter event, and all others
-Written for Diablo Macro on 2026-12-25. Licensed under GPL-3.0, see LICENSE.md.
-
-Beesmas quests have a red page with a green title in the quest log, so all of them are found, whatever they are called. All other quests that
-aren't the repeatable ones of Polar Bear, Black Bear, Bucko Bee, Riley Bee, Brown Bear or Honey Bee are done in the same way ("Other quests").
-Their steps are read as text (quest_log.ahk): the macro gathers the pollen, items and goo they ask for, defeats the bugs, uses the machines
-(quest_steps.ahk), and hands a quest in when all of its steps are done. After a Beesmas quest it switches the machine of this quest on,
-uses it once and reports whether it works.
-Steps the macro can't do on purpose (hive combos, stickers ...) are listed as such; they still count when they happen.
-BeesmasQuests holds the quests of both kinds, BeesmasQuest is the one that is being done.
-*/
-
-; how much a step asks for: "Collect 2,500 White Pollen" -> 2500. Items take far longer than pollen, one counts as 50,000
-dm_BeesmasAmount(text)
+﻿dm_BeesmasAmount(text)
 {
 	if !RegExMatch(text, "\d[\dO.,]*", &m)
 		return 1e12
 	return RegExReplace(StrReplace(m[], "O", "0"), "\D") * (InStr(text, "Pollen") || InStr(text, "Goo") ? 1 : 50000)
 }
-; does a Beesmas quest still ask for petals?
 dm_BeesmasPetals()
 {
 	for quest in dm_LogActive()
@@ -27,7 +12,6 @@ dm_BeesmasPetals()
 				return 1
 	return 0
 }
-; the machine a quest unlocks, by its title: [name in the settings, name in the status, function], or 0
 dm_BeesmasMachine(letters)
 {
 	static machines := ["feast", "Feast", "Beesmas Feast", dm_Feast, "snowmachine", "SnowMachine", "Snow Machine", dm_SnowMachine, "stocking", "Stockings", "Stockings", dm_Stockings
@@ -39,7 +23,6 @@ dm_BeesmasMachine(letters)
 			return [machines[4*A_Index-2], machines[4*A_Index-1], machines[4*A_Index]]
 	return 0
 }
-; who has given the quest: "Polar Bear's Beesmas Feast" -> "Polar". Bee Bear's quests have no name in the title ("Beesmas Begins"), "" is for the others
 dm_BeesmasGiver(quest)
 {
 	static givers := Map("Polar", "poiarbear", "Bucko", "buckobee", "Riley", "riiey?bee", "Black", "biackbear", "Brown", "brownbear", "Honey", "honey?bee", "Bee", "beebear"
@@ -48,7 +31,7 @@ dm_BeesmasGiver(quest)
 	for giver, start in givers
 		if RegExMatch(quest.letters, "^i?" start)
 			return giver
-	for step in quest.steps ; "... Sticker to give to Onett."
+	for step in quest.steps
 		for giver, start in givers
 			if RegExMatch(dm_Letters(step.text), "giveto" start)
 				return giver
@@ -61,9 +44,7 @@ dm_BeesmasReady(quest)
 			return 0
 	return quest.steps.Length > 0
 }
-; who has given a quest of the log, Beesmas or not
 dm_GiverOf(quest) => quest.beesmas ? dm_BeesmasGiver(quest) : dm_QuestGiver(quest)
-; the quests of both kinds that are switched on, in the order of the Priority page
 dm_LogActive()
 {
 	list := []
@@ -73,7 +54,6 @@ dm_LogActive()
 	return list
 }
 dm_LogQuestProg() => dm_BeesmasQuestProg()
-; the whole log was read: keeps its quests for the list, also those that are switched off
 dm_LogKeep()
 {
 	global BeesmasQuests := [], BeesmasScanned := nowUnix()
@@ -82,7 +62,6 @@ dm_LogKeep()
 			BeesmasQuests.Push(quest)
 	dm_LogTexts()
 }
-; the quests with their steps and what the macro does for them, as text for the pages, Discord and the next start
 dm_LogTexts()
 {
 	global BeesmasQuestProgress, LogQuestProgress
@@ -99,7 +78,6 @@ dm_LogTexts()
 	if (texts[0] != LogQuestProgress)
 		IniWrite LogQuestProgress := texts[0], "settings\dm_config.ini", "Quests", "LogQuestProgress"
 }
-; reads the quests and chooses where to gather for them
 dm_BeesmasQuestProg()
 {
 	global QuestGatherField := "None", QuestGatherFieldSlot := 0, BeesmasQuestComplete := 1, LogQuestComplete := 1, BeesmasQuests, BeesmasQuest, BeesmasScanned
@@ -112,7 +90,7 @@ dm_BeesmasQuestProg()
 		dm_setStatus("Error", "The quests of the quest log need the text recognition of Windows: " dm_Ocr.Error)
 		return
 	}
-	if (BeesmasQuest != "" && (nowUnix()-BeesmasScanned < 900 || (BeesmasScanned && !HiveConfirmed))) ; only the quest that is being done. In a field always
+	if (BeesmasQuest != "" && (nowUnix()-BeesmasScanned < 900 || (BeesmasScanned && !HiveConfirmed)))
 	{
 		quest := dm_LogFind((q) => dm_IsLogQuest(q) && q.letters = BeesmasQuest)
 		if IsObject(quest)
@@ -128,11 +106,11 @@ dm_BeesmasQuestProg()
 			dm_LogKeep()
 	}
 	BeesmasQuest := "", smallest := 0
-	for quest in dm_LogActive() ; the highest on the Priority page that has something to gather
-		if !dm_QuestAside(dm_BeesmasKey(quest)) ; it made no progress: the next one
+	for quest in dm_LogActive()
+		if !dm_QuestAside(dm_BeesmasKey(quest))
 			for i, step in quest.steps
 				if (!step.done && (plan := dm_BeesmasStep(step.text)).do = "gather"
-					&& (QuestGatherField = "None" || (BeesmasQuest = quest.letters && dm_BeesmasAmount(step.text) < smallest))) ; its shortest step first
+					&& (QuestGatherField = "None" || (BeesmasQuest = quest.letters && dm_BeesmasAmount(step.text) < smallest)))
 					smallest := dm_BeesmasAmount(step.text), QuestGatherField := SameField(quest, plan), QuestGatherFieldSlot := i, BeesmasQuest := quest.letters, BeesmasQuestComplete := LogQuestComplete := 0
 	for quest in BeesmasQuests
 		if (quest.letters = BeesmasQuest)
@@ -144,8 +122,6 @@ dm_BeesmasQuestProg()
 				fills.Push(dm_StepFill(step))
 		}
 	dm_LogTexts()
-
-	; for a colour: the field that another open step of this quest names, when that has the colour too. So both steps are done at once
 	SameField(quest, plan)
 	{
 		if plan.HasOwnProp("fields")
@@ -157,7 +133,6 @@ dm_BeesmasQuestProg()
 		return plan.what
 	}
 }
-; the turn of these quests: hands in, asks for new ones, uses machines, defeats bugs. The field to gather in is left in QuestGatherField
 dm_BeesmasQuest()
 {
 	global
@@ -172,7 +147,7 @@ dm_BeesmasQuest()
 		if (!dm_BeesmasReady(quest) || (handIn.Has(quest.letters) && nowUnix()-handIn[quest.letters] < 3600))
 			continue
 		handIn[quest.letters] := nowUnix()
-		if ((giver := dm_GiverOf(quest)) && paths["gtq"].Has(StrLower(giver)))
+		if ((giver := dm_GiverOf(quest)) && (Machines.Places.Has(StrLower(giver)) || paths["gtq"].Has(giver)))
 			dm_BeesmasHandIn(quest, giver)
 		else
 			dm_setStatus("Warning", "Quest finished: " quest.title "`nThe macro doesn't know the way to its giver, please hand it in")
@@ -189,7 +164,6 @@ dm_BeesmasQuest()
 		if (dm_NightInterrupt() || dm_MondoInterrupt())
 			return
 	}
-	; bugs: the bug run looks at the settings of Polar Bear's quests, so they are set for one run
 	wanted := Map()
 	for quest in dm_LogActive()
 		for step in quest.steps
@@ -230,28 +204,27 @@ dm_BeesmasHandIn(quest, giver)
 	if (quest.beesmas && (machine := dm_BeesmasMachine(quest.letters)))
 		dm_BeesmasTest(machine)
 }
-; switches a Beesmas machine on, uses it once and says whether that worked
 dm_BeesmasTest(machine)
 {
 	global
 	local name := machine[1], label := machine[2], use := machine[3], works, before
-	EnableBeesmasTime := nowUnix() + 30*86400 ; also when the web page behind this can't be reached after a restart
+	EnableBeesmasTime := nowUnix() + 30*86400
 	IniWrite EnableBeesmasTime, "settings\dm_config.ini", "Settings", "EnableBeesmasTime"
 	if !beesmasActive
 		dm_EnableBeesmas(1)
 	before := %name%Check, %name%Check := 1, Last%name% := 0, LastCollected := ""
-	try MainGui[name "Check"].Value := 1
+	Desk.Show(name "Check")
 	dm_setStatus("Testing", label)
-	if (name = "Wreath") ; its path starts at the hive
+	if (name = "Wreath")
 		dm_Reset()
 	use()
 	works := InStr(LastCollected, label) ? 1 : 0
 	if (works || before)
 		IniWrite 1, "settings\dm_config.ini", "Collect", name "Check"
-	else ; not used: try again with the next quest or after a restart
+	else
 	{
 		%name%Check := 0
-		try MainGui[name "Check"].Value := 0
+		Desk.Show(name "Check")
 	}
 	dm_setStatus(works ? "Tested" : "Warning", label (works ? " works, and is used from now on" : " couldn't be used after its quest"))
 	dm_BeesmasNote(label (works ? " works" : " couldn't be used"))
@@ -261,9 +234,6 @@ dm_BeesmasNote(text)
 {
 	dm_AppendFile("settings\diagnostics\quests\beesmas.txt", FormatTime(, "yyyy-MM-dd HH:mm:ss") "  " text "`n")
 }
-; Gummy Bear is left out: each visit costs a gumdrop, and he throws visitors without a Gummy Mask or Gummy Boots out instead of talking to them.
-; The way to him exists (paths\gtq-gummy.ahk) and is used to hand a quest of his in
-; goes to the quest givers it knows the way to for their Beesmas quest, each at most every 12 hours. Bee Bear has several, one after another: every 3 hours
 dm_BeesmasVisit()
 {
 	global BeesmasScanned, BeesmasVisits, HoneyQuestCheck
@@ -276,21 +246,20 @@ dm_BeesmasVisit()
 		pause := (giver = "Bee") ? 10800 : 43200
 		if (seen.Has(giver) && nowUnix()-seen[giver] < pause)
 			continue
-		for quest in BeesmasQuests ; one at a time from each
+		for quest in BeesmasQuests
 			if (quest.beesmas && dm_BeesmasGiver(quest) = giver)
 				continue 2
 		if (dm_NightInterrupt() || dm_MondoInterrupt())
 			return
 		dm_updateAction("Quest")
-		seen[giver] := dm_VisitGiver(giver) ? nowUnix() : nowUnix()-pause+7200 ; not reached: again in 2 hours
+		seen[giver] := dm_VisitGiver(giver) ? nowUnix() : nowUnix()-pause+7200
 		BeesmasScanned := 0, BeesmasVisits := ""
 		for name, time in seen
 			BeesmasVisits .= (BeesmasVisits = "" ? "" : ",") name ":" time
 		IniWrite BeesmasVisits, "settings\dm_config.ini", "Quests", "BeesmasVisits"
-		return ; one per turn, the rest of the macro goes on in between
+		return
 	}
 }
-; for the queue: what these quests are waiting for, apart from gathering
 dm_BeesmasQueue()
 {
 	list := []
@@ -308,7 +277,6 @@ dm_BeesmasQueue()
 	}
 	return list
 }
-; the buttons on the Quests and Priority pages: every step, and what the macro does for it
 dm_BeesmasList(*)
 {
 	text := ""
@@ -319,7 +287,6 @@ dm_BeesmasList(*)
 		text := "No quest has been read yet.`n`nTick at least one quest and start the macro. It reads them from the quest log."
 	dm_ShowText("Quests and their objectives", text)
 }
-; a long text in a window of its own, in the colours of the macro
 dm_ShowText(title, text)
 {
 	static g := 0
@@ -331,5 +298,5 @@ dm_ShowText(title, text)
 	c := g.Add("Edit", "w560 h420 ReadOnly Multi -E0x200 Background" UiTheme.Colors["Field"], StrReplace(text, "`n", "`r`n"))
 	try UiGui_NativeTheme(c)
 	g.OnEvent("Escape", (*) => g.Destroy())
-	g.Show(), SendMessage(0xB1, 0, 0, c) ; nothing selected
+	g.Show(), SendMessage(0xB1, 0, 0, c)
 }

@@ -1,8 +1,5 @@
-﻿; A text about this computer and the macro, to send to someone who helps.
-#Include "%A_LineFile%\..\RobloxInstall.ahk"
-
+﻿#Include "%A_LineFile%\..\RobloxInstall.ahk"
 class DebugReport {
-	; mark: the name of this version; pc: false leaves the computer out; more: [[true when it is wrong, what is wrong], ...] from other parts
 	static Make(mark, pc := true, more := []) {
 		text := "Mk.39 Macro report`n"
 		if pc
@@ -16,7 +13,6 @@ class DebugReport {
 		return "``````md`n" text "`n``````"
 	}
 	static Line(name, value) => (value = "") ? "" : "`n- " name ": " value
-	; without the name of the user in it
 	static Private(path) => Trim(StrReplace(StrReplace(StrReplace(path, EnvGet("USERPROFILE"), "%USERPROFILE%"), '"'), "%1"))
 	static Registry(key, name) {
 		try return Trim(RegRead(key, name))
@@ -24,7 +20,7 @@ class DebugReport {
 	}
 	static Windows() {
 		name := this.Registry("HKLM\SOFTWARE\Microsoft\Windows NT\CurrentVersion", "ProductName"), build := StrSplit(A_OSVersion, ".")
-		if (build.Length > 2 && build[3] >= 22000) ; Windows 11 still calls itself 10 there
+		if (build.Length > 2 && build[3] >= 22000)
 			name := StrReplace(name, "Windows 10", "Windows 11")
 		return name " (" A_OSVersion ", " (A_Is64bitOS ? 64 : 32) " bits)"
 	}
@@ -44,7 +40,6 @@ class DebugReport {
 				text .= "`n- " check[2]
 		return text || "`n- nothing"
 	}
-	; the last ten lines about something that went wrong
 	static Failures(path) {
 		if !FileExist(path)
 			return "`n- there is no log"

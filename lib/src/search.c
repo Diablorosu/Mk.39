@@ -1,4 +1,4 @@
-/* Diablo Macro image search. Copyright (C) 2026 D. GNU GPL v3 or later.
+/* Diablo Macro image search.
    Finds a small picture (needle) in a big one (haystack), both 32 bits per pixel, blue first.
    A needle pixel with alpha 0 matches anything; the others match when each colour differs by at most v.
    Returns 0 and the position, or -4001. dir 1-8 is the search order, see lib\Gdip_ImageSearch.ahk.

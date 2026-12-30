@@ -1,14 +1,8 @@
-﻿; The macro's settings: one file with parts, [Gather] for example, and lines Name=value.
-#Include "%A_LineFile%\..\SettingDefaults.ahk"
-
-; One settings file. parts: Map of part -> Map of name -> value, holding what is in use now
+﻿#Include "%A_LineFile%\..\SettingDefaults.ahk"
 class SettingFile {
-	; path: the file; parts: the defaults, which also say what belongs in it; keep: a pattern for other lines that must survive, with their part
 	__New(path, parts, keep := "") {
 		this.path := path, this.parts := parts, this.keep := keep, this.extra := Map()
 	}
-
-	; reads the file over the defaults and writes it back, so that new settings are in it too. fix(this) may correct values in between
 	Open(fix := 0) {
 		SettingFile.Protect(this.path)
 		if FileExist(this.path)
@@ -18,7 +12,6 @@ class SettingFile {
 		this.Save()
 		return this
 	}
-
 	Read() {
 		here := ""
 		for line in StrSplit(FileRead(this.path), "`n", "`r `t") {
@@ -28,8 +21,6 @@ class SettingFile {
 				this.Take(here, SubStr(line, 1, at - 1), SubStr(line, at + 1), line)
 		}
 	}
-
-	; a setting that moved to another part in a later Mark is still found, by its name
 	Take(here, name, value, line) {
 		part := (this.parts.Has(here) && this.parts[here].Has(name)) ? here : this.PartOf(name)
 		if part
@@ -37,24 +28,19 @@ class SettingFile {
 		else if (this.keep && line ~= this.keep)
 			this.extra[here] := this.extra.Get(here, "") line "`r`n"
 	}
-
 	PartOf(name) {
 		for part, values in this.parts
 			if values.Has(name)
 				return part
 		return ""
 	}
-
 	Get(name) => this.parts[this.PartOf(name)][name]
 	Set(name, value) => this.parts[this.PartOf(name)][name] := value
-
-	; changes one setting here and in the file
 	Store(name, value) {
 		part := this.PartOf(name)
 		this.parts[part][name] := value
 		IniWrite(value, this.path, part, name)
 	}
-
 	Save() {
 		text := ""
 		for part, values in this.parts {
@@ -65,11 +51,7 @@ class SettingFile {
 		}
 		SettingFile.WriteSafely(this.path, text)
 	}
-
-	; whole numbers become numbers, everything else stays text
 	static Value(text) => IsInteger(text) ? Integer(text) : text
-
-	; makes the parts from the text in SettingDefaults.ahk
 	static Defaults(text) {
 		parts := Map(), parts.CaseSense := false
 		for line in StrSplit(text, "`n", "`r `t") {
@@ -88,10 +70,6 @@ class SettingFile {
 		}
 		return parts
 	}
-
-	; ---- care for the file ----
-
-	; before reading: a good file is copied to settings\backup, a damaged one (empty or with zeros, as after a power cut) is replaced by that copy
 	static Protect(path) {
 		if !FileExist(path)
 			return
@@ -105,13 +83,10 @@ class SettingFile {
 				DirCreate(folder "\backup"), FileCopy(path, spare, true)
 		}
 	}
-
 	static Sound(path) {
 		data := FileRead(path, "RAW")
 		return data.Size > 0 && !DllCall("msvcrt\memchr", "Ptr", data, "Int", 0, "Ptr", data.Size, "CDecl Ptr")
 	}
-
-	; first writes a new file beside it, then swaps them: a crash or a full disk leaves the old one as it was
 	static WriteSafely(path, text) {
 		beside := path ".new", complete := false
 		try {
@@ -122,15 +97,12 @@ class SettingFile {
 			else
 				FileDelete(beside)
 		} catch {
-			if (complete || !FileExist(path)) ; the old file can't be swapped, for example because it is open somewhere
+			if (complete || !FileExist(path))
 				(file := FileOpen(path, "w-d")).Write(text), file.Close()
 		}
 	}
 }
-
-; The three files of the macro. After Settings.Open(patterns): Settings.main, Settings.fields and Settings.planters
 class Settings {
-	; patterns: the names of the gather patterns there are
 	static Open(patterns, folder := A_WorkingDir "\settings") {
 		this.main := SettingFile(folder "\dm_config.ini", SettingFile.Defaults(SettingDefaults())
 			, "^(PlanterPlaced[1-3]|PlanterPending|Where\w+)=.")
@@ -140,8 +112,6 @@ class Settings {
 		this.fields.Open(BlueFlowerPattern)
 		this.CheckGathering(patterns)
 		this.planters.Open()
-
-		; until 1.27.5 Blue Flower came with a pattern that walks out of the field. Whoever still has that gets the new one
 		BlueFlowerPattern(file) {
 			field := file.parts["Blue Flower"]
 			if (field["pattern"] = "CornerXSnake" && field["sprinkler"] = "Center" && !field["drift"])
@@ -149,16 +119,12 @@ class Settings {
 					field[name] := value
 		}
 	}
-
-	; settings that didn't exist before Mark XXIII take over what their forerunners said
 	static CarryOver(file) {
 		if (file.Get("LogQuestCheck") = "")
 			file.Set("LogQuestCheck", file.Get("BeesmasQuestCheck"))
 		if (file.Get("QuestStuckMins") = "")
 			file.Set("QuestStuckMins", file.Get("QuestTries") ? 10 : 0)
 	}
-
-	; settings can come from another Mark, with fields or patterns that aren't here
 	static CheckGathering(patterns) {
 		known := Map(), known.CaseSense := false
 		for name in patterns
@@ -173,7 +139,6 @@ class Settings {
 			this.main.Set("FieldPattern" A_Index, known.Has(pattern) ? pattern : this.standard[field]["pattern"])
 		}
 	}
-
 	static FieldParts() {
 		static columns := ["pattern", "size", "width", "camera", "turns", "sprinkler", "distance", "invertLR"]
 		parts := Map(), parts.CaseSense := false
@@ -185,7 +150,6 @@ class Settings {
 		}
 		return parts
 	}
-
 	static PlanterParts() {
 		parts := Map("General", Map("MHarvestInterval", "2 hours"))
 		Loop 3 {
