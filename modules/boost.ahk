@@ -248,7 +248,7 @@ dm_toBooster(which) {
 		dm_Reset(0)
 		dm_setStatus("Traveling", ((which = "mountain") ? "Mountain Top Booster" : StrTitle(which) " Field Booster") (A_Index = 2 ? " (Attempt 2)" : ""))
 		(which = "coconut") ? dm_gotoCollect("coconutdis") : dm_gotoBooster(which)
-		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0)
+		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign())
 			break
 		if dm_ClaimBlocked(claim)
 			return

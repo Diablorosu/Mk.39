@@ -2,7 +2,7 @@
 dm_WrongSign() {
 	for look in [[3, 1], [2, 0]] {
 		text := dm_SignText(, look*)
-		if (text ~= "i)open\s?sh[o0]p|trade\s?req|make\s?h[o0]ney")
+		if (text ~= "i)open\s?sh[o0]p|trade\s?req|make\s?h[o0]ney|generate|amulet|purchase|ticket|talk\s?to")
 			return (dm_setStatus("Detected", "This is another sign: " text), 1)
 		if (StrLen(text) > 5)
 			break

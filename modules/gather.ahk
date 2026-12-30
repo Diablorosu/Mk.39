@@ -168,7 +168,7 @@ dm_GatherHome(reason) {
 	DisconnectCheck()
 	if !there
 		return
-	dm_findHiveSlot()
+	dm_HomeMisses(FieldName, dm_findHiveSlot())
 	if (HiveConfirmed && BeesmasActive && (reason = "" || InStr(reason, "Backpack")))
 		dm_Wreath()
 }

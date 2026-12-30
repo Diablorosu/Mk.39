@@ -14,10 +14,16 @@ dm_OwnWay(kind, place) => (kind = "gtf") ? Flight.Way(place) : (kind = "gtp") ? 
 dm_gotoCollect(place, arrive := 1) {
 	note := dm_GoTo("gtc", place, arrive)
 	if (arrive && !youDied && !(place ~= "i)^(commando|tunnelbear|gluedis|samovar|dapper|coconutdis)$|portal|fight|shop"))
-		(dm_imgSearch("e_button.png", 30, "high")[1] = 0 || dm_SignRed()) || (dm_KeepPicture("arrived " place), dm_StepCloser([[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey], [3, RightKey]]))
+		dm_LookAround(place)
 	return note
 }
-dm_gotoBooster(place) => dm_GoTo("gtb", place)
+dm_gotoBooster(place) {
+	note := dm_GoTo("gtb", place)
+	if !youDied
+		dm_LookAround("booster " place)
+	return note
+}
+dm_LookAround(place) => (dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser([[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
 dm_gotoPlanter(field, arrive := 1) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive))
 dm_gotoField(field, way := "") {
 	dm_WaitForBees(field)
@@ -29,10 +35,16 @@ dm_gotoField(field, way := "") {
 	dm_setStatus("Traveling", field)
 	dm_GoTo("gtf", field)
 }
+dm_HomeMisses(field, found?) {
+	n := IniRead("settings\planter_places.ini", "Home", field, 0)
+	if IsSet(found)
+		IniWrite(n := found ? 0 : n + 1, "settings\planter_places.ini", "Home", field)
+	return n
+}
 dm_walkFrom(field, path := "") {
 	global HiveConfirmed
 	act := BlockedCheck && (path || dm_FileWay("wf", field)) != ""
-	if ((path := path || dm_FileWay("wf", field) || dm_OwnWay("wf", field)) = "")
+	if (path = "" && dm_HomeMisses(field) > 1) || ((path := path || dm_FileWay("wf", field) || dm_OwnWay("wf", field)) = "")
 		return HiveConfirmed := 0
 	dm_setShiftLock(0)
 	bag := dm_BagPercent()
@@ -54,7 +66,7 @@ dm_walkFrom(field, path := "") {
 dm_StepCloser(steps) {
 	found := dm_imgSearch("e_button.png", 30, "high")
 	for step in steps {
-		if (found[1] = 0 || dm_SignRed())
+		if ((found[1] = 0 && !dm_WrongSign()) || dm_SignRed())
 			break
 		dm_WalkAll(dm_Walk(step*), 20)
 		Sleep 300
