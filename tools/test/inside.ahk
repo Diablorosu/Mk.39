@@ -14,7 +14,7 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestWays(), TestMark(), TestMemory()
+	TestNames(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn()
 }
 TestNames() {
 	; every name the loader has never seen a value for has to have one by now: a setting. The rest are slips of the pen
@@ -112,6 +112,94 @@ TestMemory() {
 		} else
 			bad .= " " key " (no picture)"
 	TestSay(bad = "", "memory match: " count " prize pictures told apart", bad)
+}
+TestStride() {
+	wrong := ""
+	for speed, own in Map("28", [28, 1], "33.6", [33.6, 1], "33.35", [29, 1.15], "33.4", [29, 1.15], "33", [30, 1.1], "35.4", [28, 1.265])
+		if ((split := Stride.Split(speed)).bare != own[1] || split.gear != own[2])
+			wrong .= " " speed " is taken for " split.bare " x " split.gear
+	TestSay(wrong = "", "stride: speeds split", wrong)
+	; walks with a look that takes 12 ms: how far a character goes while the key is down, against what was asked. Haste comes on halfway
+	for haste in [0, 1] {
+		apart := most := 0
+		Loop 40 {
+			tiles := Random(1.0, 6.0), from := Stride.Clock(), rise := haste ? tiles * 4 / 40 * 500 : 1e9
+			Stride.Go(tiles, Look), time := Stride.Clock() - from
+			went := (40 * Min(time, rise) + 80 * Max(0, time - rise)) / 4000
+			apart += went - tiles, most := Max(most, Abs(went - tiles))
+		}
+		TestSay(Abs(apart / 40) < 0.06, "stride" (haste ? " with haste coming on" : "") ": " Round(apart / 40, 3) " tiles too far on average, at most " Round(most, 2))
+	}
+	Look() {
+		asked := Stride.Clock()
+		while (Stride.Clock() - asked < 12)
+			continue
+		return (Stride.Clock() - from > rise) ? 80 : 40
+	}
+}
+; A field with a sprinkler at 0, 0: keys move the character, the light is where the camera would show it
+class PretendField extends Sprinklers {
+	static Begin(x, y, speed, hidden := 0) => (this.missed := 0, this.x := x, this.y := y, this.speed := speed, this.hidden := hidden, this.view := 0, this.turns := 0, this.keys := Map(), this.at := A_TickCount)
+	static Go() {
+		time := (A_TickCount - this.at) / 1000, this.at := A_TickCount
+		right := this.keys.Has(RightKey) - this.keys.Has(LeftKey), ahead := this.keys.Has(FwdKey) - this.keys.Has(BackKey), long := Sqrt(right ** 2 + ahead ** 2)
+		if long
+			turn := this.view * 0.785398, right *= this.speed * time / long, ahead *= this.speed * time / long
+				, this.x += right * Cos(turn) + ahead * Sin(turn), this.y += ahead * Cos(turn) - right * Sin(turn)
+	}
+	static Hold(held, key, down) => (this.Go(), down ? this.keys[key] := held[key] := 1 : held.Has(key) && (held.Delete(key), this.keys.Delete(key)))
+	static Turn(steps) => (this.Go(), this.view := Mod(this.view + steps + 8, 8), this.turns++)
+	static Nearest(&x := 0, &y := 0) {
+		global windowWidth := 1920, windowHeight := 1017
+		Sleep 15
+		this.Go(), turn := this.view * 0.785398, right := -this.x * Cos(turn) + this.y * Sin(turn), ahead := -this.y * Cos(turn) - this.x * Sin(turn)
+		far := (ahead + 12.4) * Cos(0.4014) + 5.26 * Sin(0.4014), low := 5.26 * Cos(0.4014) - (ahead + 12.4) * Sin(0.4014)
+		if (this.hidden || far < 0.5)
+			return 0
+		x := windowWidth / 2 + right / far * 0.714 * windowHeight, y := windowHeight / 2 + low / far * 0.714 * windowHeight
+		return x > 0 && x < windowWidth && y > 75 && y < windowHeight * 0.95
+	}
+}
+TestReturn() {
+	global DisableToolUse
+	before := DisableToolUse, DisableToolUse := 1, wrong := "", count := 0, slowest := 0
+	for speed in [7, 12, 20]
+		for spot in [[3, 2], [-6, 5], [0, 9], [10, -9], [0, 14], [-12, 11], [15, 0], [2, -16]] {
+			PretendField.Begin(spot[1], spot[2], speed), began := A_TickCount, PretendField.Return(), PretendField.Go()
+			left := Sqrt(PretendField.x ** 2 + PretendField.y ** 2), count++, slowest := Max(slowest, A_TickCount - began)
+			if (left > 1.8 || PretendField.view || PretendField.keys.Count)
+				wrong .= " from " spot[1] "," spot[2] " at " speed ": " Round(left, 1) " away, camera " PretendField.view ";"
+		}
+	TestSay(wrong = "", "return to the sprinkler: " count " times, at most " Round(slowest / 1000, 1) " s", wrong)
+	PretendField.Begin(2, 2, 12), PretendField.Return(4), near := PretendField.x = 2
+	PretendField.Begin(6, 3, 12), PretendField.Return(4), far := Abs(PretendField.x) < 2
+	TestSay(near && far, "return: where it isn't ticked only when clearly away")
+	PretendField.Begin(5, 5, 12, 1)
+	Loop 5
+		PretendField.Return()
+	TestSay(PretendField.x = 5 && !PretendField.view && PretendField.turns = 8, "return: no light, looks around twice and stays", PretendField.turns " turns, camera " PretendField.view)
+	DisableToolUse := before
+	; the Diamond Drenchers, drawn as the camera would show them with some posts hidden: is the first one found?
+	wrong := "", square := [[0, 0], [-4.5, 0], [-4.5, 4.5], [0, 4.5]], count := 0
+	for turn in [0, -2, 3]
+		for home in [[0, 0], [1.5, 2], [-3, -1], [5, 4], [-8, 3]]
+			for hidden in [0, 1, 3] {
+				view := Picture(1920, 1017), view.Clear(0xFF3C9650), angle := turn * 0.785398
+				for at, post in square
+					if (at != hidden)
+						Draw(home[1] + post[2] * Cos(angle) - post[1] * Sin(angle), home[2] + post[1] * Cos(angle) + post[2] * Sin(angle))
+				count++, spots := Sprinklers.Posts(view), right := ahead := 99
+				if (!Sprinklers.Fit(spots, square, angle, &right, &ahead) || Abs(right - home[1]) > 0.7 || Abs(ahead - home[2]) > 0.7)
+					wrong .= " turn " turn " home " home[1] "," home[2] " without " hidden ": " Round(right, 1) "," Round(ahead, 1) " (" spots.Length " seen);"
+			}
+	TestSay(wrong = "", "return to the Diamond Drenchers: " count " times", wrong)
+	Draw(right, ahead) {
+		far := (ahead + 12.4) * Cos(0.4014), deep := far + 6.41 * Sin(0.4014), high := far + 5.69 * Sin(0.4014)
+		if (high < 1)
+			return
+		y := 508.5 + (5.69 * Cos(0.4014) - (ahead + 12.4) * Sin(0.4014)) / high * 726, low := 508.5 + (6.41 * Cos(0.4014) - (ahead + 12.4) * Sin(0.4014)) / deep * 726
+		view.Box(0xFF328F87, 960 + right / high * 726 - 110 / high, y, 220 / high, low - y)
+	}
 }
 TestPages() {
 	DirCreate "settings\test\pages"

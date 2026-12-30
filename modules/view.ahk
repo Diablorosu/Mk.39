@@ -130,11 +130,6 @@ class Beesmas {
 }
 dm_EnableBeesmas(on) {
 	global beesmasActive := !!on
-	for index, name in sprinklerImages
-		if (name = "saturatorWS")
-			sprinklerImages.RemoveAt(index)
-	if on
-		sprinklerImages.Push("saturatorWS")
 	try Desk.collect.SetBeesmas(!!on)
 	try Desk.boost.form.Refresh()
 }

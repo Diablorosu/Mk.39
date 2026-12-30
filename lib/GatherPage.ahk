@@ -40,7 +40,7 @@ class GatherPage {
 		page.Turn(key("SprinklerLoc"), GatherPage.Starts, 640, 50, 130, , used)
 		page.Count(key("SprinklerDist"), 1, 10, 782, 50, 54, , used)
 		page.Check(key("DriftCheck"), "Stop drifting", 14, 88, 122, , used)
-		page.Help("FDCHelp" slot, "Stop drifting", "The character can slowly slide out of the field while it gathers. With this on, it looks for the blue light of its own sprinkler now and then, and walks back to it.`n`nIt needs The Supreme Saturator. With another sprinkler it makes the sliding worse, so leave it off then.", 136, 88)
+		page.Help("FDCHelp" slot, "Stop drifting", "The character can slowly slide out of the field while it gathers. With this on, it looks for its own sprinkler after every round of the pattern and walks back to it. With this off, it only does that when it is more than about 4 tiles away.`n`nIt needs The Supreme Saturator or the Diamond Drenchers. With another sprinkler nothing happens.", 136, 88)
 		page.Check(key("PatternShift"), "Shift lock", 172, 88, 100, , used)
 		page.Check(key("PatternInvertFB"), "Mirror F/B", 280, 88, 104, , used)
 		page.Check(key("PatternInvertLR"), "L/R", 388, 88, 58, , used)

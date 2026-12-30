@@ -43,7 +43,7 @@
 				all[name] := made, (name ~= "i)^(makehoney|collectpollen|passnone|yes)$") && dm_Text.Needles[made] := 180
 					, (name ~= "i)^pass(cooldown|full)$") && dm_Text.Needles[made] := 240, (name = "MMTitle") && dm_Text.Needles[made] := 300
 					, (name = "vbattack") && dm_Text.Needles[made] := 420, (name ~= "i)^Chances\d$") && dm_Text.Needles[made] := 220
-		all["saturator"] := this.Plain(0x00D8FF, 11, 13), all["saturatorWS"] := this.Plain(0x28F3F0, 11, 13)
+		all["saturator"] := this.Plain(0x00D8FF, 11, 13), all["saturatorPale"] := this.Plain(0x3CC8FF, 18, 26)
 		return all
 	}
 	static Plain(color, w, h) {

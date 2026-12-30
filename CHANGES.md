@@ -1,5 +1,10 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXIX.VI (1.29.6):**
+  - Gathering: the way back to the sprinkler also works with the Diamond Drenchers, whose four posts it finds by their colour and by the square they stand in.
+  - Gathering: the macro goes back to the sprinkler in every field and with every pattern once it is more than about 4 tiles away, and after each bloom. With "Stop drifting" ticked it goes back to the exact spot after every round, as before.
+  - Gathering: when the sprinkler isn't in view, the camera turns to look for it. Blue light on the ground is no longer taken for the Supreme Saturator.
+  - Walking: a walk ends at the exact moment instead of up to one look at the buffs too late, and a speed such as 33.6 counts as 33.6, not as 34.
 - **Mark XXIX.V (1.29.5):**
   - Stump Snail: the AI walks to tokens during the fight instead of standing still. It keeps to the middle of the field, away from the snail's head at the rim, and goes back to the sprinkler (Supreme) or its starting point every half minute. With "The AI goes to tokens" off, the fight is as before.
 - **Mark XXIX.IV (1.29.4):**
