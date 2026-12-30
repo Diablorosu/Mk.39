@@ -2,7 +2,8 @@
 Known from the wiki: 3 times 7 claw hits of 40, then 8 coconuts of 150, the first on the player; touching the crab 180; leaving the field heals it.
 Measured in pictures of a real fight (23 December, camera straight ahead): field 30 x 21 tiles; the crab goes along its wall to the player, stands still, and
 strikes 7 times in 1.7 s, in turn straight ahead and slanting away from the player, to the front edge of the field; 1.6 to 2 s between bursts; then a red spot each
-1.06 s, 5 tiles from middle to rim, landing 2.15 s later. What differs or was not to be seen is drawn anew for every fight (see draw)."""
+1.06 s, 5 tiles from middle to rim, landing 2.15 s later. Measured in the AI's own fights (30 December): health is 250, a claw takes 40, a coconut 150, and coming near the crab 180: its legs reach
+about 9.5 tiles from its wall and 8 to each side; standing on in there cost nothing more for some seconds. What differs or was not to be seen is drawn anew for every fight (see draw)."""
 import torch, math
 DT = 0.1; STEPS = 600; K = 5; T = 12; ROCKS = ((-14., -3.5, 3.1), (13., .4, 3.4))           # a decision each 0.1 s, a minute a fight, at most 5 spots and 12 tokens at once
 s = math.sqrt(0.5)
@@ -31,22 +32,22 @@ class Fight:
         self.n = n; self.g = torch.Generator().manual_seed(seed); self.i = torch.arange(n); self.real = real or {}
         z = lambda *a: torch.zeros(n, *a)
         for name, size in dict(me=(2,), true=(K,2), shown=(K,2), r=(K,), sr=(K,), left=(K,), age=(K,), tok=(T,2), tleft=(T,), hist=(3,), hp=(), cx=(), wait=(), v=(),
-                quiet=(), claw=(2,), dir=(), t=(), cobs=(2,), cseen=(), drift=(2,)).items(): setattr(self, name, z(*size))
+                quiet=(), claw=(2,), dir=(), t=(), safe=(), cobs=(2,), cseen=(), drift=(2,)).items(): setattr(self, name, z(*size))
         self.known = torch.zeros(n, K, dtype=torch.bool); self.phase = torch.zeros(n, dtype=torch.long); self.count = torch.zeros(n, dtype=torch.long); self.last = torch.zeros(n, dtype=torch.long)
         self.old = torch.zeros(n, 3, dtype=torch.long); self.P = {}
         self.draw(torch.ones(n, dtype=torch.bool))
     def u(self, a, b, *size): return a + (b - a)*torch.rand(self.n, *size, generator=self.g)
     def draw(self, m):
-        new = dict(X=self.u(14.5, 15.5), Y=self.u(10, 11), gap=self.u(-.5, 1.5), body=self.u(2, 3.5), cspeed=self.u(7, 12), pause=self.u(1.5, 2.2), every=self.u(.21, .28), half=self.u(1.8, 2.8), slant=self.u(.5, 1.2),
+        new = dict(X=self.u(14.5, 15.5), Y=self.u(10, 11), gap=self.u(-.5, 1.5), body=self.u(6.5, 9), line=self.u(-.3, 1.2), spare=self.u(3, 8), cspeed=self.u(7, 12), pause=self.u(1.5, 2.2), every=self.u(.21, .28), half=self.u(1.8, 2.8), slant=self.u(.5, 1.2),
             other=(self.u(0, 1) < .25).float(), chase=(self.u(0, 1) < .25)*self.u(0, 5), jump=self.u(1, 1.12), fall=self.u(2, 2.3), big=self.u(4.8, 5.4), first=self.u(1.9, 2.9), rest=self.u(1.5, 2.6), speed=self.u(5.5, 12),
-            late=self.u(1, 3).long().clamp(max=2).float(), notice=self.u(.25, .6), miss=self.u(0, .3), blur=self.u(0, 1), rate=self.u(.4, 1.6), stay=self.u(4, 10), soak=self.u(.5, 1), health=self.u(100, 160), wall=self.u(0, 1.))
+            late=self.u(1, 3).long().clamp(max=2).float(), notice=self.u(.25, .6), miss=self.u(0, .3), blur=self.u(0, 1), rate=self.u(.4, 1.6), stay=self.u(4, 10), soak=self.u(.95, 1.05), health=self.u(235, 260), wall=self.u(0, 1.))
         for k, (a, b) in self.real.items(): new[k] = self.u(a, b)
         for k, v in new.items(): self.P[k] = torch.where(m, v, self.P[k]) if k in self.P else v
         P = self.P; mm = m[:,None]
         self.me = torch.where(mm, torch.stack([self.u(-.7,.7)*P['X'], self.u(-.8,.5)*P['Y']], 1), self.me)
         arrive = torch.stack([self.u(3, 7), self.u(0, 3)], 1); self.me = torch.where(mm & (self.u(0,1) < .5)[:,None], arrive, self.me)   # where the way to the field ends
         for name in ('left','age','tleft'): setattr(self, name, torch.where(mm, torch.tensor(0.), getattr(self, name)))
-        for name, v in dict(hp=P['health'], cx=self.u(-1,1)*P['X']*.7, wait=self.u(0,1.5), v=torch.zeros(self.n), quiet=torch.full((self.n,), 3.), dir=torch.ones(self.n), t=torch.zeros(self.n)).items(): setattr(self, name, torch.where(m, v, getattr(self, name)))
+        for name, v in dict(hp=P['health'], cx=self.u(-1,1)*P['X']*.7, wait=self.u(0,1.5), v=torch.zeros(self.n), quiet=torch.full((self.n,), 3.), dir=torch.ones(self.n), t=torch.zeros(self.n), safe=torch.zeros(self.n)).items(): setattr(self, name, torch.where(m, v, getattr(self, name)))
         self.phase = torch.where(m, (self.u(0, 4)).long().clamp(max=3)*2, self.phase); self.count = torch.where(m, torch.tensor(0), self.count)
         self.claw = torch.where(mm, torch.tensor(3.), self.claw); self.known &= ~mm; self.last = torch.where(m, 0, self.last); self.old = torch.where(mm, 0, self.old); self.drift = torch.where(mm, torch.tensor(0.), self.drift)
         self.cobs = torch.where(mm, torch.stack([self.cx, P['Y']], 1), self.cobs)
@@ -91,7 +92,7 @@ class Fight:
         nut = (land & ((self.true - self.me[:,None]).norm(dim=-1) < self.r + .3)).any(1)
         self.age = self.age + DT; self.known |= (self.left > 0) & (self.age > P['notice'][:,None]) & self.view(self.true) & (self.u(0,1,K) > P['miss'][:,None])
         end = nuts & (self.count >= 8) & (self.wait <= P['jump'] - P['rest']); self.phase = torch.where(end, 1, self.phase); self.count = torch.where(end, 0, self.count); self.wait = torch.where(end, 0., self.wait); self.dir = torch.where(end, side, self.dir); self.quiet = torch.where((self.known & (self.left > 0)).any(1), torch.tensor(0.), self.quiet + DT)
-        body = (((self.me[:,0] - self.cx)/(P['body'] + .4))**2 + ((self.me[:,1] - wallY)/(P['body'] + .4))**2) < 1
+        self.safe = self.safe - DT; body = ((self.me[:,0] - self.cx).abs() < P['body']) & (self.me[:,1] > P['line']) & (self.safe <= 0); self.safe = torch.where(body, P['spare'], self.safe)
         # tokens fall round the player and all over the field, some of them false
         free = self.tleft <= 0; k = free.float().argmax(1); drop = free.any(1) & (self.u(0,1) < P['rate']*DT); near = self.u(0,1) < .6
         where = torch.where(near[:,None], self.me + 3*torch.randn(n, 2, generator=self.g), torch.stack([self.u(-1,1)*P['X'], self.u(-1,1)*P['Y']], 1))
@@ -103,7 +104,7 @@ class Fight:
         last = self.cobs[:,0]; self.cobs = torch.where(see[:,None], torch.stack([self.cx, P['Y'] + P['wall']], 1) + self.drift + P['blur'][:,None]*torch.randn(n, 2, generator=self.g), self.cobs)
         self.v = torch.where(see, .7*self.v + .3*(self.cobs[:,0] - last)/DT, self.v)
         self.drift = self.drift*.995 + .04*P['blur'][:,None]*2*torch.randn(n, 2, generator=self.g)
-        harm = (40*clawed + 150*nut + 180*body*DT*3)*P['soak']; self.hp = torch.minimum(self.hp - harm + 2*DT, P['health']); dead = self.hp <= 0; late = self.t >= STEPS*DT - .05
+        harm = (40*clawed + 150*nut + 180*body)*P['soak']; self.hp = torch.minimum(self.hp - harm + 2.4*DT, P['health']); dead = self.hp <= 0; late = self.t >= STEPS*DT - .05
         reward = .25*got - harm/50 - 3*dead - 5*out - .05*(((self.me[:,0].abs() > P['X']) | (self.me[:,1].abs() > P['Y'])).float())
         info = dict(claw=clawed, nut=nut, body=body, tok=got, dead=dead, out=out, late=late & ~dead & ~out)
         over = dead | out | late

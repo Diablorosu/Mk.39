@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.V (1.30.5):**
+  - Coconut Crab: the AI keeps out of the crab's reach. The first real fights showed that coming within about 9 tiles of its wall near it costs 72% of the health at once, a coconut 60% and a claw 16%; the AI was trained again with that, and leaves tokens that lie in the crab's reach.
+  - Coconut Crab: a death is always noticed, by the empty health bar.
+  - Coconut Crab: a red spot that is hidden for a moment is remembered until its coconut has landed.
 - **Mark XXX.IV (1.30.4):**
   - Coconut Crab: the AI knows where it is on the field also in snow and at night, knows the two big coconuts it got stuck on, and no longer takes the quest bars for the crab's health. It writes down every look of a fight (`settings\diagnostics\ai\crab.txt`), to train on.
   - Coconut Crab: when the character has fallen off the field, the fight ends instead of waiting there.

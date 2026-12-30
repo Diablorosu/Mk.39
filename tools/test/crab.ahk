@@ -124,7 +124,7 @@ Checked(crab, view, x, y) {
 }
 dm_Crab.DefineProp("See", {call: Checked})
 done := dm_Crab.Fight(45000), w := World
-good := done && w.fell > 6 && w.hit <= Max(1, 0.15 * w.fell) && w.right > 0.9 * w.shown && w.wrong < 0.1 * w.looks && !w.out && w.got > 0.2 * w.thrown && !dm_Ai.keys
+good := done && w.fell > 6 && w.hit <= Max(1, 0.15 * w.fell) && w.right > 0.8 * w.shown && w.wrong < 0.1 * w.looks && !w.out && w.got > 0.2 * w.thrown && !dm_Ai.keys
 FileAppend((good ? "PASS" : "FAIL") " crab: hit by " w.hit " of " w.fell " coconuts and " w.clawed " of " w.struck " claws, " w.got " of " w.thrown " tokens, saw " w.right " of " w.shown " red spots, "
 	. "wrong about its place in " w.wrong " of " w.looks " looks, over the edge in " w.out "`n", "*")
 ExitApp

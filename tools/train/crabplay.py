@@ -16,7 +16,7 @@ def measure(act, n=2048, seed=99, real=None, steps=c.STEPS):
             _, _, i = e.step(act(e.see(), e))
             for k, v in i.items(): tot[k] = tot.get(k, 0) + v.float().sum().item()
     m = n*steps*c.DT/60; r = {k: v/m for k, v in tot.items()}; ends = tot['dead'] + tot['out'] + tot['late']
-    return f"a minute: {r['claw']:.2f} claws, {r['nut']:.2f} coconuts, {r['body']*c.DT:.2f} s in the crab, {r['tok']:.1f} tokens, {r['dead']:.3f} deaths, {r['out']:.3f} times out of the field | fights of 1 minute survived {100*tot['late']/max(1,ends):.1f}%"
+    return f"a minute: {r['claw']:.2f} claws, {r['nut']:.2f} coconuts, {r['body']:.2f} times into the crab, {r['tok']:.1f} tokens, {r['dead']:.3f} deaths, {r['out']:.3f} times out of the field | fights of 1 minute survived {100*tot['late']/max(1,ends):.1f}%"
 if __name__ == '__main__':
     torch.manual_seed(1); who = dict(still=still, chance=chance, rules=rules)
     for p in sys.argv[1:]:

@@ -199,8 +199,11 @@
 				result := "won"
 			else if (!seen && gone > 25000)
 				result := "missing"
-			else if (gone > 60000 || FileExist(fell))
+			else if (gone > 60000 || FileExist(fell)) {
+				if (FileExist(fell) && FileRead(fell) = "died")
+					global youDied := 1
 				break
+			}
 			else if (A_TickCount - began > 1800000)
 				dm_setStatus("Time Limit", "Coconut Crab"), result := "later"
 			else if (Mod(A_Index, 30) = 0 && DisconnectCheck())
