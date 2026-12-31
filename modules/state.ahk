@@ -43,7 +43,7 @@ QuestFields := RotateQuest := LastGatherReason := fieldOverrideReason := "", Que
 QuestLog := "", QuestLogRead := 0, QuestLogFor := 45000, QuestLogOld := QuestLogSince := Outings := 0, QuestLogFill := Map()
 BeesmasQuests := [], BeesmasQuest := "", BeesmasQuestComplete := LogQuestComplete := 1, PolarQuestComplete := BlackQuestComplete := BrownQuestComplete := BuckoQuestComplete := RileyQuestComplete := HoneyQuestComplete := 1, BeesmasScanned := 0, beesmasActive := 0
 PolarQuest := BlackQuest := BrownQuest := BuckoQuest := RileyQuest := HoneyQuest := ""
-QuestList := QuestCard := 0
+QuestList := 0
 QueueGroup := "", QueueGatherEnd := 0
 PMondoGuid := PMondoGuidComplete := PFieldBoosted := PFieldGuidExtend := PFieldGuidExtendMins := PFieldBoostExtend := PPopStarExtend := 0
 #Include "*i %A_ScriptDir%\..\settings\personal.ahk"

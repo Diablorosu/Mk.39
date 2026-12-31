@@ -1,6 +1,6 @@
 ﻿#Include "%A_LineFile%\..\Form.ahk"
 class QuestsPage {
-	__New(window, left, top, beesmasList := (*) => 0) {
+	__New(window, left, top, beesmasList := (*) => 0, priority := (*) => 0) {
 		this.window := window
 		page := this.form := Form(window, left, top)
 		petals := (on) => on ? this.AboutPetals() : 0
@@ -10,7 +10,7 @@ class QuestsPage {
 		this.Giver("Brown", "Brown Bear", 287, 196, 176)
 		this.Giver("Bucko", "Bucko Bee", 574, 0, 186, true, (on) => on ? (this.NeedPasses("Bucko"), petals(on)) : 0)
 		this.Giver("Riley", "Riley Bee", 574, 196, 176, true, (on) => on ? (this.NeedPasses("Riley"), petals(on)) : 0)
-		page.Card("For every quest", 0, 246, 276, 126)
+		page.Card("For every quest", 0, 246, 276, 126), page.Always(page.Button("PriorityOpen", "Quest priority", 124, 3, 146, 23, () => priority(), , "primary"))
 		page.Label("Gather at most", 10, 26, 112), page.Count("QuestGatherMins", 1, 999, 122, 26, 58), page.Label("minutes", 184, 26, 70)
 		page.Label("Go home by", 10, 47, 92), page.Turn("QuestGatherReturnBy", ["Walk", "Reset", "Auto"], 112, 47, 110)
 		page.Check("QuestBoostCheck", "Use the Boost page too", 10, 66, 220)
@@ -36,4 +36,19 @@ class QuestsPage {
 	}
 	AboutBlack() => MsgBox("This works for the quests that Black Bear gives again and again. Finish the quests of the main story first.", "Black Bear", 0x40000 " Owner" this.window.Hwnd)
 	AboutPetals() => MsgBox("Quests for petals take long, most of all when you have done many quests for this bee already. The macro gathers in the field of the quest, or in a field with many of those petals.", "Petals", 0x40000 " Owner" this.window.Hwnd)
+}
+class PriorityPage {
+	__New(window, left, top, do) {
+		page := this.form := Form(window, left, top), shown := (*) => do.Changed()
+		page.Card("Quest priority", 0, 0, 530, 372), page.Always(page.Button("PriorityBack", "Back to Quests", 364, 3, 160, 23, () => do.Back(), , "primary"))
+		this.list := UiOrder(page.Put("Text", 10, 38, 510, 324, "vQuestList"), (key, after) => do.Moved(key, after), (key, on) => do.Ticked(key, on))
+		page.Card("Order", 540, 0, 310, 212)
+		page.Check("QuestPriorityCheck", "Use the quest priority", 12, 36, 280, shown), page.Check("LogQuestCheck", "Other quests of the quest log", 12, 62, 280, shown)
+		page.Label("Tick the quests to do and drag them into order. The macro does the highest one that it can work on.", 12, 92, 286, "h62 cMuted")
+		page.Always(page.Button("QuestOrderReset", "Reset order", 12, 166, 138, 30, () => do.Reset())), page.Always(page.Button("QuestStepsShow", "Objectives", 160, 166, 138, 30, () => do.Steps()))
+		page.Card("Pinned quests", 540, 222, 310, 150)
+		page.Check("QuestPinCheck", "Pin the quests in the game", 12, 36, 280)
+		page.Label("Pins the first two quests of the list and unpins all others. Without the priority the pins are left alone.", 12, 66, 286, "h76 cMuted")
+		page.Refresh()
+	}
 }

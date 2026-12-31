@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.I (1.31.1):**
+  - Quests: the button "Quest priority" is back on the Quests page. The page behind it was still there and its order was still used, but since Mark XXVIII.VI nothing opened it. "Back to Quests" leads back.
+  - Quest priority: the page looks like the others now, with a longer list, and also shows what is changed from Discord.
 - **Mark XXXI.O (1.31.0):**
   - Gather: every field has its own best settings, and on the Gather page you only choose the fields. The settings go together with the AI that goes to tokens: compact patterns that end where they began, in the middle of the field instead of a corner, with nothing in front of the camera. In Cactus, Clover and Stump the character now walks a pattern instead of standing still.
   - Settings: "Advanced gathering settings" brings back the pattern, start, camera, time and the rest on the Gather page. It is off at first, also after an update. What you had set is kept and comes back when you switch it on.
