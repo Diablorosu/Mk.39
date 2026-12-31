@@ -3,6 +3,8 @@
 - **Mark XXXI.XIX (1.31.19):**
   - Sticker Stack: the character feels its way along the stack to its pad in small steps. Before, it could walk off the platform on the first try.
   - Walking home from Pine Tree: the way to the field's corner also works from outside the field, up to Cactus.
+  - Red Field Booster, Strawberry Dispenser and the red portal: the way goes by Rose, with about half the moves. The character walks to a corner and one push along the house wall slides it through the door. Before, the flight ended on the edge of the house's roof and sometimes slipped off, which failed about one time in five.
+  - Leaving a field: out of the corner in one move instead of two.
 - **Mark XXXI.XVIII (1.31.18):**
   - Planters: a planter that isn't in the inventory, or a field where someone else's planter stands, is left out for an hour, and that is now remembered over a restart. Before, every restart sent the character there again, about two minutes each time. Which planters stand where, and when they are ready, was remembered already.
   - Planters: once such a planter is harvested or found again, it can be used at once.
