@@ -1,54 +1,54 @@
 gtf Bamboo: ramp cannon {E_down} wait100 {E_up} wait1250 {Left_down}{Space_2} wait2268 {Back_down} wait8 {Left_up}{Back_up}{Space} wait1500 {RotLeft_2} wait100
 gtp Bamboo: ramp cannon {E_down} wait100 {E_up} wait1250 {Left_down}{Space_2} wait2268 {Back_down} wait8 {Left_up}{Back_up}{Space} wait1500 {RotLeft_2} wait100 Left26.00 Fwd28.00 Left8.00 Right4.00 Back4.00
-wf Bamboo: {RotRight_2} wait100 Fwd35.00 Right58.00 Fwd20.00 Left30.00 Back6.00 Left8.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Bamboo: {RotRight_2} wait100 calm Fwd35.00 Right58.00 Fwd20.00 Left30.00 Back6.00 Left8.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Blue Flower: ramp cannon {E_down} wait100 {E_up} wait700 {Left_down}{Space_2} wait3163 {Fwd_down} wait101 {Left_up}{Fwd_up}{Space} wait1500 {RotLeft_2} wait100
 gtp Blue Flower: ramp cannon {E_down} wait100 {E_up} wait700 {Left_down}{Space_2} wait3163 {Fwd_down} wait101 {Left_up}{Fwd_up}{Space} wait1500 {RotLeft_2} wait100 Left24.00 Left8.00 Right4.00
-wf Blue Flower: {RotRight_2} wait100 Fwd40.00 Back7.00 Right85.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Blue Flower: {RotRight_2} wait100 calm Fwd40.00 Back7.00 Right85.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Cactus: ramp cannon {E_down} wait100 {E_up} wait950 {Back_down}{Space_2} wait52 {Right_down} wait2642 {Back_up}{Right_up}{Space} wait1500
 gtp Cactus: ramp cannon {E_down} wait100 {E_up} wait950 {Back_down}{Space_2} wait52 {Right_down} wait2642 {Back_up}{Right_up}{Space} wait1500
-wf Cactus: Left8.00 Fwd6.00 Back20.00 Right40.00 BackRight24.00 Right14.00 Back10.00 Fwd12.00 Left39.50 Fwd48.00 Right8.00 Fwd36.00 Left3.00 Fwd5.00 Left34.00 Fwd90.00 Left20.00 Fwd60.00 Fwd45.00 Back5.00 Right45.00
+wf Cactus: Left8.00 Fwd6.00 Back20.00 Right40.00 BackRight24.00 Right14.00 Back10.00 calm Fwd12.00 Left34.00 Fwd32.00 Left3.00 Fwd6.00 Right12.00 Fwd10.00 Right10.00 Fwd36.00 Left3.00 Fwd95.00 Left16.00 Fwd60.00 Right6.00 Fwd60.00 Back5.00 Right45.00
 gtf Clover: ramp cannon {E_down} wait100 {E_up} wait1000 {Left_down}{Space_2} wait418 {Fwd_down} wait3462 {Left_up}{Fwd_up}{Space} wait1500
 gtp Clover: ramp cannon {E_down} wait100 {E_up} wait1000 {Left_down}{Space_2} wait418 {Fwd_down} wait3462 {Left_up}{Fwd_up}{Space} wait1500
-wf Clover: Fwd40.00 Back6.00 Right45.00 Left40.00 Right46.00 Fwd60.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Clover: calm Fwd40.00 Back6.00 Right45.00 Left40.00 Right46.00 Fwd60.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Coconut: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00 Left24.00
 gtp Coconut: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00 Left24.00
-wf Coconut: Back60.00 Left60.00 Fwd45.00 Back5.00 Right60.00
+wf Coconut: calm Back60.00 Left60.00 Fwd45.00 Back5.00 Right60.00
 gtf Dandelion: ramp BackLeft38.90 Left14.00 {RotLeft_2} wait100
 gtp Dandelion: ramp BackLeft38.90 Left14.00 {RotLeft_2} wait100
-wf Dandelion: {RotRight_2} wait100 Fwd50.00 Back5.00 Right45.00
+wf Dandelion: {RotRight_2} wait100 calm Fwd50.00 Back5.00 Right45.00
 gtf Mountain Top: ramp cannon {E_down} wait100 {E_up} wait2900
 gtp Mountain Top: ramp cannon {E_down} wait100 {E_up} wait2900
-wf Mountain Top: {Fwd_down}{Space_down} wait300 {Space_up} wait50 {Space} wait7000 {Fwd_up} Back10.00 Right30.00 Fwd90.00 Fwd45.00 Back5.00 Left12.00 Fwd45.00 Back5.00 Right45.00 Fwd45.00 Back5.00 Right60.00
+wf Mountain Top: calm {Fwd_down}{Space_down} wait300 {Space_up} wait50 {Space} wait7000 {Fwd_up} Back10.00 Right30.00 Fwd90.00 Fwd45.00 Back5.00 Left12.00 Fwd45.00 Back5.00 Right45.00 Fwd45.00 Back5.00 Right60.00
 gtf Mushroom: ramp BackLeft36.10 Back31.50 {RotRight_4} wait100
 gtp Mushroom: ramp BackLeft36.10 Back31.50 {RotRight_4} wait100 Right24.00 Fwd18.00 Right8.00 Left4.00 Back4.00
-wf Mushroom: {RotRight_4} wait100 Fwd70.00 Back5.00 Right45.00
+wf Mushroom: {RotRight_4} wait100 calm Fwd70.00 Back5.00 Right45.00
 gtf Pepper: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00 Right9.00 wait500 hop Fwd8.00 wait500 hop Fwd8.00 Right10.00 wait400 hop Right20.00 Back7.00 {RotRight_2} wait100
 gtp Pepper: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00 Right9.00 wait500 hop Fwd8.00 wait500 hop Fwd8.00 Right10.00 wait400 hop Right20.00 Back7.00 {RotRight_2} wait100
-wf Pepper: {RotLeft_2} wait100 Left20.00 Back16.00 Left9.00 Back30.00 Left60.00 Right6.00 Back60.00 Left60.00 Fwd45.00 Back5.00 Right60.00 Left7.00 Fwd45.00 Back5.00 Right45.00 Fwd10.00 Left12.00 Fwd45.00 Back5.00 Right45.00
+wf Pepper: {RotLeft_2} wait100 calm Left20.00 Back16.00 Left9.00 Back30.00 Left60.00 Right6.00 Back60.00 Left60.00 Fwd45.00 Back5.00 Right60.00 Left7.00 Fwd45.00 Back5.00 Right45.00 Fwd10.00 Left12.00 Fwd45.00 Back5.00 Right45.00
 gtf Pine Tree: ramp cannon {E_down} wait100 {E_up} wait900 {Right_down}{Space_2} wait397 {Back_down} wait4665 {Right_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
 gtp Pine Tree: ramp cannon {E_down} wait100 {E_up} wait900 {Right_down}{Space_2} wait397 {Back_down} wait4665 {Right_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
-wf Pine Tree: {RotRight_4} wait100 BackRight24.00 Right14.00 Back10.00 Fwd12.00 Left39.50 Fwd48.00 Right8.00 Fwd36.00 Left3.00 Fwd5.00 Left34.00 Fwd90.00 Left20.00 Fwd60.00 Fwd45.00 Back5.00 Right45.00
+wf Pine Tree: {RotRight_4} wait100 BackRight24.00 Right14.00 Back10.00 calm Fwd12.00 Left34.00 Fwd32.00 Left3.00 Fwd6.00 Right12.00 Fwd10.00 Right10.00 Fwd36.00 Left3.00 Fwd95.00 Left16.00 Fwd60.00 Right6.00 Fwd60.00 Back5.00 Right45.00
 gtf Pineapple: ramp cannon {E_down} wait100 {E_up} wait1900 {Left_down}{Space_2} wait1772 {Back_down} wait1445 {Left_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
 gtp Pineapple: ramp cannon {E_down} wait100 {E_up} wait1900 {Left_down}{Space_2} wait1772 {Back_down} wait1445 {Left_up}{Back_up}{Space} wait1500 {RotRight_4} wait100 Left22.00 Fwd24.00 Left8.00 Right4.00 Back4.00
-wf Pineapple: {RotRight_4} wait100 Left4.00 Fwd45.00 Back5.00 Left25.00 Fwd50.00 Back18.00 Right19.00 Fwd75.00 Back7.00 Right85.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Pineapple: {RotRight_4} wait100 calm Left4.00 Fwd45.00 Back5.00 Left25.00 Fwd50.00 Back18.00 Right19.00 Fwd75.00 Back7.00 Right85.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Pumpkin: ramp cannon {E_down} wait100 {E_up} wait1200 {Back_down}{Space_2} wait65 {Right_down} wait3326 {Back_up}{Right_up}{Space} wait1500 {RotRight_4} wait100
 gtp Pumpkin: ramp cannon {E_down} wait100 {E_up} wait1200 {Back_down}{Space_2} wait65 {Right_down} wait3326 {Back_up}{Right_up}{Space} wait1500 {RotRight_4} wait100
-wf Pumpkin: {RotRight_4} wait100 Left10.00 Fwd6.00 Back0.10 Right36.00 BackRight24.00 Right14.00 Back10.00 Fwd12.00 Left39.50 Fwd48.00 Right8.00 Fwd36.00 Left3.00 Fwd5.00 Left34.00 Fwd90.00 Left20.00 Fwd60.00 Fwd45.00 Back5.00 Right45.00
+wf Pumpkin: {RotRight_4} wait100 Left10.00 Fwd6.00 Back0.10 Right36.00 BackRight24.00 Right14.00 Back10.00 calm Fwd12.00 Left34.00 Fwd32.00 Left3.00 Fwd6.00 Right12.00 Fwd10.00 Right10.00 Fwd36.00 Left3.00 Fwd95.00 Left16.00 Fwd60.00 Right6.00 Fwd60.00 Back5.00 Right45.00
 gtf Rose: ramp cannon {E_down} wait100 {E_up} wait550 {Right_down}{Space_2} wait2965 {Back_down} wait99 {Right_up}{Back_up}{Space} wait1500 {RotRight_2} wait100
 gtp Rose: ramp cannon {E_down} wait100 {E_up} wait550 {Right_down}{Space_2} wait2965 {Back_down} wait99 {Right_up}{Back_up}{Space} wait1500 {RotRight_2} wait100
-wf Rose: {RotLeft_2} wait100 Left30.00 Fwd50.00 Left20.00 Fwd45.00 Back5.00 Right45.00 Left7.00 Fwd45.00 Back5.00 Right45.00 Back2.00 Left25.00 Fwd45.00 Back5.00 Right45.00
+wf Rose: {RotLeft_2} wait100 calm Left30.00 Fwd50.00 Left20.00 Fwd45.00 Back5.00 Right45.00 Left7.00 Fwd45.00 Back5.00 Right45.00 Back2.00 Left25.00 Fwd45.00 Back5.00 Right45.00
 gtf Spider: ramp cannon {E_down} wait100 {E_up} wait1150 {Back_down}{Space_2} wait79 {Right_down} wait146 {Back_up}{Right_up}{Space} wait1500 {RotRight_4} wait100
 gtp Spider: ramp cannon {E_down} wait100 {E_up} wait1150 {Back_down}{Space_2} wait79 {Right_down} wait146 {Back_up}{Right_up}{Space} wait1500 {RotRight_4} wait100 Left22.00 Fwd28.00 Left8.00 Right4.00 Back4.00
-wf Spider: {RotRight_4} wait100 Right4.00 Fwd30.00 Left30.00 Back6.00 Left8.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Spider: {RotRight_4} wait100 calm Right4.00 Fwd30.00 Left30.00 Back6.00 Left8.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Strawberry: ramp cannon {E_down} wait100 {E_up} wait700 {Right_down}{Space_2} wait16 {Back_down} wait1743 {Right_up}{Back_up}{Space} wait1500 {RotRight_2} wait100
 gtp Strawberry: ramp cannon {E_down} wait100 {E_up} wait700 {Right_down}{Space_2} wait16 {Back_down} wait1743 {Right_up}{Back_up}{Space} wait1500 {RotRight_2} wait100 Right26.00 Fwd26.00 Right8.00 Left4.00 Back4.00
-wf Strawberry: {RotLeft_2} wait100 Right45.00 Left43.00 Fwd25.00 Left20.00 Back6.00 Left8.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Strawberry: {RotLeft_2} wait100 calm Right45.00 Left43.00 Fwd25.00 Left20.00 Back6.00 Left8.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Stump: ramp cannon {E_down} wait100 {E_up} wait1900 {Left_down}{Space_2} wait4571 {Back_down} wait715 {Left_up}{Back_up}{Space} wait1500 {RotLeft_2} wait100
 gtp Stump: ramp cannon {E_down} wait100 {E_up} wait1900 {Left_down}{Space_2} wait4571 {Back_down} wait715 {Left_up}{Back_up}{Space} wait1500 {RotLeft_2} wait100
-wf Stump: {RotRight_2} wait100 Back30.00 Right12.00 Fwd50.00 Right8.00 Back13.00 Right16.00 Fwd45.00 Back5.00 Left25.00 Fwd50.00 Back18.00 Right19.00 Fwd75.00 Back7.00 Right85.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
+wf Stump: {RotRight_2} wait100 calm Back30.00 Right12.00 Fwd50.00 Right8.00 Back13.00 Right16.00 Fwd45.00 Back5.00 Left25.00 Fwd50.00 Back18.00 Right19.00 Fwd75.00 Back7.00 Right85.00 Fwd90.00 FwdRight20.00 Back3.00 Right4.00 FwdRight30.00 Fwd45.00 Back5.00 Right60.00
 gtf Sunflower: ramp Back12.00 Right5.00 wait200 hop Back8.00 wait300 hop Back24.00 Left6.00 {RotRight_2} wait100
 gtp Sunflower: ramp Back12.00 Right5.00 wait200 hop Back8.00 wait300 hop Back24.00 Left6.00 {RotRight_2} wait100
-wf Sunflower: {RotLeft_2} wait100 Right4.00 Fwd20.00 FwdRight12.00 FwdLeft12.00 Left25.00 Fwd45.00 Back5.00 Right45.00
+wf Sunflower: {RotLeft_2} wait100 calm Right4.00 Fwd20.00 FwdRight12.00 FwdLeft12.00 Left25.00 Fwd45.00 Back5.00 Right45.00
 to antpass: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait3114 {Left_down} wait3576 {Fwd_up}{Left_up}{Space} wait1500 Fwd28.00 Left30.00 Back12.00 Right11.00 Back10.00
 to antpass-challenge: FwdRight12.00 Fwd4.00
 to bee: ramp Back8.00 Left41.00 Back6.50
@@ -74,7 +74,7 @@ to feast: ramp cannon {E_down} wait100 {E_up} wait1200 {Back_down}{Space_2} wait
 to gingerbread: ramp cannon {E_down} wait100 {E_up} wait700 {Right_down}{Space_2} wait1585 {Fwd_down} wait255 {Right_up}{Fwd_up}{Space} wait1500 {RotRight_4} wait100 Right3.30 Fwd2.00
 to gluedis: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait4201 {Left_down} wait2576 {Fwd_up}{Left_up}{Space} wait1500 Fwd5.00 Left5.00 wait1200 Fwd3.00 wait300 hop Left2.00 wait300 hop Left3.00 Back1.00 Right1.00 Fwd2.00 Left1.00 wait400 Fwd2.00 hop Fwd4.00
 to gummybeacon: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait940 {Left_down} wait3191 {Fwd_up}{Left_up}{Space} wait1500 Right5.00
-to honey: ramp cannon {E_down} wait100 {E_up} wait1100 {Right_down}{Space_2} wait3114 {Back_down} wait2476 {Right_up}{Back_up}{Space} wait1500 Back19.00 Right3.00
+to honey: ramp cannon {E_down} wait100 {E_up} wait1100 {Right_down}{Space_2} wait3277 {Back_down} wait2476 {Right_up}{Back_up}{Space} wait1500 Back19.00
 to honeydis: BackLeft3.00 Left43.30
 to honeylb: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait3279 {Right_down} wait3726 {Fwd_up}{Right_up}{Space} wait1500 Right6.00 Back1.00
 to honeystorm: ramp cannon {E_down} wait100 {E_up} wait1100 {Left_down}{Space_2} wait1668 {Fwd_down} wait3980 {Left_up}{Fwd_up}{Space} wait1500 Right13.00 Back4.00
@@ -101,13 +101,13 @@ to snowmachine: ramp cannon {E_down} wait100 {E_up} wait1100 {Left_down}{Space_2
 to snowmachine-honeystorm: Left18.00 Right7.00 Fwd11.00 Left2.00 wait1000
 to spirit: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00
 to stickerprinter: ramp cannon {E_down} wait100 {E_up} wait3900 Back3.00 Left31.00
-to stickerstack: ramp cannon {E_down} wait100 {E_up} wait1100 {Right_down}{Space_2} wait3114 {Back_down} wait2476 {Right_up}{Back_up}{Space} wait1500 Back19.00 Right9.00 hop Right5.00 hop Fwd5.00 Right2.00 hop Fwd3.00 Right4.00 hop Fwd8.00 hop Left4.00 hop Right9.00 Back4.00 Right4.00 Back7.00 Left6.00 Fwd4.00 hop Fwd3.00 Left10.00 Fwd6.00
+to stickerstack: ramp cannon {E_down} wait100 {E_up} wait1100 {Right_down}{Space_2} wait3277 {Back_down} wait2476 {Right_up}{Back_up}{Space} wait1500 Back19.00 Right6.00 hop Right5.00 hop Fwd5.00 Right2.00 hop Fwd3.00 Right4.00 hop Fwd8.00 hop Left4.00 hop Right9.00 Back4.00 Right4.00 Back7.00 Left6.00 Fwd4.00 hop Fwd3.00 Left10.00 Fwd6.00
 to stockings: ramp cannon {E_down} wait100 {E_up} wait1000 {Left_down}{Space_2} wait717 {Fwd_down} wait4307 {Left_up}{Fwd_up}{Space} wait1500 wait300
 to strawberrydis: ramp cannon {E_down} wait100 {E_up} wait700 {Right_down}{Space_2} wait1177 {Fwd_down} wait2369 {Right_up}{Fwd_up}{Space} wait1500 Left2.00 Right24.00 Fwd45.00 Back12.00 Left5.00 Back6.00 Right16.00 Right8.00 Fwd25.00 Left11.00 Back3.00
 to treatdis: ramp cannon {E_down} wait100 {E_up} wait1800 {Left_down}{Space_2} wait1909 {Back_down} wait42 {Left_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
 to tunnelbear: ramp cannon {E_down} wait100 {E_up} wait1450 {Left_down}{Space_2} wait3503 {Fwd_down} wait28 {Left_up}{Fwd_up}{Space} wait1500 Fwd12.00 Right10.00 Fwd8.00 Back9.00 Left4.50 Fwd7.00 wait300 hop Fwd3.00 wait400 Left6.00 wait300 hop wait250 Left3.00 wait500 Left1.00 wait200 {RotRight_4} wait100
 to windshrine: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00 Right9.00 wait500 hop Fwd8.00 wait500 hop Fwd8.00 Right12.00 wait400 hop Right10.00 Back30.00 wait400 hop Back13.00 Right1.00
-to wintermm: ramp cannon {E_down} wait100 {E_up} wait1100 {Right_down}{Space_2} wait3114 {Back_down} wait2476 {Right_up}{Back_up}{Space} wait1500 Back19.00 Right9.00 hop Right5.00 hop Fwd5.00 Right2.00 hop Fwd3.00 Right4.00 hop Fwd8.00 hop Left4.00 hop Right9.00 Back4.00 Right4.00 Back7.00 Left4.00
+to wintermm: ramp cannon {E_down} wait100 {E_up} wait1100 {Right_down}{Space_2} wait3277 {Back_down} wait2476 {Right_up}{Back_up}{Space} wait1500 Back19.00 Right6.00 hop Right5.00 hop Fwd5.00 Right2.00 hop Fwd3.00 Right4.00 hop Fwd8.00 hop Left4.00 hop Right9.00 Back4.00 Right4.00 Back7.00 Left4.00
 to wreath: ramp over19 {Right_up} Back1.80 Left1.80
 to yellowcannon: ramp cannon {E_down} wait100 {E_up} wait1150 {Left_down}{Space_2} wait4019 {Fwd_down} wait12 {Left_up}{Fwd_up}{Space} wait1500
 file gtq-gummy: Back26.00 {space_down}{Back_down} wait150 {space_up} 2.70 {Back_up} wait700

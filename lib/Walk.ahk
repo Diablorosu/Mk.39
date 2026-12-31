@@ -1,7 +1,7 @@
 ﻿#Include "BuffNumber.ahk"
 #Include "Picture.ahk"
 offsetY := 0
-LookTime := AwayTime := 0
+LookTime := AwayTime := NowBuffs := 0
 Walk(tiles, hasteCap := 0, watch := 0) {
 	Stride.Go(tiles, () => SpeedNow(hasteCap), watch, Others)
 	Others(&busy, &away) {
@@ -9,7 +9,15 @@ Walk(tiles, hasteCap := 0, watch := 0) {
 		busy := LookTime * 1000, away := AwayTime * 1000, LookTime := AwayTime := 0
 	}
 }
+Calm(most := 25) {
+	; a count of tiles is only exact at the usual speed: waits until Haste is over
+	began := A_TickCount, first := last := SpeedNow()
+	while (NowBuffs && (NowBuffs.haste || NowBuffs.hastePlus || NowBuffs.coconut) && A_TickCount - began < most * 1000)
+		Sleep(100), last := SpeedNow()
+	try FileAppend(FormatTime(, "HH:mm:ss") " calm after " Round((A_TickCount - began) / 1000, 1) " s, speed " Round(first, 1) " to " Round(last, 1) "`n", "settings\walk_log.txt")
+}
 SpeedNow(hasteCap := 0) {
+	global NowBuffs
 	static row := 0
 	dm_GamePlace()
 	if !windowWidth
@@ -19,6 +27,7 @@ SpeedNow(hasteCap := 0) {
 	row.Take(windowX, windowY + offsetY + 48)
 	buffs := {haste: Max(0, ReadHaste(row.dots, row.width, &coconut) - hasteCap), coconut: coconut, bear: 0}
 	buffs.hastePlus := row.Line(0xEDDB4C, 20), buffs.oil := row.Has("oil"), buffs.smoothie := row.Has("smoothie"), buffs.bear := row.Has("bear")
+	NowBuffs := buffs
 	return Stride.Speed({bare: base_movespeed, gear: movespeed_gear}, buffs)
 }
 class BuffRow {

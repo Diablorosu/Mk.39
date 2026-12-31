@@ -172,8 +172,10 @@
 			case "planter": dm_gotoPlanter(step[2])
 			case "collect": dm_gotoCollect(step[2])
 			case "booster": dm_gotoBooster(step[2])
-			case "hive":
+			case "hive", "trip":
 				dm_gotoField(step[2])
+				if (step[1] = "trip")
+					GatherFirst(step[2], step[3]), step := ["hive", step[2]]
 				if !dm_walkFrom(step[2], (step.Length > 2) ? FileRead(step[3]) : "")
 					return "BLOCKED, reset"
 				return dm_findHiveSlot() ? "FOUND hive" : "NOT FOUND"
@@ -190,6 +192,14 @@
 		if (step[1] = "field" || step[1] = "planter")
 			return "arrived, see picture"
 		return (dm_imgSearch("e_button.png", 30, "high")[1] = 0) ? "FOUND E prompt" : dm_SignRed() ? "FOUND red sign" : "NOT FOUND"
+	}
+	GatherFirst(field, seconds)
+	{
+		; gathers first, so that the walk home starts with the Haste and the place a real trip ends with
+		global fieldOverrideReason := "Test", FieldUntilMins
+		FieldPlan.Take(field), FieldPlan.Begin(), FieldUntilMins := Ceil(seconds / 60)
+		dm_setSprinkler(field, FieldSprinklerLoc, FieldSprinklerDist), dm_TurnCamera(1), dm_PatternKeys()
+		trip := GatherTrip({there: 0, from: 0, to: 0}), trip.limit := Integer(seconds), trip.Mouse(), trip.Run(), dm_setShiftLock(0), dm_TurnCamera(-1), dm_OpenMenu()
 	}
 	SetGlobal(name, value)
 	{
