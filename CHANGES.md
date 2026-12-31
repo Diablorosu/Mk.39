@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.VII (1.30.7):**
+  - Stump Snail: the AI no longer drifts to the rim, where the snail's head kills. While it walked to tokens it lost its place, up to 10 tiles in a few minutes. Now it tells its place by the dark door behind the field, which never moves. When it can't see the door for 4 seconds, it stands still (with a Supreme sprinkler it walks on, and goes back to that).
 - **Mark XXX.VI (1.30.6):**
   - Coconut Crab: a flower's green bar is no longer taken for the crab's health bar, which made the AI misjudge where the crab stood, most of all at night.
   - Coconut Crab: the AI keeps out of the front right corner, where a block hides the field and it got stuck.

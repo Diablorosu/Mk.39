@@ -125,7 +125,8 @@
 		this.Walk("f1")
 		dm_setStatus("Attacking", "Stump Snail")
 		Send "{" SC_1 "}"
-		; the snail circles along the rim and only its head hurts, so the AI keeps to the round middle; it knows the usual camera only
+		; the snail circles along the rim and only its head hurts, so the AI keeps to the round middle; it knows the usual camera only.
+		; Without a sprinkler to go back to (round: 2) it stands still whenever it can't tell its place by the door behind the field
 		ai := TokenAI != "Off" && dm_AiReady(), supreme := (SprinklerType = "Supreme"), paces := ai || supreme
 		if !ai
 			dm_SendInput "{" RotUp " 2}"
@@ -138,7 +139,7 @@
 				if (currentWalk.name = "snail")
 					Send "{F13}"
 				else
-					dm_createWalk(way, "snail", ai ? dm_AiVars({front: 0, side: 0, frontMax: 4, sideMax: 4, turn: 0, round: 1}) : "")
+					dm_createWalk(way, "snail", ai ? dm_AiVars({front: 0, side: 0, frontMax: 4, sideMax: 4, turn: 0, round: supreme ? 1 : 2}) : "")
 				KeyWait "F14", "D T5 L"
 			}
 			Click "Down"
