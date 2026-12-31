@@ -36,7 +36,7 @@ class GatherPage {
 		name := Form.Value("FieldName" slot), lines := ["", "", ""]
 		if (name != "None") {
 			best := Settings.standard[name], start := StrLower(best["sprinkler"])
-			lines := ["Gathers with the best settings for this field.", "Pattern " best["pattern"] ", starting " ((start = "center") ? "in the center" : "at the " start) ", for " best["gathertime"] " minutes or until the bag is " best["percent"] "% full"
+			lines := ["Gathers with the best settings for this field.", "Pattern " best["pattern"] ", starting " ((start = "center") ? "in the center" : start) ", for " best["gathertime"] " minutes or until the bag is " best["percent"] "% full"
 				, "To set all this yourself: Settings, Advanced gathering settings"]
 		}
 		for at, line in lines

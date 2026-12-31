@@ -24,7 +24,7 @@ gtf Pepper: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait
 gtp Pepper: ramp cannon {E_down} wait100 {E_up} wait700 {Fwd_down}{Space_2} wait562 {Right_down} wait6032 {Fwd_up}{Right_up}{Space} wait1500 Back2.00 Right17.00 Fwd16.00 Right10.00 wait300 hop Right5.00 wait300 hop Fwd8.00 Right4.00 Left16.00 Fwd3.00 wait300 hop Left6.00 Right3.00 wait400 hop Fwd6.00 Right9.00 wait500 hop Fwd8.00 wait500 hop Fwd8.00 Right10.00 wait400 hop Right20.00 Back7.00 {RotRight_2} wait100
 gtf Pine Tree: ramp cannon {E_down} wait100 {E_up} wait900 {Right_down}{Space_2} wait397 {Back_down} wait4665 {Right_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
 gtp Pine Tree: ramp cannon {E_down} wait100 {E_up} wait900 {Right_down}{Space_2} wait397 {Back_down} wait4665 {Right_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
-wf Pine Tree: {RotRight_4} wait100 Left25.00 Fwd60.00 Left30.00 Fwd90.00 Left20.00 Fwd60.00 Fwd45.00 Back5.00 Right45.00
+wf Pine Tree: {RotRight_4} wait100 BackRight24.00 Right14.00 Back10.00 Fwd12.00 Left39.50 Fwd60.00 Left30.00 Fwd90.00 Left20.00 Fwd60.00 Fwd45.00 Back5.00 Right45.00
 gtf Pineapple: ramp cannon {E_down} wait100 {E_up} wait1900 {Left_down}{Space_2} wait1772 {Back_down} wait1445 {Left_up}{Back_up}{Space} wait1500 {RotRight_4} wait100
 gtp Pineapple: ramp cannon {E_down} wait100 {E_up} wait1900 {Left_down}{Space_2} wait1772 {Back_down} wait1445 {Left_up}{Back_up}{Space} wait1500 {RotRight_4} wait100 Left22.00 Fwd24.00 Left8.00 Right4.00 Back4.00
 gtf Pumpkin: ramp cannon {E_down} wait100 {E_up} wait1200 {Back_down}{Space_2} wait65 {Right_down} wait3326 {Back_up}{Right_up}{Space} wait1500 {RotRight_4} wait100
