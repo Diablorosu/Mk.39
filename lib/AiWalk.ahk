@@ -1,6 +1,6 @@
 ﻿class dm_Ai
 {
-	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0
+	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0, red := []
 	static Hold(keys)
 	{
 		this.Count()
@@ -53,7 +53,7 @@
 				this.speed := AiSpeed(), this.Count(), pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight), this.Correct(pBM), (AiField.round) && this.ByDoor(pBM), Gdip_DisposeImage(pBM)
 		this.Hold("")
 	}
-	static Look(least := 0.45)
+	static Look(least := 0.4)
 	{
 		this.speed := AiSpeed(), dm_GamePlace(), this.Count(), this.pBM := 0
 		if (windowWidth < 300)
@@ -185,18 +185,20 @@
 	}
 	static Remember(list)
 	{
-		now := A_TickCount
+		now := A_TickCount, this.red := []
 		for s in list
 		{
+			if (s.kind = "spike" && s.sure >= 0.5 && s.wide > 0.5 && s.wide < 12)
+				this.red.Push(s)
 			if !(s.kind = "token" || (AiGreen && s.kind = "star") || s.kind = "petal")
 				continue
 			for spot in this.spots
-				if (spot.kind = s.kind && Sqrt((spot.x-s.x)**2 + (spot.y-s.y)**2) < 1.2)
+				if (spot.kind = s.kind && Sqrt((spot.x-s.x)**2 + (spot.y-s.y)**2) < (s.kind = "star" ? 2 : 1.2))
 				{
-					spot.x := s.x, spot.y := s.y, spot.last := now, spot.sure := Max(spot.sure*0.8, s.sure), spot.times++
+					spot.x := s.x, spot.y := s.y, spot.last := now, spot.sure := Max(spot.sure*0.8, s.sure), spot.wide := s.wide, spot.times++
 					continue 2
 				}
-			this.spots.Push({kind: s.kind, x: s.x, y: s.y, sure: s.sure, first: now, last: now, times: 1, wide: s.wide})
+			this.spots.Push({kind: s.kind, x: s.x, y: s.y, sure: s.sure, first: now, last: now, times: 1, wide: s.wide, stood: 0})
 		}
 		i := this.spots.Length
 		while i
@@ -223,7 +225,11 @@
 			for b in this.bad
 				if (Sqrt((spot.x-b.x)**2 + (spot.y-b.y)**2) < 1)
 					continue 2
+			if (this.red.Length && this.Behind(spot))
+				continue
 			worth := (spot.kind = "star") ? 3 : 1
+			if (spot.kind = "star" && Sqrt((spot.x-this.x)**2 + (spot.y-this.y)**2) - 0.35*spot.wide > this.speed*(4500 - A_TickCount + spot.first)/1000)
+				continue
 			for other in this.spots
 				if (other != spot && Sqrt((spot.x-other.x)**2 + (spot.y-other.y)**2) < 3)
 					worth += 0.35
@@ -234,11 +240,20 @@
 		}
 		return best
 	}
+	; a red spot lies on it or in the way: dodging comes before collecting
+	static Behind(spot)
+	{
+		dx := spot.x-this.x, dy := spot.y-this.y, steps := Ceil(2*Sqrt(dx*dx + dy*dy)) || 1
+		Loop steps
+			if this.Danger(this.red, this.x + dx*A_Index/steps, this.y + dy*A_Index/steps)
+				return 1
+		return 0
+	}
 	static Roam(ms, quiet := 0)
 	{
 		if !dm_Vision.Ready()
 			return 0
-		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, stood := lost := 0
+		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, lost := 0
 		while (A_TickCount - start < ms)
 		{
 			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 10000, 300)
@@ -247,15 +262,20 @@
 				this.Hold(""), dm_Rest(100)
 				continue
 			}
+			if this.Danger(this.red, this.x, this.y)
+			{
+				this.Hold((away := this.Out(this.red, [0, 0])) = "stay" ? "" : away), dm_Rest(50)
+				continue
+			}
 			if (spot := this.Best(this.x, this.y, 14))
 			{
 				lastSeen := A_TickCount
 				left := this.Step(spot.x, spot.y)
 				if (spot.kind = "star" && left < 0.6)
 					{
-					this.Hold(""), stood := stood || A_TickCount
-					if (A_TickCount - stood > 3000)
-						this.bad.Push({x: spot.x, y: spot.y, until: A_TickCount + 6000}), stood := 0, this.seen++
+					this.Hold(""), (spot.stood || spot.stood := A_TickCount)
+					if (A_TickCount - spot.stood > 4500)
+						this.bad.Push({x: spot.x, y: spot.y, until: A_TickCount + 6000}), this.seen++
 				}
 				continue
 			}
@@ -327,7 +347,7 @@
 		start := last := A_TickCount, this.at := this.ref := 0, n := 1
 		while (A_TickCount - start < ms && A_TickCount - last < 3000)
 		{
-			list := this.Look(0.25), this.Save("petals", 400, 300)
+			list := this.Look(0.3), this.Save("petals", 400, 300)
 			this.Remember(list), best := 0, least := 999
 			for s in list
 			{
