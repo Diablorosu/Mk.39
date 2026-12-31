@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XIX (1.31.19):**
+  - Sticker Stack: the character feels its way along the stack to its pad in small steps. Before, it could walk off the platform on the first try.
+  - Walking home from Pine Tree: the way to the field's corner also works from outside the field, up to Cactus.
 - **Mark XXXI.XVIII (1.31.18):**
   - Planters: a planter that isn't in the inventory, or a field where someone else's planter stands, is left out for an hour, and that is now remembered over a restart. Before, every restart sent the character there again, about two minutes each time. Which planters stand where, and when they are ready, was remembered already.
   - Planters: once such a planter is harvested or found again, it can be used at once.

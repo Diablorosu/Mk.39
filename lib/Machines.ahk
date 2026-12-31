@@ -23,7 +23,7 @@
 		"normalmm", {fly: [-90, -112, 0, 1.2], then: "f6 r9"},
 		"honeylb", {fly: [20, 45, 0, 0.8], then: "r6 b1"},
 		"wintermm", {fly: [53, -115, 0, 1.2], then: "b19 r6 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l4"},
-		"stickerstack", {fly: [53, -115, 0, 1.2], then: "b19 r6 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l6 f4 hop f3 l10 f6"},
+		"stickerstack", {fly: [53, -115, 0, 1.2], then: "b19 r6 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l6 f4 hop f3 l6 f6"},
 		"robopass", {fly: [-60, -175, 0, 1.2], then: "r6 hop r22 f1 r7"},
 		"megamm", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r15"},
 		"blender", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r8 f26 r3"},
