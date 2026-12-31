@@ -6,6 +6,7 @@
   - Walking home: the character first waits until Haste is over, 25 seconds at most, because the counted steps are less exact at double speed.
   - Walking home: after two missed walks from a field it resets only once and then walks again. Before, it kept resetting there as long as the bag was under 30%.
   - Sticker Stack, Winter Memory Match, Honey Bee: the flight lands 3 tiles further from the edge of the ledge. It often fell past it into Pine Tree, which cost a second trip.
+  - Wind Shrine: the character stopped 2 tiles beside it, or below the last ledge. It now jumps there twice and goes on to the middle.
   - Tests in the game can gather before they walk home (`trip|Pine Tree|60`). `run.sh trip` checks that outside the game, with `AWAY=1` also the second try.
 - **Mark XXXI.XIII (1.31.13):**
   - Gathering: the character notices when it has left the field and walks back. After every round of the pattern the macro looks at the ground around the character: flowers are field, plain ground is not. Before, it only looked for its sprinkler, and when something hid that, it went on beside the field until the time was up.
