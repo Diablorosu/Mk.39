@@ -7,7 +7,7 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 
 ## A release
 1. Raise `VersionID` in `modules/begin.ahk`, write the Mark at the top of `CHANGES.md`, `git add` new files.
-2. `tools/test/run.sh`: everything at once, about 3 minutes. One part: `run.sh code|pages|start|play|snail|crab|quests`. Look at the pictures in `/tmp/mk39-test/results/pages`.
+2. `tools/test/run.sh`: everything at once, about 3 minutes. One part: `run.sh code|pages|start|play|snail|green|crab|quests`. Look at the pictures in `/tmp/mk39-test/results/pages`.
 3. Merge, then on the merged source `python3 tools/build/release.py`: makes `Diablo Macro.exe` and `Mk.39 Macro.zip` in `/tmp/mk39-release`. It stops for a token, webhook, private server link or key, for files git doesn't know, and when version, Mark and CHANGES.md differ.
 4. On D's PC: the exe goes over `Diablo Macro.exe` in every folder of the vault note `Macro folders to update.md`, the zip over `Mk.39 Macro.zip`. Never write in an `app\` folder: the exe updates that itself and keeps settings, patterns and paths. Then the vault notes.
 
@@ -18,6 +18,10 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 
 Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCrab|6` (fights again and again for up to 6 hours, until it is won or not there three times) and `loop`, then Start. Each fight goes to `settings\test_results.txt`; with "Save its pictures" on, pictures go to `settings\diagnostics\ai\crab` and every look to `settings\diagnostics\ai\crab.txt` (ms, place, health %, fit, crab, claw cells, tokens, way, red spots as x,y,age).
 
+## The AI that sees tokens, petals and green dots
+- `lib/data/vision.bin` is the net, `lib/src/vision.c` runs it, `lib/AiWalk.ahk` walks. Classes: token, petal (leaf shaped; the round blocks are gumdrops), bloom, mark, leaf, spike (red spots), star (green discs on the ground, 2 to 6 tiles wide, seen about 4 seconds before something lands there).
+- `tools/train/vision`: `model.py` reads and writes `vision.bin` as a torch net, `labels2.json` (not on GitHub) says what is in which picture, `data.py` makes training pictures from them (moved, recoloured, with drawn discs and petals), `train.py from.bin to.bin minutes rate` trains, `ev.py a.bin b.bin` counts found and wrong on pictures kept apart. The pictures and labels are private: on D's side in `macro-tests/vision-ai`, never on GitHub.
+
 ## What the tests cover
 | Part | Checks |
 |---|---|
@@ -27,6 +31,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 | quests | the quest log of a pretend game (`questgame.ahk`): one click to open and one to shut, also in a slow game and with white behind the tabs; finished quests handed in, Honey Bee's not |
 | play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering, no errors |
 | snail | Stump Snail: the AI fetches pretend tokens and stays off the rim, though it really walks further than it believes; it tells its place by the drawn door behind the field; a whole fight before a pretend game with a health bar |
+| green | green dots that land after 4 seconds, and tokens, fall in a pretend field: the AI has to stand in enough of them |
 | crab | Coconut Crab: field, red spots, claws and bar drawn as the camera shows them, and the AI (vision, net, keys) has to dodge and fetch tokens for 45 seconds; then the macro's part before a pretend game |
 
 After a way was changed on purpose: `ACCEPT=1 tools/test/run.sh code` and commit `ways.txt`.
