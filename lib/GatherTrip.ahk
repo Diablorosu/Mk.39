@@ -11,7 +11,7 @@
 	Boosted => nowUnix() - GatherFieldBoostedStart
 	Glitter => nowUnix() - LastGlitter
 	Run() {
-		round := 0
+		round := beside := 0
 		while this.Goes() {
 			this.Mouse()
 			if !DisableToolUse
@@ -33,6 +33,15 @@
 					KeyWait "F14", "T180 L"
 				break
 			}
+			; the snail's shell in Stump looks like plain ground. Four times in a row is a mistake, such as a wall in view
+			if (FieldName != "Stump" && beside < 4 && (back := dm_BackToField()) != 1) {
+				if !back {
+					this.reason := "Left Field"
+					break
+				}
+				beside++, round := 0, this.again := 1
+			} else if (beside < 4)
+				beside := 0
 			if (SprinklerType = "Supreme" || SprinklerType = "Diamond")
 				Sprinklers.Return((this.exact || this.again) ? 0 : 4)
 		}
