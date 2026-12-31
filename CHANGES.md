@@ -1,5 +1,10 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.O (1.31.0):**
+  - Gather: every field has its own best settings, and on the Gather page you only choose the fields. The settings go together with the AI that goes to tokens: compact patterns that end where they began, in the middle of the field instead of a corner, with nothing in front of the camera. In Cactus, Clover and Stump the character now walks a pattern instead of standing still.
+  - Settings: "Advanced gathering settings" brings back the pattern, start, camera, time and the rest on the Gather page. It is off at first, also after an update. What you had set is kept and comes back when you switch it on.
+  - Go home by: Auto in every field, so with a nearly empty bag the character resets instead of walking.
+  - With the Supreme Saturator the character may stay for another round in every field, as it goes back to the sprinkler by itself.
 - **Mark XXX.VIII (1.30.8):**
   - Pine Tree: the walk back to the hive first goes into the corner of the field and counts from there. It used to count from wherever gathering ended, so with another start in the field or another pattern it missed the gap in the fence before the hives and walked into things.
   - Walking home: with 30% or more in the bag the macro walks. After missing the hive twice from a field it always reset from there, also with a full bag, which loses the pollen. Old misses no longer count.

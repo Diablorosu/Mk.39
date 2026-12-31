@@ -5,7 +5,7 @@
 		this.noHoney := 0, this.honeySeen := this.began, this.planterSeen := 0
 		this.questField := FieldName, this.looked := 0, this.changed := quest.there ? 2 : 0
 		this.round := this.best := quest.from, this.still := this.began - ((fieldOverrideReason = "Quest") ? dm_QuestStuck() : 0)
-		this.exact := FieldDriftCheck && FieldPattern != "Stationary", this.drift := this.exact && SprinklerType = "Supreme"
+		this.exact := FieldDriftCheck && FieldPattern != "Stationary", this.drift := FieldPattern != "Stationary" && SprinklerType = "Supreme"
 	}
 	Seconds => nowUnix() - this.began
 	Boosted => nowUnix() - GatherFieldBoostedStart

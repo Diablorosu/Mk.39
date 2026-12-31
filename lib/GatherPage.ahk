@@ -11,27 +11,43 @@ class GatherPage {
 		, "convert", "Walk", "sprinkler", "Center", "distance", 10, "camera", "None", "turns", 1, "drift", 1)
 	__New(window, left, top, patterns, current := (*) => 0, rainbow := (*) => 0) {
 		this.window := window, this.patterns := patterns, this.current := current, this.rainbow := rainbow
-		this.fields := []
+		this.fields := [], this.best := []
 		for name in Settings.standard
 			this.fields.Push(name)
 		this.form := Form(window, left, top)
 		Loop 3
 			this.Field(A_Index)
-		this.form.Refresh()
+		this.form.views["AdvancedGather"] := (*) => 0, this.form.Refresh()
 	}
 	Field(slot) {
 		page := this.form, key := (part) => "Field" part slot
 		used := () => Form.Value("FieldName" slot) != "None"
 		page.Card("Field " slot, 0, (slot - 1) * 128, 850, 122)
-		page.Button("CopyGather" slot, "Copy", 640, 4, 58, 22, () => A_Clipboard := this.AsText(slot), used)
-		page.Button("PasteGather" slot, "Paste", 702, 4, 58, 22, () => this.Paste(slot, A_Clipboard), () => slot = 1 || Form.Value("FieldName2") != "None")
-		page.Button("SaveFieldDefault" slot, "Save", 764, 4, 80, 22, () => this.SaveStandard(slot), used)
 		choices := this.fields.Clone()
 		if (slot > 1)
 			choices.InsertAt(1, "None")
-		for head in [["Field", 14, 150], ["Pattern", 176, 170], ["Length", 358, 60], ["Width", 430, 50], ["Minutes", 492, 60], ["Bag %", 564, 60], ["Start in field", 640, 130], ["Distance", 774, 72]]
-			page.Head(head[1], head[2], 28, head[3])
+		page.Head("Field", 14, 28, 150)
 		page.Pick(key("Name"), choices, 14, 46, 150, (name) => this.FieldChosen(slot), () => slot < 3 || Form.Value("FieldName2") != "None")
+		page.Only(() => !Form.Value("AdvancedGather"), () => this.best.Push([page.Label("", 186, 40, 650), page.Label("", 186, 62, 650, "cMuted"), page.Label("", 186, 84, 650, "cMuted")]))
+		page.Only(() => Form.Value("AdvancedGather"), () => this.Own(slot, page, key, used))
+		show := page.views[key("Name")], page.views[key("Name")] := (name) => (show(name), this.ShowBest(slot)), this.ShowBest(slot)
+	}
+	ShowBest(slot) {
+		name := Form.Value("FieldName" slot), lines := ["", "", ""]
+		if (name != "None") {
+			best := Settings.standard[name], start := StrLower(best["sprinkler"])
+			lines := ["Gathers with the best settings for this field.", "Pattern " best["pattern"] ", starting " ((start = "center") ? "in the center" : start) ", for " best["gathertime"] " minutes or until the bag is " best["percent"] "% full"
+				, "To set all this yourself: Settings, Advanced gathering settings"]
+		}
+		for at, line in lines
+			this.best[slot][at].Text := line
+	}
+	Own(slot, page, key, used) {
+		page.Button("CopyGather" slot, "Copy", 640, 4, 58, 22, () => A_Clipboard := this.AsText(slot), used)
+		page.Button("PasteGather" slot, "Paste", 702, 4, 58, 22, () => this.Paste(slot, A_Clipboard), () => slot = 1 || Form.Value("FieldName2") != "None")
+		page.Button("SaveFieldDefault" slot, "Save", 764, 4, 80, 22, () => this.SaveStandard(slot), used)
+		for head in [["Pattern", 176, 170], ["Length", 358, 60], ["Width", 430, 50], ["Minutes", 492, 60], ["Bag %", 564, 60], ["Start in field", 640, 130], ["Distance", 774, 72]]
+			page.Head(head[1], head[2], 28, head[3])
 		page.Pick(key("Pattern"), this.patterns, 176, 46, 170, , used)
 		page.Scale(key("PatternSize"), GatherPage.Sizes, 358, 50, 60, , used)
 		page.Count(key("PatternReps"), 1, 9, 430, 50, 50, , used)
@@ -57,7 +73,7 @@ class GatherPage {
 		return list
 	}
 	FieldChosen(slot) {
-		this.UseStandard(slot)
+		this.UseStandard(slot), this.ShowBest(slot)
 		name := Form.Value("FieldName" slot)
 		if (slot = 2 && name = "None")
 			this.form.Set("FieldName3", "None"), this.UseStandard(3)

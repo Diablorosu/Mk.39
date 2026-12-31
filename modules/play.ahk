@@ -68,7 +68,7 @@ class StartCheck {
 		return 1
 	}
 	static Drift() {
-		if (FDCWarn != 1 || SprinklerType = "Supreme" || SprinklerType = "Diamond")
+		if (!AdvancedGather || FDCWarn != 1 || SprinklerType = "Supreme" || SprinklerType = "Diamond")
 			return
 		fields := ""
 		Loop 3

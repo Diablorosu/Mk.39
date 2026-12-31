@@ -14,7 +14,7 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn()
 }
 TestNames() {
 	; every name the loader has never seen a value for has to have one by now: a setting. The rest are slips of the pen
@@ -32,6 +32,44 @@ TestNames() {
 		try return (value := %name%, 1)
 		return 0
 	}
+}
+TestFields() {
+	; every field has settings that work, they are used whatever was set before, and only the advanced settings let the own ones through
+	global AdvancedGather, FieldName1, FieldPattern1, FieldUntilMins1, FieldPattern, FieldUntilMins, FieldName, FieldSprinklerLoc
+	wrong := "", keep := [AdvancedGather, FieldName1, FieldPattern1, FieldUntilMins1]
+	TestSay(AdvancedGather == 0, "fields: fixed settings at first", "AdvancedGather is '" AdvancedGather "'")
+	FieldPattern1 := "Lines", FieldUntilMins1 := 77
+	for name, best in Settings.standard {
+		for part in GatherPage.Parts
+			if !GatherPage.Fits(best[part[2]], part[3] || patternlist, part[1] = "UntilPack")
+				wrong .= " " name " " part[2] ";"
+		FieldName1 := name, AdvancedGather := 0, FieldPlan.TakeSlot(1)
+		if (FieldName != name || FieldPattern != best["pattern"] || FieldSprinklerLoc != best["sprinkler"] || FieldUntilMins != 10)
+			wrong .= " " name " doesn't use its best settings;"
+		FieldPlan.Take(name)
+		if (FieldPattern != best["pattern"])
+			wrong .= " " name " doesn't use them for a quest;"
+		AdvancedGather := 1, FieldPlan.TakeSlot(1)
+		if (FieldName != name || FieldPattern != "Lines" || FieldUntilMins != 77)
+			wrong .= " " name " doesn't use the own settings;"
+	}
+	TestSay(wrong = "", "fields: " Settings.standard.Count " with their best settings", wrong)
+	AdvancedGather := keep[1], FieldName1 := keep[2], FieldPattern1 := keep[3], FieldUntilMins1 := keep[4]
+	; a folder of an older Mark: Bamboo as it came, Rose changed
+	folder := A_WorkingDir "\settings\test\older", DirCreate(folder), text := "", now := [Settings.main, Settings.fields, Settings.planters]
+	for name, before in Settings.FieldParts(FieldDefaultsBefore()) {
+		before["convert"] := "Walk", text .= "[" name "]`n"
+		if (name = "Rose")
+			before["pattern"] := "Snake"
+		for what, value in before
+			text .= what "=" value "`n"
+	}
+	FileAppend("[Gather]`nFieldName1=Rose`nFieldPattern1=Snake`n", folder "\dm_config.ini"), FileAppend(text, folder "\field_config.ini")
+	Settings.Open(patternlist, folder), own := Settings.fields.parts, first := own["Bamboo"]["pattern"] " " own["Bamboo"]["convert"] " " own["Rose"]["pattern"] " " Settings.main.Get("FieldPattern1") " " Settings.main.Get("AdvancedGather")
+	TestSay(first = "Kettle Auto Snake Snake 0", "fields: settings of an older Mark kept where they were changed", first)
+	own["Bamboo"]["pattern"] := "Fork", Settings.fields.Save(), Settings.Open(patternlist, folder)
+	TestSay(Settings.fields.parts["Bamboo"]["pattern"] = "Fork", "fields: changed only once", Settings.fields.parts["Bamboo"]["pattern"])
+	Settings.main := now[1], Settings.fields := now[2], Settings.planters := now[3]
 }
 TestWays() {
 	all := []
@@ -214,6 +252,12 @@ TestPages() {
 		Gdip_DisposeImage(view)
 		TestSay(colors.Count > 8, "page " name, "looks empty")
 	}
+	Shoot(name) => (WinGetPos(&x, &y, &w, &h, Desk.main.window), view := Gdip_BitmapFromScreen(x "|" y "|" w "|" h), Gdip_SaveBitmapToFile(view, "settings\test\pages\" name ".png"), Gdip_DisposeImage(view))
+	Desk.main.Open("Gather"), Form.SetAnywhere("FieldName2", "Pine Tree"), Sleep(300), Shoot("Gather two fields")
+	fixed := MainGui["FieldPattern1"].Visible, Form.SetAnywhere("AdvancedGather", 1), Sleep(400), Shoot("Gather advanced")
+	TestSay(!fixed && MainGui["FieldPattern1"].Visible && MainGui["PasteGather1"].Visible, "fields: settings only shown when advanced")
+	Desk.main.Open("Settings"), Sleep(300), Shoot("Settings advanced"), Desk.main.Open("Gather"), Form.SetAnywhere("AdvancedGather", 0), Sleep(300)
+	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
 	TestThemes()
 }
 TestThemes() { ; the colours menu belongs to Mk.39, the other themes can't be changed, also not by colours kept by an older Mark

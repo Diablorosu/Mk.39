@@ -115,7 +115,7 @@
 				HiveConfirmed := 0, dm_Reset(0, 0, 0)
 				dm_setStatus("Traveling", "Test: " step[2] " to " step[3])
 				dm_gotoField(step[2])
-				dm_setSprinkler(step[2], FieldDefault[step[2]]["sprinkler"], FieldDefault[step[2]]["distance"])
+				dm_setSprinkler(step[2], FieldPlan.Best(step[2])["sprinkler"], FieldPlan.Best(step[2])["distance"])
 				Report(line, "at the start", 0), begin := A_TickCount
 				dm_WalkRoute(step.Has(4) ? step[4] : dm_FieldRoute(step[2], step[3]), dm_FieldFace(step[2]), dm_FieldFace(step[3]))
 				begin := Round((A_TickCount - begin)/1000, 1)
