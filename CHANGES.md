@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.VIII (1.31.8):**
+  - Tunnel Bear: the character glides past the place where the bear appears. On foot it was just there when the bear came, and died every time. Then it gives way steadily while the bees fight, as the bear never stops coming.
+  - Bug run: after the Spider the macro goes to the Strawberry ladybugs by cannon. On foot it got stuck at the spider's cave, and still counted the ladybugs as killed.
 - **Mark XXXI.VII (1.31.7):**
   - Walking home: fewer shortcuts. Pine Tree, Pumpkin and Cactus walk down the red ramp behind the 15 bee gate instead of dropping off the platform into Strawberry, and Clover goes down beside its ladder and through Dandelion instead of off its ledge into Blue Flower.
   - Walking home: Strawberry and Clover now come out at Dandelion's fence, which sends the character through its gap to the hives.

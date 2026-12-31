@@ -30,7 +30,6 @@
 				return
 		}
 	}
-	static Near() => HealthBars().Length && BossHealth.widest > windowWidth // 9
 	static Seen(seconds, right := 0) {
 		end := A_TickCount + seconds * 1000
 		Loop {
@@ -41,6 +40,16 @@
 		return 0
 	}
 	static Says(picture, near := 25) => dm_imgSearch(picture, near, "lowright")[1] = 0
+	static Tells(name) {
+		; the game's lines at the lower right: "Defeated ..." and "+5 Royal Jellies (from ...)"
+		if !dm_Ocr.Ready()
+			return 0
+		dm_GamePlace(), view := Gdip_BitmapFromScreen(windowX + windowWidth * 3 // 4 "|" windowY + windowHeight * 3 // 5 "|" windowWidth // 4 "|" windowHeight * 2 // 5), lines := dm_Ocr.Lines(view, 2), Gdip_DisposeImage(view)
+		for line in lines
+			if InStr(line.text, name)
+				return 1
+		return 0
+	}
 	static BabyLove() {
 		dm_setStatus("Waiting", "BabyLove Buff")
 		Sleep 1500
@@ -59,22 +68,31 @@
 		if TunnelBearBabyCheck
 			this.BabyLove()
 		dm_setStatus("Searching", "Tunnel Bear")
-		this.Walk("b27 l2.5")
+		; the bear appears about 5 tiles past the line that wakes it (some 10 tiles down the tunnel), a second later, and kills at a touch.
+		; On foot the character was just there, so it glides past; going back instead makes the bear go away
+		this.Walk("b5 g:b1 b14 l2.5")
 		if !this.Seen(5)
 			return "missing"
 		dm_setStatus("Attacking", "Tunnel Bear")
 		dm_SendInput "{" RotUp " 3}"
-		end := A_TickCount + 240000
-		while (A_TickCount < end && !youDied) {
-			if this.Says("tunnelbeardead.png") {
+		; the bear walks on slowly and never stops. Its bar tells how far it is: a 17th of the picture when it touches, a 28th where the bees
+		; no longer attack it. So the character gives way in small steps, only as far as needed
+		began := next := A_TickCount, gone := wide := 0
+		while (A_TickCount - began < 160000 && !youDied) {
+			bars := HealthBars().Length, gone := bars ? 0 : gone || A_TickCount
+			if (this.Says("tunnelbeardead.png") || (gone && A_TickCount - gone > 1000 && this.Tells("Tunnel Bear"))) {
 				dm_SendInput "{" RotDown " 3}"
 				dm_setStatus("Looting", "Tunnel Bear"), this.Walk("f54 b81")
 				return "won"
 			}
-			if (A_TickCount - end + 240000 < 3000 || this.Near())
-				this.Walk("b1", 5)
+			if (gone && A_TickCount - gone > 15000)
+				break
+			if bars
+				wide := BossHealth.widest / windowWidth
+			if (wide > 1 / 22 && (bars || A_TickCount >= next))
+				next := A_TickCount + 1500, this.Walk(wide > 1 / 19 ? "b5" : "b2.5", 5)
 			else
-				Sleep 500
+				Sleep 100
 		}
 		return ""
 	}
