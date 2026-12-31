@@ -44,6 +44,7 @@
 #Include "Machines.ahk"
 #Include "Visits.ahk"
 #Include "PlanterPlan.ahk"
+#Include "GroundLook.ahk"
 #Include "FieldCheck.ahk"
 #Include "FieldPlan.ahk"
 #Include "GatherTrip.ahk"
@@ -65,7 +66,7 @@
 #Include "AdvancedPage.ahk"
 #Include "DebugReport.ahk"
 #Warn VarUnset, Off
-VersionID := "1.31.16"
+VersionID := "1.31.17"
 RunWith32() {
 	SplitPath A_AhkPath, , &folder
 	if (A_PtrSize = 4)

@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XVII (1.31.17):**
+  - Gathering: the character drifts out of the field less often. It mostly drifted when the AI fetched tokens beside the pattern: small mistakes added up, and bees and bubbles hid the sprinkler. The AI now leaves tokens, bubbles and green dots that lie beside the field, and when the sprinkler can't be seen near the edge, the character steps inward after the round.
+  - Gathering: the check for having left the field also looks every 2.5 seconds during a round, not only at its end.
 - **Mark XXXI.XVI (1.31.16):**
   - Walks home are tried in a simulation before they change: `python3 tools/test/waysim.py` walks them on a map with walls, fences and posts, from 300 starting spots, with steps up to 30% too long.
   - Walking home, narrow places: the character feels for the gap in small steps instead of one long counted walk, so steps that come out too long with Haste no longer matter. That is so at gate 15 and the dark rock behind it (Pine Tree, Pumpkin, Cactus), at the 6 tiles wide gap in Sunflower's fence by the "3" (the same three, Rose, Sunflower) and at the ramp behind gate 5 (Bamboo, Spider, Strawberry). Before, it walked past these and got stuck, or slipped into Strawberry.
