@@ -45,7 +45,7 @@ OwnPictures.Rarely()
 		own := Stride.Split(MoveSpeedNum)
 		head .= '#Include "Stride.ahk"`n#Include "Walk.ahk"`nbase_movespeed := ' own.bare ', movespeed_gear := ' own.gear '`n'
 	} else
-		head .= 'Walk(tiles, *) => HyperSleep(tiles * 4000 / ' MoveSpeedNum ')`n'
+		head .= 'Walk(tiles, *) => HyperSleep(tiles * 4000 / ' MoveSpeedNum ')`nCalm(*) => 0`n'
 	head .= dm_KeyVars() 'offsetY := ' dm_GameTop() ', HiveSlot := ' HiveSlot ', HiveBees := ' HiveBees ', KeyDelay := ' KeyDelay ', MoveMethod := "' MoveMethod '", MoveSpeedNum := ' MoveSpeedNum '`n'
 	return head '#Include "WalkScript.ahk"`n' vars '`nWalkOnce()`n`nWay() {`n' movement '`n}`n'
 }

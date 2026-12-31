@@ -12,7 +12,7 @@
 		"snowmachine", {fly: [-120, -55, 0, 1.2], then: ""},
 		"blueberrydis", {fly: [-100, -55, 0, 0.8], then: "b7 l11 hop l14 f8 l3 f4 l4 b3"},
 		"clock", {fly: [-133, -34, 0, 1.2], then: ""},
-		"honey", {fly: [50, -115, 0, 1.2], then: "b19 r3"},
+		"honey", {fly: [53, -115, 0, 1.2], then: "b19"},
 		"onett", {fly: [-60, -175, 0, 1.2], then: "b26 hop b30 r16 b5"},
 		"crib", {fly: [-60, -175, 0, 1.2], then: "b26 hop b34 r5 hop b5"},
 		"candles", {fly: [80, 15, 0, 0.8], then: "l4 b5"},
@@ -22,13 +22,13 @@
 		"brown", {fly: [-127, -24, 0, 1.2], then: "r6 f4"},
 		"normalmm", {fly: [-90, -112, 0, 1.2], then: "f6 r9"},
 		"honeylb", {fly: [20, 45, 0, 0.8], then: "r6 b1"},
-		"wintermm", {fly: [50, -115, 0, 1.2], then: "b19 r9 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l4"},
-		"stickerstack", {fly: [50, -115, 0, 1.2], then: "b19 r9 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l6 f4 hop f3 l10 f6"},
+		"wintermm", {fly: [53, -115, 0, 1.2], then: "b19 r6 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l4"},
+		"stickerstack", {fly: [53, -115, 0, 1.2], then: "b19 r6 hop r5 hop f5 r2 hop f3 r4 hop f8 hop l4 hop r9 b4 r4 b7 l6 f4 hop f3 l10 f6"},
 		"robopass", {fly: [-60, -175, 0, 1.2], then: "r6 hop r22 f1 r7"},
 		"megamm", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r15"},
 		"blender", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r8 f26 r3"},
 		"extrememm", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 f2"},
-		"windshrine", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 r12 w0.4 hop r10 b30 w0.4 hop b13 r1"},
+		"windshrine", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 r12 w0.4 hop r10 b30 w1 hop b3 hop b12 r3"},
 		"antpass", {fly: [-75, 40, 0, 0.8], then: "f28 l30 b12 r11 b10"},
 		"rbpdelevel", {fly: [62, -60, 0, 0.8], then: "f14 l13 b5 hop l5 w0.3 r3 hop r5 b5 w0.3 hop l7"},
 		"honeystorm", {fly: [-122, -31, 0, 1.2], then: "r13 b4"},
@@ -100,6 +100,8 @@
 				code .= "dm_Walk(" m[2] ", " this.Names[SubStr(m[1], 1, 1)] (StrLen(m[1]) > 1 ? ", " this.Names[SubStr(m[1], 2)] : "") ")`n"
 			else if RegExMatch(step, "^t(-?\d)$", &m)
 				code .= 'Send "{" ' (m[1] < 0 ? "RotLeft" : "RotRight") ' " ' Abs(m[1]) '}"`nHyperSleep(100)`n'
+			else if (step = "calm")
+				code .= "Calm()`n"
 			else if (step = "hop")
 				code .= "Hop()`n"
 			else if RegExMatch(step, "^w([\d.]+)$", &m)

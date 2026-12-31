@@ -1,9 +1,9 @@
 #!/bin/bash
-# run.sh [code|pages|start|play|snail|green|crab|quests|stack]: tests the macro outside the game. Without a name: all nine at once, each with its own Wine and screen (about 3 minutes).
+# run.sh [code|pages|start|play|snail|green|crab|quests|stack|trip]: tests the macro outside the game. Without a name: all ten at once, each with its own Wine and screen (about 3 minutes).
 # ACCEPT=1 run.sh code: keeps the present ways as the right ones.
 if [ $# != 1 ]; then
 	. "$(dirname "$0")/wine.sh"; base=$WORK; stopwine; n=0; bad=0
-	for t in ${@:-code pages start play snail green crab quests stack}; do
+	for t in ${@:-code pages start play snail green crab quests stack trip}; do
 		n=$((n+1)); mkdir -p "$base/$t/home"; [ -d "$base/$t/wine" ] || { cp -al "$base/wine" "$base/$t/wine"; rm "$base/$t"/wine/*.reg; cp "$base"/wine/*.reg "$base/$t/wine/"; }
 		WORK=$base/$t SCREEN=:$((93+n)) RESULTS=$base/results "$0" $t > "$base/$t.txt" 2>&1 & jobs[n]=$!; names[n]=$t
 	done
@@ -88,5 +88,11 @@ play() { # presses Start before a pretend game
 	pretend play || return; echo Play > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
 	for line in 'Begin: Main Loop' 'Traveling: ' 'Gathering: '; do waitfor settings/debug_log.txt "$line" ${PLAY:-90} && say PASS "play reaches $line" || { say FAIL "play never reaches $line"; tail -5 settings/debug_log.txt; break; }; done
 	waitfor settings/test/result.txt '^done' 200 || say FAIL "the pause didn't come to an end"; grep -v ^done settings/test/result.txt; grep -q ^FAIL settings/test/result.txt && bad=1; W import -window root "$RESULTS/play.png"; errors play; grep -q "Error: " settings/debug_log.txt && say FAIL "the macro stopped after an error"; cp settings/debug_log.txt "$RESULTS/play.log"; stopwine
+}
+trip() { # a gathering trip with the walk home from settings/test_plan.txt, before a pretend game; AWAY=1: the hive is found only on the second try
+	pretend trip || return; echo Trip > settings/test/job.txt; printf 'trip|Sunflower|12\nloop\n' > settings/test_plan.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
+	[ -z "$AWAY" ] || { waitfor settings/debug_log.txt 'Traveling: Hive' 80; : > settings/test/away.txt; waitfor settings/debug_log.txt 'trying again' 200 && say PASS 'no hive: tries again' || say FAIL 'no second try'; rm -f settings/test/away.txt; }
+	waitfor settings/test_results.txt 'trip|' ${PLAY:-100}; grep -q 'trip|.*FOUND' settings/test_results.txt && say PASS "trip gathers and walks home: $(cut -f3,4 settings/test_results.txt | head -1)" || { say FAIL "trip: $(cat settings/test_results.txt)"; tail -8 settings/debug_log.txt; }
+	errors trip; stopwine
 }
 stopwine; $1; stopwine; exit $bad

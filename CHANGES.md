@@ -1,5 +1,15 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XIV (1.31.14):**
+  - Walking home from Pine Tree, Pumpkin and Cactus: behind gate 15 the character now keeps to the wall on the right, past Sunflower to the gap in the last fence. Before, it sometimes came down in Strawberry and got stuck behind a fence, or beside the big cactus, and full bags were lost.
+  - Walking home: when the hive isn't found, the character goes to the wall right of the hives and tries again from there, twice with more than 30% in the bag. Before, it reset at once.
+  - Walking home: with Haste the character ran past its own hive and gave up after 12 steps back, with a full bag. It now comes back up to 32 steps, and searches again when that fails too.
+  - Walking home: the character first waits until Haste is over, 25 seconds at most, because the counted steps are less exact at double speed.
+  - Walking home: after two missed walks from a field it resets only once and then walks again. Before, it kept resetting there as long as the bag was under 30%.
+  - Sticker Stack, Winter Memory Match, Honey Bee: the flight lands 3 tiles further from the edge of the ledge. It often fell past it into Pine Tree, which cost a second trip.
+  - Walking home from Blue Flower, Strawberry, Clover, Bamboo, Spider, Pineapple and Stump: the last part goes right along Dandelion's fence to the corner beside the bee shop, and from there down the path to the hives. Before, it aimed for a small gap in the fence, sometimes missed it and got stuck behind the shop.
+  - Wind Shrine: the character stopped 2 tiles beside it, or below the last ledge. It now jumps there twice and goes on to the middle.
+  - Tests in the game can gather before they walk home (`trip|Pine Tree|60`). `run.sh trip` checks that outside the game, with `AWAY=1` also the second try.
 - **Mark XXXI.XIII (1.31.13):**
   - Gathering: the character notices when it has left the field and walks back. After every round of the pattern the macro looks at the ground around the character: flowers are field, plain ground is not. Before, it only looked for its sprinkler, and when something hid that, it went on beside the field until the time was up.
   - Gathering: when it can't get back within 45 seconds, the trip ends and it goes home as usual. Stump is left out, as the snail's shell looks like plain ground.

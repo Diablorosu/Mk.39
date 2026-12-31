@@ -9,7 +9,7 @@ TestWhenReady() {
 	catch as e
 		TestSay(0, job, e.Message " " e.Extra " (" e.File " " e.Line ")")
 	FileAppend "done`n", "settings\test\result.txt"
-	if (job != "Play")
+	if !(job ~= "^(Play|Trip)$")
 		ExitApp
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
@@ -439,6 +439,7 @@ TestCrab() {
 	TestSay(Bosses.Due("CoconutCrab"), "crab: due once switched on", "is not due"), Bosses.Note("CoconutCrab")
 	TestSay(!Bosses.Due("CoconutCrab"), "crab: rests 36 hours after a win", "is due again")
 }
+TestTrip() => (Form.Keep("ClockCheck", 0), start())
 TestPlay() {
 	Form.Keep("ClockCheck", 0), UiTick.Set(TestPause, 1000), start()
 }

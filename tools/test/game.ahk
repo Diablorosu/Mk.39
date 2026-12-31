@@ -16,6 +16,15 @@ for y, line in PollenLabel.look
 		if (A_LoopField = "#")
 			Part(W // 2 + PollenLabel.left + A_Index - 1, PollenLabel.usualRow + y - 1, 1, 1, 0xFF101010)
 sign := Gdip_CreateBitmapFromFile(folder "\dm_image_assets\own\makehoney.png"), cannon := Gdip_CreateBitmapFromFile(folder "\dm_image_assets\own\cannon sign.png")
+Gdip_SaveBitmapToFile(view, plain := folder "\settings\test\plain.png")
 Part(W // 2 - 190, 45, 380, 75, 0xFF202020), Gdip_DrawImage(g, sign, W // 2 - 180, 70), Gdip_DrawImage(g, cannon, W // 2 - 40, 60), Gdip_DeleteGraphics(g), Gdip_SaveBitmapToFile(view, drawn := folder "\settings\test\game.png")
-game := Gui(, "Roblox"), game.MarginX := game.MarginY := 0, game.Add("Picture", "x0 y0 w" W " h" H, drawn)
+game := Gui(, "Roblox"), game.MarginX := game.MarginY := 0, shown := game.Add("Picture", "x0 y0 w" W " h" H, drawn)
 game.OnEvent("Close", (*) => ExitApp()), game.Show("x100 y60 w" W " h" H)
+; no sign, as away from the hive, while settings\test\away.txt exists
+goneFile := folder "\settings\test\away.txt", was := ""
+Away() {
+	global was
+	if ((now := FileExist(goneFile)) != was)
+		was := now, shown.Value := now ? plain : drawn
+}
+SetTimer(Away, 200)
