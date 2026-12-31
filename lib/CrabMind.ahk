@@ -8,6 +8,7 @@ class dm_Crab {
 			try this.net := FileRead(file, "RAW")
 		return this.net && dm_Vision.Ready()
 	}
+	static ended := -9999
 	static Start() {
 		this.middle := {x: -5, y: -1.5}, this.wrong := 0, this.fallen := 0, this.empty := 0, this.spots := [], this.quiet := 3, this.claws := [3, 3], this.crab := {x: -12, y: 11, v: 0, unseen: 9}, this.way := 0, this.at := dm_QPC(), this.lost := 0, this.dodged := 0
 	}
@@ -118,7 +119,7 @@ class dm_Crab {
 			good := NumGet(this.ways, A_Index * 4 - 4, "Float"), nx := x + right[A_Index] * speed * 0.3, ny := y + ahead[A_Index] * speed * 0.3
 			if (Abs(nx) > X_ - 0.3 && Abs(nx) > Abs(x) || Abs(ny) > Y_ - 0.3 && Abs(ny) > Abs(y)) ; never over the edge, whatever the net says
 				continue
-			if (ny > y && this.Near(nx, ny)) ; nor nearer to the crab
+			if (ny > y && this.Near(nx, ny) || nx > 7 && ny < -4 && (nx > x || ny < y)) ; nor nearer to the crab, nor into the front right corner, where a block hides the field
 				continue
 			if (good > most)
 				most := good, best := A_Index - 1
@@ -129,10 +130,16 @@ class dm_Crab {
 	static Fight(ms) {
 		if !this.Ready()
 			return 0
-		start := A_TickCount, dm_Ai.at := dm_Ai.ref := 0, dm_Ai.x := dm_Ai.y := 0, dm_Ai.spots := [], this.Start(), this.Log("begin " FormatTime(, "MM-dd HH:mm:ss"))
+		start := A_TickCount
+		if (start - this.ended < 2000 && this.lost < 1) ; the next minute of the same fight: it knows where it is
+			this.at := dm_QPC()
+		else
+			dm_Ai.at := dm_Ai.ref := 0, dm_Ai.x := dm_Ai.y := 0, dm_Ai.spots := [], this.Start()
+		this.Log("begin " FormatTime(, "MM-dd HH:mm:ss"))
 		while (A_TickCount - start < ms && this.lost < 6) {
-			if (this.fallen > 1.5 || this.empty > 2) { ; beside the field or dead: the fight is over, the macro reads this file
-				FileAppend(this.empty > 2 ? "died" : "fell", "settings\crab fallen.txt")
+			away := this.lost > 3 && this.crab.unseen > 3
+			if (this.fallen > 1.5 || this.empty > 2 || away) { ; beside the field, dead, or in a place without field and crab: the fight is over, the macro reads this file
+				FileAppend(this.empty > 2 ? "died" : away ? "away" : "fell", "settings\crab fallen.txt")
 				break
 			}
 			dm_Ai.Remember(dm_Ai.Look())
@@ -155,7 +162,7 @@ class dm_Crab {
 				line .= " " Round(s.x, 1) "," Round(s.y, 1) "," Round(s.age, 2)
 			this.Log(line), dm_Rest(10)
 		}
-		dm_Ai.Hold(""), dm_Ai.Note("coconut crab (" this.dodged " red spots)", A_TickCount - start)
+		this.ended := A_TickCount, dm_Ai.Hold(""), dm_Ai.Note("coconut crab (" this.dodged " red spots)", A_TickCount - start)
 		return 1
 	}
 }

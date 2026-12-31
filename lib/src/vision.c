@@ -213,11 +213,13 @@ static int crab(const args *A)
 		short *col = (short*)(use+CW*CH+8); int W = A->w*3/4, top = A->h*9/100, part, all = 0, least = A->w*A->h/20000, t; if (W > 4000) W = 4000;
 		for (part = 0; part < 2 && all < least; part++) {
 			all = 0; for (x = 0; x < W; x++) col[x] = 0;
-			for (y = top; y < A->h*(part ? 30 : 45)/100; y++) { const u8 *p = A->scan + (long long)y*A->stride; x = y < A->h*36/100 ? A->w*14/100 : 0; for (p += x*4; x < W; x++, p += 4) /* not the quests at the upper left */
+			for (y = top; y < A->h*(part ? 30 : 34)/100; y++) { const u8 *p = A->scan + (long long)y*A->stride; x = y < A->h*36/100 ? A->w*14/100 : 0; for (p += x*4; x < W; x++, p += 4) /* not the quests at the upper left */
 				if (part ? p[2] > 215 && p[1] < 45 && p[0] < 45 : p[2] > 6 && p[2] < 56 && p[1] > 206 && p[0] > 43 && p[0] < 93) col[x]++, all++; }
 		}
 		o[4] = all < least ? 0 : all; o[3] = 0;
-		if (o[4]) { for (x = 0, t = 0; x < W-1 && (t += col[x])*2 < all; x++); o[3] = (x - A->w*0.5f)/f*((my+10.5f+12.4f)*cosine + 6.41f*sine); }
+		if (o[4]) { int v = A->w/16, top2 = 0, at = 0, sum = 0; /* where most of it stands together: a flower's bar can show as well */
+			for (x = 0, t = 0; x < W; x++) { t += col[x] - (x >= v ? col[x-v] : 0); if (t > top2) top2 = t, at = x; }
+			for (x = at-v+1 < 0 ? 0 : at-v+1; x < at && (sum += col[x])*2 < top2; x++); o[3] = (x - A->w*0.5f)/f*((my+10.5f+12.4f)*cosine + 6.41f*sine); }
 	}
 	/* claws: grey where flowers should be */
 	{

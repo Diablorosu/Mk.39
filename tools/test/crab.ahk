@@ -37,7 +37,7 @@ class World {
 			i--
 		}
 		if ((this.next -= time) < 0)
-			this.next := 0.8, this.thrown++, this.tokens.Push({x: Random(-14.0, 14.0), y: Random(-9.0, 7.0), age: 0})
+			this.next := 0.8, this.thrown++, this.tokens.Push({x: Random(-14.0, 14.0), y: Random(-9.0, 0.0), age: 0})
 		if (this.phase != 6 && !Mod(this.phase, 2))
 			this.crab += Max(-9 * time, Min(9 * time, this.x - this.crab))
 		if (Mod(this.phase, 2) = 0 && this.wait < 0)
