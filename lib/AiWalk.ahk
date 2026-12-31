@@ -1,6 +1,6 @@
 ﻿class dm_Ai
 {
-	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0, red := []
+	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0, red := [], bubbles := 0, popped := 0
 	static Hold(keys)
 	{
 		this.Count()
@@ -61,10 +61,12 @@
 		x := this.x, y := this.y, t := dm_QPC()
 		pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight)
 		this.Correct(pBM), (AiField.round) && this.ByDoor(pBM), x := this.x, y := this.y
-		list := dm_Vision.Look(pBM, least), this.pBM := pBM, this.took := dm_QPC() - t
+		list := dm_Vision.Look(pBM, Min(least, 0.35)), this.pBM := pBM, this.took := dm_QPC() - t
 		out := []
 		for s in list
 		{
+			if (s.sure < (s.kind = "token" ? 0.35 : s.kind = "bubble" ? 0.5 : least))
+				continue
 			if (s.y < windowHeight*(s.kind = "petal" ? 0.12 : 0.2) || s.y > windowHeight*0.87 && Abs(s.x - windowWidth/2) < windowHeight*0.4
 				|| s.x > windowWidth - windowHeight*0.2 && s.y < windowHeight*0.6 || s.x < windowHeight*0.27 && s.y < windowHeight*0.25)
 				continue
@@ -190,10 +192,10 @@
 		{
 			if (s.kind = "spike" && s.sure >= 0.5 && s.wide > 0.5 && s.wide < 12)
 				this.red.Push(s)
-			if !(s.kind = "token" || (AiGreen && s.kind = "star") || s.kind = "petal")
+			if !(s.kind = "token" || (AiGreen && s.kind = "star") || s.kind = "petal" || (s.kind = "bubble" && this.bubbles && s.wide > 1 && s.wide < 12))
 				continue
 			for spot in this.spots
-				if (spot.kind = s.kind && Sqrt((spot.x-s.x)**2 + (spot.y-s.y)**2) < (s.kind = "star" ? 2 : 1.2))
+				if (spot.kind = s.kind && Sqrt((spot.x-s.x)**2 + (spot.y-s.y)**2) < (s.kind = "star" ? 2 : s.kind = "bubble" ? Max(1.5, s.wide*0.35) : 1.2))
 				{
 					spot.x := s.x, spot.y := s.y, spot.last := now, spot.sure := Max(spot.sure*0.8, s.sure), spot.wide := s.wide, spot.times++
 					continue 2
@@ -204,9 +206,9 @@
 		while i
 		{
 			spot := this.spots[i], near := Sqrt((spot.x-this.x)**2 + (spot.y-this.y)**2)
-			if (spot.kind != "star" && near < 0.9)
+			if (spot.kind != "star" && near < (spot.kind = "bubble" ? Max(0.9, spot.wide/2 - 0.5) : 0.9))
 			{
-				this.seen += (spot.times > 1), this.bad.Push({x: spot.x, y: spot.y, until: now + 5000}), this.spots.RemoveAt(i)
+				(spot.kind = "bubble") ? this.popped += (spot.times > 1) : this.seen += (spot.times > 1), this.bad.Push({x: spot.x, y: spot.y, until: now + 5000, bubble: spot.kind = "bubble"}), this.spots.RemoveAt(i)
 			}
 			else if (now - spot.last > (spot.times > 1 ? 1200 : 400))
 				this.spots.RemoveAt(i)
@@ -215,15 +217,16 @@
 		while (this.bad.Length && this.bad[1].until < now)
 			this.bad.RemoveAt(1)
 	}
+	; the best token, petal or green dot; a bubble only when there is none of them
 	static Best(x, y, reach, inField := 1)
 	{
-		best := 0, most := 0
+		best := bubble := 0, most := mostBubble := 0
 		for spot in this.spots
 		{
 			if (Sqrt((spot.x-x)**2 + (spot.y-y)**2) > reach || (spot.sure < 0.5 && spot.times < 2) || (inField && !this.Inside(spot.x, spot.y)))
 				continue
 			for b in this.bad
-				if (Sqrt((spot.x-b.x)**2 + (spot.y-b.y)**2) < 1)
+				if (b.bubble = (spot.kind = "bubble") && Sqrt((spot.x-b.x)**2 + (spot.y-b.y)**2) < (b.bubble ? 2 : 1))
 					continue 2
 			if (this.red.Length && this.Behind(spot))
 				continue
@@ -235,10 +238,13 @@
 					worth += 0.35
 			away := Sqrt((spot.x-this.x)**2 + (spot.y-this.y)**2)
 			this.Way(this.keys, &kx, &ky), turn := away ? 1 - (kx*(spot.x-this.x) + ky*(spot.y-this.y))/away : 0
-			if ((worth := worth*(0.4 + spot.sure)/(away + 1.5 + turn)) > most)
+			worth := worth*(0.4 + spot.sure)/(away + 1.5 + turn)
+			if (spot.kind = "bubble")
+				(worth > mostBubble) && (mostBubble := worth, bubble := spot)
+			else if (worth > most)
 				most := worth, best := spot
 		}
-		return best
+		return best || bubble
 	}
 	; a red spot lies on it or in the way: dodging comes before collecting
 	static Behind(spot)
@@ -253,7 +259,7 @@
 	{
 		if !dm_Vision.Ready()
 			return 0
-		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, lost := 0
+		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, lost := 0, this.bubbles := !(quiet || AiField.round)
 		while (A_TickCount - start < ms)
 		{
 			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 10000, 300)
@@ -275,7 +281,7 @@
 					{
 					this.Hold(""), (spot.stood || spot.stood := A_TickCount)
 					if (A_TickCount - spot.stood > 4500)
-						this.bad.Push({x: spot.x, y: spot.y, until: A_TickCount + 6000}), this.seen++
+						this.bad.Push({x: spot.x, y: spot.y, until: A_TickCount + 6000, bubble: 0}), this.seen++
 				}
 				continue
 			}
@@ -313,7 +319,7 @@
 		global LookTime, AwayTime
 		if (this.busy || !GetKeyState("F14") || A_TickCount - this.last < 500)
 			return
-		this.busy := 1, begin := A_TickCount
+		this.busy := this.bubbles := 1, begin := A_TickCount
 		held := ""
 		for k in [FwdKey, LeftKey, BackKey, RightKey]
 			held .= GetKeyState(k) ? "{" k "}" : ""
@@ -323,7 +329,7 @@
 		if spot
 		{
 			fromX := this.x - this.offX, fromY := this.y - this.offY
-			while (spot && A_TickCount - begin < 5000)
+			while (spot && A_TickCount - begin < (spot.kind = "bubble" ? 2500 : 5000))
 			{
 				left := this.Step(spot.x, spot.y)
 				if (spot.kind = "star" && left < 0.6)
@@ -344,7 +350,7 @@
 	{
 		if !dm_Vision.Ready()
 			return 0
-		start := last := A_TickCount, this.at := this.ref := 0, n := 1
+		start := last := A_TickCount, this.at := this.ref := 0, n := 1, this.bubbles := 0
 		while (A_TickCount - start < ms && A_TickCount - last < 3000)
 		{
 			list := this.Look(0.4), this.Save("petals", 400, 300)
@@ -446,9 +452,9 @@
 				DirCreate("settings\diagnostics\ai"), file := "settings\diagnostics\ai\walks.txt"
 				if (FileExist(file) && FileGetSize(file) > 400000)
 					FileMove(file, "settings\diagnostics\ai\walks before.txt", 1)
-				FileAppend FormatTime(, "MM-dd HH:mm:ss") "`t" what "`t" Round(ms/1000, 1) "`t" this.seen "`t" Round(this.took*1000) "`n", file
+				FileAppend FormatTime(, "MM-dd HH:mm:ss") "`t" what "`t" Round(ms/1000, 1) "`t" this.seen "`t" Round(this.took*1000) "`t" this.popped "`n", file
 			}
-		this.seen := 0
+		this.seen := this.popped := 0
 	}
 }
 dm_QPC()

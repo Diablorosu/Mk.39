@@ -1,6 +1,6 @@
 ﻿class dm_Vision
 {
-	static kinds := ["token", "petal", "bloom", "mark", "leaf", "spike", "star"]
+	static kinds := ["token", "petal", "bloom", "mark", "bubble", "spike", "star"]
 	static height := 6.41, pitch := 0.401426, ahead := 12.4
 	static model := 0, code := 0, work := 0, found := Buffer(200*24), took := 0
 	static ground := Buffer(180*105), before := Buffer(180*105)
@@ -83,6 +83,8 @@
 				down := 0.05
 			far := (this.height - t.up)/Sin(down)*Cos(down - this.pitch), t.ahead := (this.height - t.up)/Tan(down) - this.ahead
 		}
+		if (t.kind = "bubble")   ; its middle floats about a third of its width above the ground
+			t.up := Min(2.5, 0.35*t.w/f*far), far := (this.height - t.up)/Sin(down)*Cos(down - this.pitch), t.ahead := (this.height - t.up)/Tan(down) - this.ahead
 		t.right := (t.x - w/2)/f*far, t.wide := t.w/f*far
 	}
 	static Load()

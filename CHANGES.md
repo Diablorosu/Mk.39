@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XI (1.31.11):**
+  - Bubbles: the AI now knows the round see-through bubbles, blue and gold, and walks into them to pop them. Tokens, petals and green dots come first: it goes to a bubble only when none of them is worth fetching. In boss fights and while picking up loot it leaves bubbles alone.
+  - Tokens: the AI also considers tokens it is a little less sure of, and goes to them once it has seen them twice. It was trained again with new pictures of 7P0INT and D_iabllo4 gathering. In 56 pictures it was not trained on it now finds 186 of 217 tokens with 23 wrong ones (before: 179 with 19).
+  - Green dots: planters and other green things are taken for green dots less often.
 - **Mark XXXI.X (1.31.10):**
   - Tunnel Bear: the character glides past the place where the bear appears. On foot it was just there when the bear came, and died every time. Then it gives way steadily while the bees fight, as the bear never stops coming.
   - Bug run: after the Spider the macro goes to the Strawberry ladybugs by cannon. On foot it got stuck at the spider's cave, and still counted the ladybugs as killed.

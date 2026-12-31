@@ -32,7 +32,7 @@ class Net(nn.Module):
             if op==1: t=np.zeros((3,3,C),np.float32); t[:,:,:ci]=W[:,0].transpose(1,2,0); num[d+C:d+10*C]=t.ravel()
             if op==2: t=np.zeros((C,ci),np.float32); t[:co]=W[:,:,0,0]; num[d+C:d+C+ci*C]=t.reshape(C//16,16,ci).transpose(0,2,1).ravel()
         open(path,'wb').write(struct.pack('8i',*s.head)+b''.join(struct.pack('12i',*t) for t in s.steps)+num.tobytes())
-KIND=["token","petal","bloom","mark","leaf","spike","star"]
+KIND=["token","petal","bloom","mark","bubble","spike","star"]
 def load(p):
     from PIL import Image
     im=Image.open(p).convert('RGB'); size=im.size
