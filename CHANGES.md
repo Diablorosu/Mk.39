@@ -1,10 +1,13 @@
 # Changes in Mk.39 Macro
 
-- **Mark XXXI.XIX (1.31.19):**
+- **Mark XXXI.XXI (1.31.21):**
   - Sticker Stack: the character feels its way along the stack to its pad in small steps. Before, it could walk off the platform on the first try.
   - Walking home from Pine Tree: the way to the field's corner also works from outside the field, up to Cactus.
-  - Red Field Booster, Strawberry Dispenser and the red portal: the way goes by Rose, with about half the moves. The character walks to a corner and one push along the house wall slides it through the door. Before, the flight ended on the edge of the house's roof and sometimes slipped off, which failed about one time in five.
+  - Red Field Booster and the red portal: the way goes by Rose, with about half the moves. The character walks to a corner and one push along the house wall slides it through the door. Before, the flight ended on the edge of the house's roof and sometimes slipped off, which failed about one time in five.
   - Leaving a field: out of the corner in one move instead of two.
+- **Mark XXXI.XX (1.31.20):**
+  - Gathering: Mark XXXI.XVII didn't stop the drifting. Now the edge of the field holds the character in: at every detour for a token it looks for plain ground within 3 tiles, and the whole pattern moves away from it, up to 3 tiles at once. The sprinkler can't do that, as it is hidden by bees nearly always.
+  - Gathering, Diamond Drenchers: something that only looks like the sprinkler, more than 10 tiles off or on plain ground, is no longer walked to. This once led the character out of Pine Tree Forest and into a wall.
 - **Mark XXXI.XVIII (1.31.18):**
   - Planters: a planter that isn't in the inventory, or a field where someone else's planter stands, is left out for an hour, and that is now remembered over a restart. Before, every restart sent the character there again, about two minutes each time. Which planters stand where, and when they are ready, was remembered already.
   - Planters: once such a planter is harvested or found again, it can be used at once.

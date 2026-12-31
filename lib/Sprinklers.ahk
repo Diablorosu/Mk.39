@@ -140,7 +140,7 @@
 			}
 		return most > 1
 	}
-	static Post(ms, turned, &right, &ahead) {
+	static Post(ms, turned, &right, &ahead, far := 10) {
 		static view := 0
 		turn := ((FieldRotateDirection = "None" ? 0 : FieldRotateTimes * (FieldRotateDirection = "Left" ? -1 : 1)) + turned) * 0.785398, end := A_TickCount + ms
 		Loop {
@@ -149,7 +149,8 @@
 				return 0
 			if (!view || view.width != windowWidth || view.height != windowHeight)
 				view := Shot(windowWidth, windowHeight)
-			if this.Fit(this.Posts(view.Take(windowX, windowY)), this.square, turn, &right, &ahead)
+			; bees and trees can look like posts: none lies far off or beside the field
+			if (this.Fit(this.Posts(view.Take(windowX, windowY)), this.square, turn, &right, &ahead) && Sqrt(right ** 2 + ahead ** 2) <= far && !GroundLook.Beyond(view, right, ahead))
 				return 1
 			Sleep 50
 		} until A_TickCount > end
@@ -172,7 +173,7 @@
 				break
 			way := (Abs(ahead) < 0.4) ? "" : dm_Walk(Round(Abs(ahead), 2), ahead > 0 ? FwdKey : BackKey) "`n"
 			this.Go(way ((Abs(right) < 0.4) ? "" : dm_Walk(Round(Abs(right), 2), right > 0 ? RightKey : LeftKey)))
-			there := this.Post(400, turned, &right, &ahead)
+			there := this.Post(400, turned, &right, &ahead, 5)
 		}
 		if turned
 			this.Turn(turned > 4 ? 8 - turned : -turned)
