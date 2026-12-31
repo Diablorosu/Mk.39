@@ -122,6 +122,7 @@ dm_TakeSetting(name) {
 		return 0
 	value := IniRead(Settings.main.path, part, name, "")
 	Settings.main.parts[part][name] := %name% := SettingFile.Value(value)
+	try Desk.Told(name, %name%)
 	try Desk.Show(name)
 	return 1
 }

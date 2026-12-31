@@ -29,6 +29,8 @@
 					this.Take(PlanterField%slot%)
 					return "Planter"
 				}
+		if (FieldName%CurrentFieldNum% = "None")
+			dm_currentFieldDown()
 		this.TakeSlot(CurrentFieldNum)
 		return "None"
 	}
@@ -40,16 +42,59 @@
 	}
 	static Take(field) {
 		global FieldName := field
+		this.slot := 0
 		best := this.Best(field)
 		for part, key in this.parts
 			this.Put(part, best[key])
 	}
 	static TakeSlot(slot) {
 		if !AdvancedGather
-			return this.Take(FieldName%slot%)
+			return (this.Take(FieldName%slot%), this.slot := slot)
 		global FieldName := FieldName%slot%
+		this.slot := slot
 		for part in this.parts
 			this.Put(part, Field%part%%slot%)
+	}
+	; settings changed on the way (in a pause, or from Discord): what this trip can take over it takes at once, for the rest it ends
+	static slot := 0, plan := Map(), order := ""
+	static Begin() => (this.plan := this.Wanted(), this.order := this.Ranking())
+	static Ranking() => QuestPriorityCheck ? QuestOrder : ""
+	static Wanted() {
+		slot := this.slot, own := slot && AdvancedGather, best := this.Best(FieldName), now := Map()
+		for part, key in this.parts
+			now[part] := own ? Field%part%%slot% : best[key]
+		if (fieldOverrideReason = "Quest") {
+			if !slot
+				now["UntilMins"] := QuestGatherMins
+			now["ReturnType"] := QuestGatherReturnBy
+		}
+		return now
+	}
+	static Dropped() {
+		switch fieldOverrideReason {
+			case "None": return this.slot != CurrentFieldNum || FieldName%CurrentFieldNum% != FieldName
+			case "Boost": return !BoostChaserCheck
+			case "Quest": return this.order != this.Ranking() || RotateQuest && !((RotateQuest = "Beesmas" || RotateQuest = "Log") ? dm_LogOn(dm_QuestNow()) : %RotateQuest%QuestCheck)
+			case "Manual Planter": return !(PlanterMode = 1 && MPlanterGatherA)
+			case "Planter": return !(PlanterMode = 2 && gotoPlanterField)
+		}
+		return 0
+	}
+	static Renew(standing := 0) { ; 0: nothing new, 1: taken over, 2: this needs a new trip
+		if this.Dropped()
+			return 2
+		now := this.Wanted(), changed := []
+		for part, value in now
+			if (value != this.plan[part])
+				changed.Push(part)
+		if standing
+			for part in changed
+				if (part ~= "^(Sprinkler|Rotate)")
+					return 2
+		for part in changed
+			this.Put(part, now[part])
+		this.plan := now
+		return changed.Length > 0
 	}
 	static Boosted() {
 		for colour in ["blue", "mountain", "red", "none"]

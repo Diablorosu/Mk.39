@@ -3,6 +3,10 @@
 - **Mark XXXI.XIII (1.31.13):**
   - Gathering: the character notices when it has left the field and walks back. After every round of the pattern the macro looks at the ground around the character: flowers are field, plain ground is not. Before, it only looked for its sprinkler, and when something hid that, it went on beside the field until the time was up.
   - Gathering: when it can't get back within 45 seconds, the trip ends and it goes home as usual. Stump is left out, as the snail's shell looks like plain ground.
+- **Mark XXXI.XII (1.31.12):**
+  - A pause unlocks the settings on every page, and what is changed counts as soon as the macro goes on, without a new start. Going on locks them again. Only what uses the game itself or starts the macro again, such as the bee tools, "Try it" and "All settings", still needs a stop.
+  - The trip under way takes the new settings over too: pattern, size, minutes, bag, speed, hotbar and the AI at once or after the round it is in. For another field, start in the field or camera, or when its quest is switched off or the quest order changes, it goes home and begins again with the new settings. Other work, such as bosses, planters and machines, follows them from its next turn. Settings changed from Discord while the macro runs work the same way.
+  - Pause: the button in the window now also ends a pause. Only the hotkey and Discord did, because the timers of the macro rest in a pause. Start goes on as well, instead of beginning a second time over the paused work.
 - **Mark XXXI.XI (1.31.11):**
   - Bubbles: the AI now knows the round see-through bubbles, blue and gold, and walks into them to pop them. Tokens, petals and green dots come first: it goes to a bubble only when none of them is worth fetching. In boss fights and while picking up loot it leaves bubbles alone.
   - Tokens: the AI also considers tokens it is a little less sure of, and goes to them once it has seen them twice. It was trained again with new pictures of 7P0INT and D_iabllo4 gathering. In 56 pictures it was not trained on it now finds 186 of 217 tokens with 23 wrong ones (before: 179 with 19).

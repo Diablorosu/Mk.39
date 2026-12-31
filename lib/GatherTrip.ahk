@@ -5,7 +5,25 @@
 		this.noHoney := 0, this.honeySeen := this.began, this.planterSeen := 0
 		this.questField := FieldName, this.looked := 0, this.changed := quest.there ? 2 : 0
 		this.round := this.best := quest.from, this.still := this.began - ((fieldOverrideReason = "Quest") ? dm_QuestStuck() : 0)
+		this.fresh := 0, this.minutes := FieldUntilMins, this.walks := GatherTrip.Walks(), this.Drifts()
+	}
+	static Walks() => MoveSpeedNum "|" NewWalk "|" HiveSlot "|" HiveBees "|" KeyDelay "|" MoveMethod "|" TokenAI "|" StarAI "|" AiPictures
+	Drifts() {
 		this.exact := FieldDriftCheck && FieldPattern != "Stationary", this.drift := FieldPattern != "Stationary" && SprinklerType = "Supreme"
+	}
+	Renew() { ; 1: the trip has to end for the new settings
+		global QueueGatherEnd
+		got := FieldPlan.Renew(1), walks := GatherTrip.Walks()
+		if (got = 2)
+			return 1
+		if (!got && walks == this.walks)
+			return 0
+		this.walks := walks, this.fresh := 1, this.Drifts(), dm_PatternKeys(), dm_setShiftLock(FieldPatternShift)
+		SetKeyDelay 100 + KeyDelay
+		if (FieldUntilMins != this.minutes)
+			this.minutes := FieldUntilMins, this.limit := FieldUntilMins * 60, QueueGatherEnd := this.began + this.limit
+		dm_setStatus("Gathering", FieldName " - new settings")
+		return 0
 	}
 	Seconds => nowUnix() - this.began
 	Boosted => nowUnix() - GatherFieldBoostedStart
@@ -21,6 +39,8 @@
 			Loop {
 				if (this.reason := this.Look(looks++))
 					break
+				if (this.fresh && SprinklerType ~= "^(Supreme|Diamond)$") ; these find the way back to their middle, the others finish the round
+					this.again := 1, dm_endWalk()
 				if this.again {
 					round := 0
 					break
@@ -44,6 +64,8 @@
 				beside := 0
 			if (SprinklerType = "Supreme" || SprinklerType = "Diamond")
 				Sprinklers.Return((this.exact || this.again) ? 0 : 4)
+			if this.fresh
+				dm_endWalk(), this.fresh := round := 0
 		}
 		dm_endWalk()
 	}
@@ -71,8 +93,11 @@
 	}
 	Look(n) {
 		this.again := 0
-		if (Mod(n, 20) = 0)
+		if (Mod(n, 20) = 0) {
+			if this.Renew()
+				return "New Settings"
 			this.KeepBoost()
+		}
 		if (Mod(n, 5) = 0) {
 			if DisconnectCheck()
 				return "Disconnect"

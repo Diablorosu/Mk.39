@@ -52,6 +52,10 @@
 			Signals.Post(Signals.watcher, Signals.number, Signals.numbers[name], value)
 		if (name ~= "^(CurrentFieldNum|FieldName\d)$")
 			CurrentField := FieldName%CurrentFieldNum%
+		if (name ~= "i)^Hotbar(While|Time|Max)")
+			Hotbar.Load()
+		if (name = "HiveSlot")
+			global HiveConfirmed := 0
 		if (name = "priorityListNumeric") {
 			priorityList.Length := 0
 			for digit in StrSplit(value)
@@ -61,9 +65,9 @@
 	static Say(line) => (this.main.Say(line), this.status && this.status.Add(line))
 	static Count(running) => this.status && this.status.ShowCounts(running)
 	static Next(tasks) => this.status && this.status.ShowNext(tasks)
-	static Playing(on, locked := on) { ; in a pause the settings stay locked: what is changed counts from the next start
-		this.main.Lock(locked), dm_LockLook()
-		if locked
+	static Playing(on, started := on) { ; a pause opens the settings, but not what uses the game itself
+		Form.Started := started, this.main.Lock(on), dm_LockLook()
+		if on
 			SideWindow.CloseAll()
 		this.main.buttons["Start"].Enabled := !on
 		try Hotkey StartHotkey, start, on ? "Off" : "On"

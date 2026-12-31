@@ -37,7 +37,7 @@ dm_BackToField() {
 }
 ; looks at the ground around the character: flowers are field, plain ground is not, bees and balloons in front of it say nothing
 class Ground {
-	static places := [], width := 0, height := 0, shot := 0
+	static behind := -99, places := [], width := 0, height := 0, shot := 0
 	; the places to look at, in tiles to the right and ahead: every tile near the character, every second one further off
 	static Lay(w, h) {
 		this.width := w, this.height := h, this.places := [], this.near := 0, f := 0.714 * h
@@ -121,7 +121,7 @@ class Ground {
 	static Target(times, &right, &ahead) {
 		solid := [], best := 0, there := Map()
 		for place in this.places
-			if (place.field * 2 > times)
+			if (place.field * 2 > times && place.ahead >= this.behind)
 				there[place.right "," place.ahead] := 1
 		for place in this.places {
 			if !there.Has(place.right "," place.ahead)
@@ -178,6 +178,8 @@ class Ground {
 		while (A_Index <= 10 && A_TickCount - began < 45000 && !youDied) {
 			if !this.Look(3)
 				break
+			; Pumpkin Patch lies close behind Pine Tree Forest
+			this.behind := (FieldName = "Pine Tree" && FieldRotateDirection = "Left" && FieldRotateTimes = 2 && !turned) ? -3 : -99
 			if !this.Target(3, &right, &ahead) {
 				if (++looks > 3)
 					break
