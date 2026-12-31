@@ -40,6 +40,8 @@ def walk(way,x,y,rnd,scale,trace=0):
    nx,ny=x+vx,y+vy
    if h:
     l=math.hypot(*h) or 1;ux,uy=h[0]/l,h[1]/l;k=min(0,vx*ux+vy*uy);nx,ny=x+vx-k*ux,y+vy-k*uy
+    h=hit(nx,ny)                                                                  # round a corner instead of sticking to it
+    if h:l=math.hypot(*h) or 1;nx+=h[0]/l*(R*1.02-l);ny+=h[1]/l*(R*1.02-l)
     if math.hypot(nx-x,ny-y)<.05 or hit(nx,ny):continue
    if ny<187<=y and 163<x<250:continue                                           # drops are one way
    if not up and sunk(x,y) and nx<228 and not sunk(nx,ny):continue

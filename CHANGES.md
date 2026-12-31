@@ -3,6 +3,11 @@
 - **Mark XXXI.XXII (1.31.22):**
   - King Beetle, Tunnel Bear: a win counts at once, not only after looting. When the macro restarted while looting, the character walked to the dead King Beetle every two hours for a day.
   - "Guiding Star Active" still came about twice an hour for the Inspire buff, in the moment it runs out. The star now has to be there 3 seconds in a row.
+- **Mark XXXI.XXI (1.31.21):**
+  - Sticker Stack: the character feels its way along the stack to its pad in small steps. Before, it could walk off the platform on the first try.
+  - Walking home from Pine Tree: the way to the field's corner also works from outside the field, up to Cactus.
+  - Red Field Booster and the red portal: the way goes by Rose, with about half the moves. The character walks to a corner and one push along the house wall slides it through the door. Before, the flight ended on the edge of the house's roof and sometimes slipped off, which failed about one time in five.
+  - Leaving a field: out of the corner in one move instead of two.
 - **Mark XXXI.XX (1.31.20):**
   - Gathering: Mark XXXI.XVII didn't stop the drifting. Now the edge of the field holds the character in: at every detour for a token it looks for plain ground within 3 tiles, and the whole pattern moves away from it, up to 3 tiles at once. The sprinkler can't do that, as it is hidden by bees nearly always.
   - Gathering, Diamond Drenchers: something that only looks like the sprinkler, more than 10 tiles off or on plain ground, is no longer walked to. This once led the character out of Pine Tree Forest and into a wall.

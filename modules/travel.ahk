@@ -23,7 +23,7 @@ dm_gotoBooster(place) {
 		dm_LookAround("booster " place)
 	return note
 }
-dm_LookAround(place) => (dm_WrongSign(1), dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser((place = "stickerstack") ? [[2, FwdKey], [2, RightKey], [2, RightKey], [2, FwdKey], [3, BackKey]]
+dm_LookAround(place) => (dm_WrongSign(1), dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser((place = "stickerstack") ? [[1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [3, BackKey]]
 	: [[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
 dm_gotoPlanter(field, arrive := 1) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive))
 dm_gotoField(field, way := "") {
