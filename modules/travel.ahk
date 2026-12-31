@@ -36,23 +36,27 @@ dm_gotoField(field, way := "") {
 	dm_GoTo("gtf", field)
 }
 dm_HomeMisses(field, found?) {
-	n := IniRead("settings\planter_places.ini", "Home", field, 0)
+	n := IniRead("settings\planter_places.ini", "Ways home", field, 0)
 	if IsSet(found)
-		IniWrite(n := found ? 0 : n + 1, "settings\planter_places.ini", "Home", field)
+		IniWrite(n := found ? 0 : n + 1, "settings\planter_places.ini", "Ways home", field)
 	return n
 }
 dm_walkFrom(field, path := "") {
 	global HiveConfirmed
 	act := BlockedCheck && (path || dm_FileWay("wf", field)) != ""
-	if (path = "" && dm_HomeMisses(field) > 1) || ((path := path || dm_FileWay("wf", field) || dm_OwnWay("wf", field)) = "")
+	bag := dm_BagPercent()
+	if (path = "" && bag < 30 && (n := dm_HomeMisses(field)) > 1) {
+		dm_setStatus("Detected", "Missed the hive " n " times from " field " - Return: Reset, bag " Round(bag) "%")
+		return HiveConfirmed := 0
+	}
+	if ((path := path || dm_FileWay("wf", field) || dm_OwnWay("wf", field)) = "")
 		return HiveConfirmed := 0
 	dm_setShiftLock(0)
-	bag := dm_BagPercent()
 	dm_createWalk(path, , dm_PathVars() '#Include "WalkWatch.ahk"`nBlockedCheck := ' (act ? 1 : 0) ', BagLow := ' (bag <= AutoResetPack ? 1 : 0) (NewWalk ? ', WatchStep := WatchedWalk' : ''))
 	KeyWait "F14", "D T5 L"
 	dm_setStatus("Traveling", "Hive")
 	KeyWait "F14", "T120 L"
-	note := dm_WalkTitle(), dm_endWalk()
+	note := dm_WalkTitle(), dm_endWalk(), dm_KeepPicture("way home " field)
 	if (note = "blocked reset") {
 		dm_setStatus("Detected", "Walk is blocked - Return: Reset, bag " Round(bag) "%")
 		return HiveConfirmed := 0

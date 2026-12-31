@@ -176,7 +176,6 @@
 				dm_gotoField(step[2])
 				if !dm_walkFrom(step[2], (step.Length > 2) ? FileRead(step[3]) : "")
 					return "BLOCKED, reset"
-				dm_KeepPicture("way home " step[2])
 				return dm_findHiveSlot() ? "FOUND hive" : "NOT FOUND"
 			case "giver", "path":
 				dm_createPath((step[1] = "path") ? dm_OwnNames(FileRead("paths\" step[2] ".ahk")) : (dm_FileWay("gtq", step[2]) || dm_OwnWay("gtq", step[2])))

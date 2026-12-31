@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.VIII (1.30.8):**
+  - Pine Tree: the walk back to the hive first goes into the corner of the field and counts from there. It used to count from wherever gathering ended, so with another start in the field or another pattern it missed the gap in the fence before the hives and walked into things.
+  - Walking home: with 30% or more in the bag the macro walks. After missing the hive twice from a field it always reset from there, also with a full bag, which loses the pollen. Old misses no longer count.
+  - Walking home: a picture of where the walk ended is kept for each field (`settings\diagnostics\landings\way home <field>.jpg`).
 - **Mark XXX.VII (1.30.7):**
   - Stump Snail: the AI no longer drifts to the rim, where the snail's head kills. While it walked to tokens it lost its place, up to 10 tiles in a few minutes. Now it tells its place by the dark door behind the field, which never moves. When it can't see the door for 4 seconds, it stands still (with a Supreme sprinkler it walks on, and goes back to that).
 - **Mark XXX.VI (1.30.6):**
