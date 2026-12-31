@@ -90,10 +90,17 @@ dm_findHiveSlot() {
 		back := RightKey
 	else if (HiveConfirmed := InSteps(RightKey, 22, 2.5))
 		back := LeftKey
-	else {
-		dm_WalkCode(dm_Walk(3, BackKey))
-		HiveConfirmed := Along(LeftKey, past), back := RightKey
-	}
+	else
+		Loop 2 {
+			dm_WalkCode(dm_Walk(3, BackKey))
+			if (HiveConfirmed := Along(LeftKey, past)) {
+				back := RightKey
+				break
+			}
+			back := LeftKey
+			if (HiveConfirmed := InSteps(RightKey, 22, 2.5))
+				break
+		}
 	if HiveConfirmed {
 		HiveConfirmed := 0
 		Loop 9 {
