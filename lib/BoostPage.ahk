@@ -29,7 +29,7 @@ class BoostPage {
 		page.Label("also", 32, 66, 36)
 		for at, kind in ["Hive", "Cub", "Voucher"]
 			page.Check("StickerStack" kind, (kind = "Voucher") ? "vouchers" : kind " skins", 68 + (at - 1) * 94, 64, 94, page.Ask("StickerStack" kind, "Sticker Stack", "The Sticker Stack will then use up your " ((kind = "Voucher") ? "vouchers" : kind " skins") " as well.`n`nAre you sure?"), selling)
-		page.Help("StickerStackSkinsHelp", "Also use", "These go last, when no ordinary sticker is left: first hive skins, then cub skins, then vouchers. What isn't ticked is never used.", 346, 64)
+		page.Help("StickerStackSkinsHelp", "Also use", "These go last, when no ordinary sticker is left: first hive skins, then cub skins, then vouchers. What isn't ticked is never used.`n`nThe macro doesn't know what cub skins and vouchers look like in the list yet, so it leaves them alone even when they are ticked.", 346, 64)
 		page.Check("StickerStackMode", "Wait a fixed time:", 32, 94, 152, , stacking)
 		page.Only(() => Form.Value("StickerStackMode"), () => (page.Digits("StickerStackTimer", 5, 186, 92, 60, , stacking, 86400, 900), page.Label("seconds", 252, 94, 70)))
 		page.Only(() => !Form.Value("StickerStackMode"), () => page.Label("when the boost is over", 186, 94, 152, "cMuted"))

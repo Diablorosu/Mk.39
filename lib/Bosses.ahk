@@ -234,8 +234,10 @@
 			dm_setStatus("Defeated", "Coconut Crab")
 		return result
 	}
+	; switched off since Mark XXXI.X: nothing calls it, only "boss|Commando" in a test plan. Crossing the stones went well in 11 of 14 tries
 	static Commando() {
 		this.Way("commando")
+		dm_WalkAll("Stones.Cross()", 90, '#Include "Stones.ahk"')
 		if youDied
 			return ""
 		Loop {
@@ -252,23 +254,36 @@
 				return this.Says("ChickDead.png", 50) ? this.ChickLoot() : "missing"
 			dm_setStatus("Attacking", "Commando Chick")
 			health := BossHealth("Chick"), gone := 0
+			; the AI picks up tokens meanwhile. It needs the usual camera, and the wall ahead tells it every 20 seconds how far the lava behind is
+			if (ai := TokenAI != "Off" && dm_AiReady())
+				dm_SendInput "{" ZoomOut " 4}"
+			way := dm_Walk(16, FwdKey) "`n" dm_Walk(6, BackKey) "`ndm_Ai.x := dm_Ai.y := 0`ndm_Ai.Roam(20000)"
 			Loop {
+				if (ai && !GetKeyState("F14")) {
+					if (currentWalk.name = "chick")
+						Send "{F13}"
+					else
+						dm_createWalk(way, "chick", dm_AiVars({front: 0, side: 0, frontMax: 4, sideMax: 5, turn: 0}))
+					KeyWait "F14", "D T5 L"
+				}
 				Click
 				Sleep 100
 				if this.Says("ChickDead.png", 50)
 					break
 				if youDied
-					return ""
+					return (dm_endWalk(), "")
 				if (Mod(A_Index, 20) = 0 && (DisconnectCheck() || dm_MondoInterrupt()))
-					return "stop"
+					return (dm_endWalk(), "stop")
 				if (ChickTime != "Kill" && health.Minutes > ChickTime) {
 					dm_setStatus("Time Limit", "Commando Chick")
-					return "later"
+					return (dm_endWalk(), "later")
 				}
 				health.Look()
 				gone := HealthBars().Length ? 0 : gone || A_TickCount
 			} until (gone && A_TickCount - gone > 60000)
-			health.Over()
+			health.Over(), dm_endWalk()
+			if ai
+				this.Walk("f16 b6")
 		}
 		return this.ChickLoot()
 	}

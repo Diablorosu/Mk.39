@@ -38,10 +38,6 @@ FieldNectar() => Map("Dandelion", "Comforting", "Bamboo", "Comforting", "Pine Tr
 FieldBoosters() => Map("pine tree", ["blue", 1], "bamboo", ["blue", 1], "blue flower", ["blue", 3], "stump", ["blue", 1], "rose", ["red", 1], "strawberry", ["red", 1],
 	"mushroom", ["red", 3], "pepper", ["red", 1], "sunflower", ["mountain", 3], "dandelion", ["mountain", 3], "spider", ["mountain", 2], "clover", ["mountain", 2],
 	"pineapple", ["mountain", 2], "pumpkin", ["mountain", 1], "cactus", ["mountain", 1], "mountain top", ["none", 0], "coconut", ["none", 0])
-CommandoHealth(level) {
-	static health := [150, 2000, 10000, 15000, 25000, 50000, 100000, 150000, 200000, 300000, 400000, 500000, 750000, 1000000, 2500000, 5000000, 7500000]
-	return (level < 3) ? 0 : (level - 2 > health.Length) ? 10000000 : health[level - 2]
-}
 QuestTasks(giver) {
 	static texts := Map(
 "Polar Bear", "

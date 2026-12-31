@@ -9,7 +9,7 @@
 		, others := ["NormalMemoryMatch", "Normal Memory Match", 7200, "MegaMemoryMatch", "Mega Memory Match", 14400, "ExtremeMemoryMatch", "Extreme Memory Match", 28800
 			, "Honeystorm", "Honeystorm", 14400, "StickerPrinter", "Sticker Printer", 3600]
 		, bugs := ["Spider", "Spider", 1830, "Ladybugs", "Ladybugs", 330, "RhinoBeetles", "Rhino Beetles", 330, "Mantis", "Mantis", 1230, "Werewolf", "Werewolf", 3630, "Scorpions", "Scorpions", 1230]
-		, bosses := ["TunnelBear", "Tunnel Bear", 172800, "KingBeetle", "King Beetle", 86400, "StumpSnail", "Stump Snail", 345600, "Commando", "Commando Chick", 1800, "CoconutCrab", "Coconut Crab", 129600]
+		, bosses := ["TunnelBear", "Tunnel Bear", 172800, "KingBeetle", "King Beetle", 86400, "StumpSnail", "Stump Snail", 345600, "CoconutCrab", "Coconut Crab", 129600]
 	tasks := [], faster := 1 - (MonsterRespawnTime ? MonsterRespawnTime : 0)*0.01
 	if (CheckNight = 1)
 		tasks.Push(["Night", "Night: Vicious Bee", 0, 86400])
