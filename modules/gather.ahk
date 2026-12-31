@@ -7,12 +7,13 @@
 		return
 	dm_AvoidMondo()
 	fieldOverrideReason := LastGatherReason := FieldPlan.Choose()
+	FieldPlan.Begin()
 	dm_updateAction("Gather"), dm_OpenMenu()
 	if (fieldOverrideReason = "None" || fieldOverrideReason = "Boost")
 		dm_Reset(2), dm_SeeBoost()
 	else if (FieldAt != FieldName)
 		dm_Reset()
-	if !dm_GatherTravel()
+	if (FieldPlan.Renew() = 2 || !dm_GatherTravel() || FieldPlan.Renew() = 2)
 		return
 	dm_autoFieldBoost(FieldName), dm_fieldBoostGlitter(), dm_PlanterTimeUpdate(FieldName)
 	quest := dm_QuestStart(), ConvertGatherFlag := !(fieldOverrideReason = "Quest" && RotateQuest ~= "^(Polar|Black)$")
@@ -45,7 +46,9 @@
 		if !onward
 			dm_GatherHome(trip.reason)
 	}
-	dm_currentFieldDown(), dm_AvoidMondo()
+	if (trip.reason != "New Settings")
+		dm_currentFieldDown()
+	dm_AvoidMondo()
 }
 dm_AvoidMondo() {
 	if (CurrentField = "Mountain Top" && FormatTime(A_NowUTC, "m") < 15)

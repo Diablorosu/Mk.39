@@ -87,6 +87,6 @@ crab() { # the Coconut Crab: the AI in a drawn fight, its net against tools/trai
 play() { # presses Start before a pretend game
 	pretend play || return; echo Play > settings/test/job.txt; W "$WINE" submacros/AutoHotkey32.exe submacros/diablo_macro.ahk >/dev/null 2>&1 &
 	for line in 'Begin: Main Loop' 'Traveling: ' 'Gathering: '; do waitfor settings/debug_log.txt "$line" ${PLAY:-90} && say PASS "play reaches $line" || { say FAIL "play never reaches $line"; tail -5 settings/debug_log.txt; break; }; done
-	sleep 10; W import -window root "$RESULTS/play.png"; errors play; grep -q "Error: " settings/debug_log.txt && say FAIL "the macro stopped after an error"; cp settings/debug_log.txt "$RESULTS/play.log"; stopwine
+	waitfor settings/test/result.txt '^done' 200 || say FAIL "the pause didn't come to an end"; grep -v ^done settings/test/result.txt; grep -q ^FAIL settings/test/result.txt && bad=1; W import -window root "$RESULTS/play.png"; errors play; grep -q "Error: " settings/debug_log.txt && say FAIL "the macro stopped after an error"; cp settings/debug_log.txt "$RESULTS/play.log"; stopwine
 }
 stopwine; $1; stopwine; exit $bad

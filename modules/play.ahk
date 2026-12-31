@@ -1,4 +1,6 @@
 ﻿start(*) {
+	if (MacroState = 1)
+		return dm_Pause()
 	guard := dm_LoopGuard()
 	dm_StartMacro()
 	guard.done := 1
@@ -145,6 +147,8 @@ dm_Pause(*) {
 	global youDied, PauseState, PauseObjective, MacroStartTime, GatherStartTime, PausedRuntime
 	if (state = "Startup" || !MacroState)
 		return
+	if (MacroState = 1 && !A_IsPaused)
+		return dm_setStatus("Paused", "Close the open question or window of the macro first")
 	if A_IsPaused {
 		Desk.Playing(1), dm_GameFront()
 		HeldKeys.Again()

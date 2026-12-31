@@ -30,7 +30,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 | start | the exe in an empty folder; over an older install (settings, own pattern and way kept, old files gone) |
 | quests | the quest log of a pretend game (`questgame.ahk`): one click to open and one to shut, also in a slow game and with white behind the tabs; finished quests handed in, Honey Bee's not |
 | stack | Sticker Stack: finds an ordinary sticker, or a ticked hive skin, by its badge anywhere in the list, never an unknown kind; tickets; no answer from the game |
-| play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering, no errors |
+| play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering; a pause in which the pattern and then the field are changed; no errors |
 | snail | Stump Snail: the AI fetches pretend tokens and stays off the rim, though it really walks further than it believes; it tells its place by the drawn door behind the field; a whole fight before a pretend game with a health bar |
 | green | green dots that land after 4 seconds, and tokens, fall in a pretend field: the AI has to stand in enough of them |
 | crab | Coconut Crab: field, red spots, claws and bar drawn as the camera shows them, and the AI (vision, net, keys) has to dodge and fetch tokens for 45 seconds; then the macro's part before a pretend game |
