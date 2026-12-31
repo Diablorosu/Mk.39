@@ -21,14 +21,17 @@
 		this.death_ := now
 		this.tell.Event("died", 1), this.tell.Line("You Died")
 	}
-	star := {on: false, since: 0, missed: 0}
+	star := {on: false, since: 0, missed: 0, seen: 0}
 	GuidingStar(now) {
 		if this.eyes.Sees("guiding star") {
 			this.star.missed := 0
-			if (!this.star.on && this.doing = 1)
+			if (++this.star.seen >= 3 && !this.star.on && this.doing = 1) ; Inspire looks like it for a moment when it runs out
 				this.star.on := true, this.star.since := now, this.tell.Event("guiding star", 1), this.tell.Line("Detected: Guiding Star Active")
-		} else if (this.star.on && now - this.star.since > 5 && ++this.star.missed >= 5)
-			this.star.on := false, this.star.missed := 0, this.tell.Event("guiding star", 0)
+		} else {
+			this.star.seen := 0
+			if (this.star.on && now - this.star.since > 5 && ++this.star.missed >= 5)
+				this.star.on := false, this.star.missed := 0, this.tell.Event("guiding star", 0)
+		}
 	}
 	pop := {owned: false, works: false}
 	PopStar(now) {

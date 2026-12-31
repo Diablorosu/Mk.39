@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXII (1.31.22):**
+  - King Beetle, Tunnel Bear: a win counts at once, not only after looting. When the macro restarted while looting, the character walked to the dead King Beetle every two hours for a day.
+  - "Guiding Star Active" still came about twice an hour for the Inspire buff, in the moment it runs out. The star now has to be there 3 seconds in a row.
 - **Mark XXXI.XXI (1.31.21):**
   - Sticker Stack: the character feels its way along the stack to its pad in small steps. Before, it could walk off the platform on the first try.
   - Walking home from Pine Tree: the way to the field's corner also works from outside the field, up to Cactus.
