@@ -11,7 +11,7 @@ def write(m, out):
 def decide(lib, net, e, i):
     """one moment of fight i, told to vision.c as lib/CrabMind.ahk does"""
     P = e.P; me = e.me + e.drift; on = (e.known & (e.left > 0))[i]; t = (e.tleft > 0)[i] & e.view(e.tok)[i]; d = e.drift[i]
-    s = [*me[i].tolist(), P['X'][i].item(), P['Y'][i].item(), P['speed'][i].item(), e.last[i].item(), e.quiet[i].item(), *e.claw[i].tolist(), *e.cobs[i].tolist(), e.v[i].item(), float(e.cseen[i] < 1), int(on.sum()), int(t.sum())]
+    s = [*me[i].tolist(), P['X'][i].item(), P['Y'][i].item(), P['speed'][i].item(), e.last[i].item(), e.quiet[i].item(), *e.claw[i].tolist(), *e.cobs[i].tolist(), e.v[i].item(), float(e.cseen[i] < 1), int(on.sum()), int(t.sum()), e.hurt[i].item(), (e.hp[i]/P['health'][i]).item()]
     for k in range(c.K):
         if on[k]: s += [*(e.shown[i,k] + d).tolist(), e.sr[i,k].item(), e.age[i,k].item()]
     for k in range(c.T):
@@ -22,7 +22,7 @@ if __name__ == '__main__':
     subprocess.run(['gcc', '-O3', '-ffast-math', '-shared', '-fPIC', '-w', src, '-o', so], check=True); lib = T.CDLL(so); e = c.Fight(200, 5); same = n = 0; most = 0; buf = T.create_string_buffer(net, len(net))
     for step in range(300):
         P = e.P; me = e.me + e.drift
-        f = c.features(me, e.shown + e.drift[:,None], e.sr, e.age, e.known & (e.left > 0), e.cobs, e.v, e.cseen < 1, e.tok + e.drift[:,None], (e.tleft > 0) & e.view(e.tok), P['X'], P['Y'], P['speed'], e.last, e.quiet, e.claw)
+        f = c.features(me, e.shown + e.drift[:,None], e.sr, e.age, e.known & (e.left > 0), e.cobs, e.v, e.cseen < 1, e.tok + e.drift[:,None], (e.tleft > 0) & e.view(e.tok), P['X'], P['Y'], P['speed'], e.last, e.quiet, e.claw, e.hurt, e.hp/P['health'])
         with torch.no_grad(): q = m.pi(f)
         if step % 10 == 0:
             for i in range(200): w, o = decide(lib, buf, e, i); same += w == q[i].argmax().item(); most = max(most, (torch.tensor(o) - q[i]).abs().max().item()); n += 1

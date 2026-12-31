@@ -1,5 +1,12 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.II (1.31.2):**
+  - Coconut Crab: the AI leaves red spots earlier. Over 436 of them, the game judged a coconut by where the player stood 0.3 seconds before the health bar dropped, so it really lands about 1.6 seconds after its spot appears.
+  - Coconut Crab: the AI notices when it is being hit, and how much health is left. It died most often by standing still in one burst of claws, 4 tiles beside the crab's middle: the claws come from the crab's arms, and the slanting ones often follow the player.
+  - Coconut Crab: picked flowers no longer pass for claws for long. The AI believed in claws that struck for up to 36 seconds without a pause, and froze.
+  - Coconut Crab: the AI keeps more than 8 tiles sideways of the crab where it can. The claws reach the front edge of the field, but hardly further to the sides: 10 hits a minute nearer, less than 1 further away.
+  - Coconut Crab: dodging comes before tokens. While red spots or claws are about, or right after a hit, the AI looks at no token.
+  - Coconut Crab: trained again in a simulated fight that does the same.
 - **Mark XXXI.I (1.31.1):**
   - Tokens, petals and green dots: the AI that sees them was trained again on 125 new pictures from both accounts. On 37 pictures it had never seen it finds 9 of 10 green dots (before: 4), 9 of 13 petals (before: 7) with less than half the wrong ones, and as many tokens as before with a third fewer wrong ones. Round gumdrop blocks are no longer taken for petals.
   - Green dots: the AI only goes to one it can reach before it lands, and stands there until then. Before, it gave up after 3 seconds, sometimes at once.
