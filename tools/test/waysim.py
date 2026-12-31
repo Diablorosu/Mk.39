@@ -4,13 +4,13 @@ import re,sys,random,math,os
 P=2.2;R=1.0
 W=[(166,310,166,347),(163,115,163,187),(437,226,337,226),(291,187,250,187),(437,187,310,187),(288,187,288,242),(312,187,312,242),   # fence above the ground, sides of the ramp behind gate 5
  (163,187,163,284),(142,245,142,290),(60,245,142,245),                          # red slab beside Sunflower
- (163,286,200,286),                                                             # Sunflower's fence
+ (187,286,209,286),(209,250,209,286),                                           # Sunflower's fence: open for 6 tiles by the 3
  (330,294.6,268.4,294.6),(261,294.6,246.4,294.6),                               # Dandelion's fence and its small gap
  (215.2,281.5,215.2,294),(215.2,294,220,294),                                   # corner right of the bee shop
  (218,303.5,227,297.5),(256,297.5,265,306),                                     # wooden boards
  (337,242,337,335),(163,346.6,335,346.6)]
 def box(a,b,c,d):W.extend([(a,b,c,b),(c,b,c,d),(c,d,a,d),(a,d,a,b)])
-box(289,180,291.5,187);box(216,265.6,232.6,271);box(200,302,212,318);box(144,290,168,328);box(337,222,362,242);box(273,300,285,311);box(296,296,304,303)
+box(163,284,174,291);box(289,180,291.5,187);box(216,265.6,232.6,271);box(200,302,212,318);box(144,290,168,328);box(337,222,362,242);box(273,300,285,311);box(296,296,304,303)
 C=[(253,287.4,.5),(309.4,287.4,.5),(320,290,.5),(324,283,.5),(278,260,.5),(324,257.5,.5),(223.2,279.4,2.6),(231,221,14)]
 F=dict([("Pine Tree",(100,22,140,72)),("Mushroom",(236,192,284,234)),("Dandelion",(250,256,322,290)),("Blue Flower",(342,191,430,220)),("Sunflower",(167,214,205,282)),
  ("Rose",(90,204,152,240)),("Slab",(144,230,148,240)),("Bamboo",(337,122,415,152)),("Spider",(252,120,308,168)),("Strawberry",(183,120,225,170))])
@@ -35,12 +35,14 @@ def walk(way,x,y,rnd,scale,trace=0):
   vx=sum(D[k][0] for k in m[1]);vy=sum(D[k][1] for k in m[1]);n=math.hypot(vx,vy)*2;vx/=n;vy/=n
   t=float(m[2])*(scale*rnd.gauss(1,.03) if not trace else 1)+(0 if trace else rnd.gauss(0,.3))
   for _ in range(int(max(0,t)*P*2)):
-   h=hit(x+vx,y+vy);nx,ny=x+vx,y+vy
+   h=hit(x+vx,y+vy)
+   if h and vx>0 and 160<x<166 and 230<y<280:h=0                                  # off the red slab, not onto it
+   nx,ny=x+vx,y+vy
    if h:
     l=math.hypot(*h) or 1;ux,uy=h[0]/l,h[1]/l;k=min(0,vx*ux+vy*uy);nx,ny=x+vx-k*ux,y+vy-k*uy
     if math.hypot(nx-x,ny-y)<.05 or hit(nx,ny):continue
    if ny<187<=y and 163<x<250:continue                                           # drops are one way
-   if not up and sunk(x,y) and not sunk(nx,ny):continue
+   if not up and sunk(x,y) and nx<228 and not sunk(nx,ny):continue
    x,y=nx,ny
   up=0
   if trace:print(' ',s,round(x),round(y))
