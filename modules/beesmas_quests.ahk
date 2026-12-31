@@ -184,7 +184,6 @@ dm_BeesmasQuest()
 dm_BeesmasHandIn(quest, giver)
 {
 	global BeesmasScanned
-	dm_updateAction("Quest")
 	dm_VisitGiver(giver)
 	BeesmasScanned := 0, dm_BeesmasQuestProg()
 	for known in BeesmasQuests

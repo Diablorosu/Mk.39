@@ -20,7 +20,7 @@ dm_HoneyQuest() {
 		Desk.Show("HoneyQuestProgress")
 	}
 	if HoneyQuestComplete
-		dm_updateAction("Quest"), dm_VisitGiver("Honey"), dm_setStatus("Starting", "Honey Quest: Honey Hunt")
+		dm_VisitGiver("Honey"), dm_setStatus("Starting", "Honey Quest: Honey Hunt")
 }
 dm_VisitGiver(giver) {
 	if dm_gotoQuestgiver(giver)

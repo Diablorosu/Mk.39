@@ -54,9 +54,7 @@ class Picture {
 		return handle
 	}
 	Cut(x, y, width, height) => (part := Picture(width, height), part.Put(this, 0, 0, width, height, x, y, width, height), part)
-	Resize(width, height) => (other := Picture(width, height), other.Put(this, 0, 0, width, height), other)
 	Color(x, y) => NumGet(this.pixels, (y * this.width + x) * 4, "UInt")
-	Dot(x, y, color) => NumPut("UInt", color, this.pixels, (y * this.width + x) * 4)
 	Find(small, &x := 0, &y := 0, options := {}) => FindPicture(this, small, &x, &y, options)
 	Clear(color := 0) => Picture.Ask("GdipGraphicsClear", "Ptr", this.pencil, "UInt", color)
 	Smooth(on) => (Picture.Ask("GdipSetSmoothingMode", "Ptr", this.pencil, "Int", on ? 4 : 3), Picture.Ask("GdipSetInterpolationMode", "Ptr", this.pencil, "Int", on ? 7 : 5)

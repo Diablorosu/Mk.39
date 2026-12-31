@@ -88,7 +88,7 @@ dm_GlueDis() {
 	if !dm_ClaimStart("GlueDis")
 		return
 	Loop 2 {
-		dm_updateAction("Collect"), dm_Reset(), dm_VisitNote("Glue Dispenser", A_Index)
+		dm_Reset(), dm_VisitNote("Glue Dispenser", A_Index)
 		if !dm_GummyLair()
 			continue
 		dm_WalkAll(Legs("f6"), 20)
@@ -117,7 +117,6 @@ dm_Stockings(fromClock := 0) {
 	if !dm_ClaimStart("Stockings", fromClock ? 20 : 0)
 		return
 	Loop 2 {
-		dm_updateAction("Collect")
 		if (fromClock && A_Index = 1) {
 			Sleep 500
 			dm_setStatus("Traveling", "Stockings (Clock)"), dm_PartWay("clock-stockings")
@@ -138,7 +137,7 @@ dm_SnowMachine() {
 	if !dm_ClaimStart("SnowMachine")
 		return
 	Loop 2 {
-		dm_updateAction("Collect"), dm_Reset(), dm_VisitNote("Snow Machine", A_Index), dm_gotoCollect("snowmachine")
+		dm_Reset(), dm_VisitNote("Snow Machine", A_Index), dm_gotoCollect("snowmachine")
 		state := Visits.Claim("SnowMachine")
 		if (state = "claimed")
 			return (dm_setStatus("Collected", "Snow Machine"), dm_Honeystorm(1))
@@ -152,7 +151,6 @@ dm_Honeystorm(fromSnow := 0) {
 	if !(due || fromSnow)
 		return
 	Loop 2 {
-		dm_updateAction("Collect")
 		if (fromSnow && A_Index = 1)
 			dm_PartWay("snowmachine-honeystorm", 30)
 		else

@@ -2,14 +2,14 @@
 	global AdvancedGather, AFBDiceEnable, AFBDiceHotbar, AFBDiceLimit, AFBDiceLimitEnable, AFBdiceUsed, AFBFieldEnable, AFBGlitterEnable, AFBGlitterHotbar, AFBGlitterLimit
 	global AFBGlitterLimitEnable, AFBglitterUsed, AFBHoursLimit, AFBHoursLimitEnable, AiPictures, AlwaysOnTop, AmuletSSCheck, AnnounceGuidingStar, AntPassAction
 	global AntPassBuyCheck, AntPassCheck, AutoClickerHotkey, AutoFieldBoostActive, AutoFieldBoostRefresh, AutomaticHarvestInterval, AutoResetPack, BalloonSSCheck
-	global BambooBoosterCheck, BambooFieldCheck, BeesmasAnswer, BeesmasAnswerTime, BeesmasGatherInterruptCheck, BeesmasQuestCheck, BeesmasQuestProgress
+	global BambooBoosterCheck, BambooFieldCheck, BeesmasGatherInterruptCheck, BeesmasQuestCheck, BeesmasQuestProgress
 	global BlackQuestCheck, BlackQuestProgress, BlenderAmount1, BlenderAmount2, BlenderAmount3, BlenderCheck, BlenderCount1, BlenderCount2
 	global BlenderCount3, BlenderEnd, BlenderIndex1, BlenderIndex2, BlenderIndex3, BlenderItem1, BlenderItem2, BlenderItem3, BlenderRot, BlenderTime1, BlenderTime2
 	global BlenderTime3, BlockedCheck, BloomMode, BlueberryDisCheck, BlueberryMatchIgnore, BlueClayPlanterCheck, BlueExtractMatchIgnore, BlueFlowerBoosterCheck
 	global BlueFlowerFieldCheck, BoostChaserCheck, BotToken, BrownQuestCheck, BrownQuestProgress, BuckoQuestCheck, BuckoQuestGatherInterruptCheck
 	global BuckoQuestProgress, BuffDetectReset, BugrunInterruptCheck, BugrunLadybugsCheck, BugrunLadybugsLoot, BugrunMantisCheck, BugrunMantisLoot
 	global BugrunRhinoBeetlesCheck, BugrunRhinoBeetlesLoot, BugrunScorpionsCheck, BugrunScorpionsLoot, BugrunSpiderCheck, BugrunSpiderLoot, BugrunWerewolfCheck
-	global BugrunWerewolfLoot, CactusBoosterCheck, CactusFieldCheck, CandlesCheck, CandyPlanterCheck, ChickLevel, ChickTime, ClaimMethod, ClickCount, ClickDelay
+	global BugrunWerewolfLoot, CactusBoosterCheck, CactusFieldCheck, CandlesCheck, CandyPlanterCheck, ChickTime, ClickCount, ClickDelay
 	global ClickDuration, ClickMode, ClockCheck, CloudVialMatchIgnore, CloverBoosterCheck, CloverFieldCheck, CoconutBoosterCheck, CoconutCrabCheck, CoconutDisCheck
 	global CoconutFieldCheck, CoconutMatchIgnore, CommandoCheck, commandPrefix, ConvertBalloon, ConvertFullBagHarvest, ConvertMins, criticalCheck
 	global CriticalErrorPingCheck, CriticalSSCheck, CurrentFieldNum, CyanTrimMatchIgnore, DandelionBoosterCheck, DandelionFieldCheck, DeathSSCheck, DebugHotkey
@@ -27,11 +27,11 @@
 	global GummyBeaconCheck, HardWaxMatchIgnore, HarvestFullGrown, HarvestInterval, HeatTreatedPlanterCheck, HideErrors, HiveBees, HiveSlot, HoneyAverage
 	global HandInQuestCheck, HoneyDisCheck, HoneyQuestCheck, HoneyQuestProgress, HoneySSCheck, HoneystormCheck, HoneysuckleMatchIgnore, HoneyUpdateSSCheck, HotbarMax2, HotbarMax3
 	global HotbarMax4, HotbarMax5, HotbarMax6, HotbarMax7, HotbarTime2, HotbarTime3, HotbarTime4, HotbarTime5, HotbarTime6, HotbarTime7, HotbarWhile2, HotbarWhile3
-	global HotbarWhile4, HotbarWhile5, HotbarWhile6, HotbarWhile7, HydroponicPlanterCheck, IgnoreIncorrectRobloxSettings, InputChickHealth, InputSnailHealth
+	global HotbarWhile4, HotbarWhile5, HotbarWhile6, HotbarWhile7, HydroponicPlanterCheck, InputChickHealth, InputSnailHealth
 	global JellyBeanMatchIgnore, JoinTrips, KeyDelay, KingBeetleAmuletMode, KingBeetleBabyCheck, KingBeetleCheck, LastAntPass, LastBlackQuest, LastBlenderRot
 	global LastBlueberryDis, LastBlueBoost, LastBrownQuest, LastBugrunLadybugs, LastBugrunMantis, LastBugrunRhinoBeetles, LastBugrunScorpions, LastBugrunSpider
 	global LastBugrunWerewolf, LastCandles, LastClock, LastCoconutCrab, LastCoconutDis, LastComfortingField, LastCommando, LastConvertBalloon, LastEnzymes, LastExtremeMemoryMatch
-	global LastFeast, LastGingerbread, LastGlitter, LastGlueDis, LastGuid, LastGummyBeacon, LastHoneyDis, LastHoneystorm, LastHotkey2, LastHotkey3, LastHotkey4
+	global LastFeast, LastGingerbread, LastGlitter, LastGlueDis, LastGummyBeacon, LastHoneyDis, LastHoneystorm, LastHotkey2, LastHotkey3, LastHotkey4
 	global LastHotkey5, LastHotkey6, LastHotkey7, LastInvigoratingField, LastKingBeetle, LastLidArt, LastMegaMemoryMatch, LastMicroConverter, LastMondoBuff
 	global LastMotivatingField, LastMountainBoost, LastNightMemoryMatch, LastNormalMemoryMatch, LastPlanterGatherSlot, LastRBPDelevel, LastRedBoost
 	global LastRefreshingField, LastRoboPass, LastRoyalJellyDis, LastSamovar, LastSatisfyingField, LastShrine, LastSnowMachine, LastStickerPrinter
@@ -60,13 +60,13 @@
 	global MushroomFieldCheck, n1minPercent, n1priority, n2minPercent, n2priority, n3minPercent, n3priority, n4minPercent, n4priority, n5minPercent, n5priority
 	global NeonberryMatchIgnore, NewWalk, NightAnnouncementCheck, NightAnnouncementName, NightAnnouncementPingID, NightAnnouncementWebhook, NightBellMatchIgnore
 	global NightMemoryMatchCheck, NormalMemoryMatchCheck, nPreset, OilMatchIgnore, PaperPlanterCheck, PauseHotkey, PepperBoosterCheck, PepperFieldCheck
-	global PesticidePlanterCheck, PetalAI, PetalPlanterCheck, PFieldBoostExtend, PFieldGuidExtend, PFieldGuidExtendMins, PhantomPingCheck, PineappleBoosterCheck
+	global PesticidePlanterCheck, PetalAI, PetalPlanterCheck, PhantomPingCheck, PineappleBoosterCheck
 	global PineappleFieldCheck, PineappleMatchIgnore, PineTreeBoosterCheck, PineTreeFieldCheck, PlanterEstPercent1, PlanterEstPercent2, PlanterEstPercent3
 	global PlanterField1, PlanterField2, PlanterField3, PlanterGlitter1, PlanterGlitter2, PlanterGlitter3, PlanterGlitterC1, PlanterGlitterC2, PlanterGlitterC3
 	global PlanterHarvestFull1, PlanterHarvestFull2, PlanterHarvestFull3, PlanterHarvestNow1, PlanterHarvestNow2, PlanterHarvestNow3, PlanterHarvestTime1
 	global PlanterHarvestTime2, PlanterHarvestTime3, PlanterManualCycle1, PlanterManualCycle2, PlanterManualCycle3, PlanterMode, PlanterName1, PlanterName2
 	global PlanterName3, PlanterNectar1, PlanterNectar2, PlanterNectar3, PlanterOfPlentyCheck, PlanterSS1, PlanterSS2, PlanterSS3, PlanterSSCheck
-	global PlasticPlanterCheck, PolarQuestCheck, PolarQuestGatherInterruptCheck, PolarQuestProgress, PPopStarExtend, priorityListNumeric, PrivServer
+	global PlasticPlanterCheck, PolarQuestCheck, PolarQuestGatherInterruptCheck, PolarQuestProgress, priorityListNumeric, PrivServer
 	global PublicFallback, PumpkinBoosterCheck, PumpkinFieldCheck, QuestBlendCount, QuestBlendUntil, QuestBoostCheck, QuestGatherMins, QuestGatherReturnBy
 	global QuestOff, QuestOrder, QuestPinCheck, QuestPriorityCheck, QuestShare, QuestStuckMins, QuestTries, QueueDiscord, RBPDelevelCheck, ReconnectHour
 	global ReconnectInterval, ReconnectMethod, ReconnectMin, RecordScreens, RedClayPlanterCheck, RedExtractMatchIgnore, ReportChannelCheck, ReportChannelID

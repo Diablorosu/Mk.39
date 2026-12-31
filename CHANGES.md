@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXV (1.31.25):**
+  - Clean-up: code, settings and pictures that nothing used are gone, and pieces that were there twice are there once. The macro plays as before.
+  - Settings page: the choice "Claim" (Detect or To Slot) is gone, because it had no effect.
 - **Mark XXXI.XXIV (1.31.24):**
   - Walking home from Pine Tree, Pumpkin and Cactus: the character takes the blue cannon near Pine Tree Forest and glides to the hives. Before, it walked all the way, and a sudden boost of speed could send it into Strawberry Field.
   - Strawberry Dispenser: the character flies straight to the ledge it stands on. Before, it went over a roof and up a ladder in the Red HQ.

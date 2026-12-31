@@ -41,10 +41,9 @@
 		return 0
 	}
 	static Event(what, value) {
-		global youDied, BackpackPercent, BackpackPercentFiltered, FieldGuidDetected, HasPopStar, PopStarActive
+		global youDied, BackpackPercent, BackpackPercentFiltered
 		local event, number, variable
-		static names := Map("died", "youDied", "bag", "BackpackPercent", "bag average", "BackpackPercentFiltered", "guiding star", "FieldGuidDetected"
-			, "pop star ready", "HasPopStar", "pop star", "PopStarActive")
+		static names := Map("died", "youDied", "bag", "BackpackPercent", "bag average", "BackpackPercentFiltered")
 		Critical
 		for event, number in Signals.events
 			if (number = what && names.Has(event))
@@ -65,11 +64,7 @@
 		Sleep 200
 		Send "{Text}/<<Guiding Star>> in " field " until __:" Format("{:02}", Mod(A_Min + 10, 60)) "`n"
 		Sleep 250
-		dm_KeepSetting("LastGuid", nowUnix())
-		if (PMondoGuid && MondoBuffCheck && MondoAction = "Guid")
-			dm_Mondo()
-		else
-			HeldKeys.Again()
+		HeldKeys.Again()
 		return 0
 	}
 	static Ask(what) {

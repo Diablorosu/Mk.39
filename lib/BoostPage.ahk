@@ -6,8 +6,8 @@ class BoostPage {
 		, "Glitter", "StarJelly", "PurplePotion", "CloudVial", "AntPass", "SoftWax", "HardWax", "SwirledWax", "CausticWax", "FieldDice", "SmoothDice", "LoadedDice", "Turpentine"]
 	static Moments := ["Never", "Always", "At Hive", "Gathering", "Attacking", "Microconverter", "Whirligig", "Enzymes", "GatherStart", "Snowflake"]
 	static Fixed := Map("Microconverter", "when the bag is full", "Whirligig", "to go back to the hive", "Enzymes", "while the balloon converts")
-	__New(window, left, top, icon := (*) => 0, winter := () => false, boosted := false, field := () => Form.Value("FieldName1")) {
-		this.window := window, this.winter := winter, this.boosted := boosted, this.field := field, this.sticker := Form.Value("StickerStackItem")
+	__New(window, left, top, icon := (*) => 0, winter := () => false, field := () => Form.Value("FieldName1")) {
+		this.window := window, this.winter := winter, this.field := field, this.sticker := Form.Value("StickerStackItem")
 		page := this.form := Form(window, left, top)
 		page.Card("Field boosters", 0, 0, 470, 132)
 		page.Rank(["FieldBooster1", "FieldBooster2", "FieldBooster3"], ["Blue", "Red", "Mountain"], (place) => [12 + (place - 1) * 150, 36, 140])
@@ -61,7 +61,7 @@ class BoostPage {
 		}
 		this.ShowMoment(slot)
 	}
-	ShowMoment(slot) => this.moment%slot%.Text := this.boosted ? "in a boosted field" : BoostPage.Fixed.Get(Form.Value("HotbarWhile" slot), "")
+	ShowMoment(slot) => this.moment%slot%.Text := BoostPage.Fixed.Get(Form.Value("HotbarWhile" slot), "")
 	ItemChosen(item) {
 		if (this.sticker = "Tickets" && item != "Tickets" && MsgBox("The Sticker Stack takes your stickers, valuable ones too. Give those to another account first.`n`nUse stickers?", "Sticker Stack", 0x1034 " T60 Owner" this.window.Hwnd) != "Yes")
 			this.form.Set("StickerStackItem", item := "Tickets")

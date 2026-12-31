@@ -1,4 +1,5 @@
 ﻿#Include "%A_LineFile%\..\Picture.ahk"
+#Include "%A_LineFile%\..\BuffNumber.ahk"
 class BuffBar {
 	static size := 38, down := 34, folder := "dm_image_assets\own\buffs"
 	static drawings := 0
@@ -73,16 +74,6 @@ class BuffBar {
 		}
 		return Round((this.size - best) * 100 / this.size)
 	}
-	static digits := Map(
-		2, "..#####.../.##.oo.##./#.oooooo##/.oo.##.o.#/##.#.##o.#/....##.o.#/...##.oo#./.##.oo.##./.#.oo.##../##oo##..../#.o#######/#ooooooo.#/#oooooooo#/##########",
-		3, "..#####.../.#..o..#../..ooooo.#./...###oo#./######.o#./.....oo.#./.....oo.#./....##.o../.....##o.#/#.##.##o.#/.o.###.o#./#.ooooo.#./##..o..#../..#####...",
-		4, ".....####./....#.o.#./...##oo.#./..##.oo.#./..#.o.o.#./##.o.#o.#./#.o.##o.#./#oo###o.##/.o....oo.#/.oooooooo#/######o.##/.....#o.#./.....#o.#./.....####.",
-		5, "#########./#ooooooo#./#oo.....#./#o.######./#o..o..#../#oooooo.#./#..###.o#./####.##o.#/.....##o.#/....##.o#./#####.o.#./#ooooo.##./#..o..##.o/######..oo",
-		6, "........../..##..#.##/..#.o.####/.#.o.#####/##oo######/#.o#######/#oo.o..###/#oooooo.##/.o.###.o.#/.o#####o.#/#o.###.o.#/#.ooooo.##/##..o..###/##########",
-		7, "#########./.ooooooo../......oo.#/######oo#./....#.o.#./....#oo#../...#.o.#../...#.o#.../...#o.#.../...#o.#.../o.#.o##.../..#.o#..../..#.o#..../..####....",
-		8, "..#####.../.#..o..#../#.ooooo.#./#oo###oo#./#oo###oo#./#.ooooo.#./#.ooooo.#./#o.###.o#./.o.#.##o.#/.o.#.##o.#/#oo###.o#./#.ooooo.#./.#..o..#../..#####...",
-		9, "##########/##..o..###/#.ooooo.##/#o.###.o##/.o#####o.#/#o.###.o.#/#.oo.ooo.#/##..o.oo##/######o.##/#####.o###/####.o.###/###.o.####/####.#####/##########",
-		10, "..#######./.##..o..##/##.ooooo.#/#.o.###oo#/#.o##.#.o./#oo#..##o./#oo#..##o./#oo#..##o./#oo#..##o./#.o##.#.o./#.o.###oo#/.#.ooooo.#/.##..o..##/..######..")
 	static Number(shot, left, top) {
 		if !(ones := this.Digit(shot, left, top, 0))
 			return (tens := this.Digit(shot, left, top, 6)) ? Mod(tens, 10) * 10 + 1 : 1
@@ -93,7 +84,7 @@ class BuffBar {
 		static signs := 0
 		if !signs {
 			signs := Map()
-			for number, text in this.digits {
+			for number, text in BuffDigitShapes() {
 				signs[number] := list := []
 				for y, line in StrSplit(text, "/")
 					Loop Parse line

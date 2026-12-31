@@ -353,15 +353,6 @@ class UiGui extends Gui
 			(kind = "card") ? u.sub := (u.part != "") ? u.part : (rest ~= "i)(^|\s)hidden(\s|$)") ? 1 : 0 : 0, u.cards.Push({c: c, page: u.tab "|" u.sub, x: Round(px), y: Round(py), w: Round(pw), h: Round(ph), box: kind = "box"})
 		return this.Track(c, t, rest, value?, ink)
 	}
-	AddText(opts := "", value?) => this.Add("Text", opts, value?)
-	AddEdit(opts := "", value?) => this.Add("Edit", opts, value?)
-	AddButton(opts := "", value?) => this.Add("Button", opts, value?)
-	AddCheckBox(opts := "", value?) => this.Add("CheckBox", opts, value?)
-	AddUpDown(opts := "", value?) => this.Add("UpDown", opts, value?)
-	AddDropDownList(opts := "", value?) => this.Add("DropDownList", opts, value?)
-	AddGroupBox(opts := "", value?) => this.Add("GroupBox", opts, value?)
-	AddPicture(opts := "", value?) => this.Add("Picture", opts, value?)
-	AddSlider(opts := "", value?) => this.Add("Slider", opts, value?)
 	Track(c, type, opts, value?, ink := "")
 	{
 		u := this.ui

@@ -91,24 +91,6 @@
 		return y ? y - 1 + this.top + 40 : 0
 	}
 	static Row() => dm_Seen(this.view, bitmaps[this.key], &spot, , , , , 10, , 5) = 1 ? Integer(StrSplit(spot, ",")[2]) + 1 : 0
-	static Photograph() {
-		dm_OpenMenu("itemmenu")
-		if !this.Measure()
-			return 0
-		try DirDelete "settings\diagnostics\items", 1
-		DirCreate "settings\diagnostics\items"
-		this.ToEnd(1), Sleep(1000), before := 0, count := same := 0
-		while (count < 90 && same < 3 && this.Look()) {
-			now := this.Names()
-			if (before && !this.Differ(before, now))
-				same++
-			else
-				same := 0, Gdip_SaveBitmapToFile(this.view, "settings\diagnostics\items\" Format("{:02}", ++count) ".png")
-			before := now, this.Turn(1), this.Turn(1), Sleep(700)
-		}
-		dm_OpenMenu()
-		return count
-	}
 	static Names() {
 		small := Gdip_CreateBitmap(60, 60), canvas := Gdip_GraphicsFromImage(small)
 		Gdip_DrawImage(canvas, this.view, 0, 0, 60, 60, 90, 0, 200, this.height), Gdip_DeleteGraphics(canvas)

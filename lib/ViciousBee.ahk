@@ -1,4 +1,5 @@
-﻿class ViciousBee {
+﻿#Include "%A_LineFile%\..\KeepNewest.ahk"
+class ViciousBee {
 	static Fields := [["Pepper", 35, 13.5], ["MountainTop", 25, 21], ["Rose", 15, 24], ["Cactus", 15, 11], ["Spider", 5, 21], ["Clover", 0, 21]]
 	static Night := 300
 	static Open(field) {
@@ -18,7 +19,7 @@
 		if !list.Length
 			return
 		this.began := nowUnix(), this.found := this.fought := this.ignoreDead := this.quiet := 0, this.checked := 0, this.moved := ""
-		dm_setStatus("Starting", "Vicious Bee Cycle"), dm_updateAction("Stingers")
+		dm_setStatus("Starting", "Vicious Bee Cycle")
 		dm_OpenChat()
 		Sleep 500
 		news := this.Chat(), this.ignoreDead := (news.what = "defeated")

@@ -83,14 +83,6 @@
 	Goes() {
 		if (this.Seconds < this.limit)
 			return 1
-		if (PFieldBoosted && this.Boosted < 840)
-			return 1
-		if (PFieldBoostExtend && this.Boosted < 1800 && this.Glitter < 900)
-			return 1
-		if (PFieldGuidExtend && FieldGuidDetected && this.Seconds < (FieldUntilMins + PFieldGuidExtend) * 60 && this.Boosted > 900 && this.Glitter > 900)
-			return 1
-		if (PPopStarExtend && HasPopStar && PopStarActive)
-			return 1
 		limit := this.limit, round := this.round
 		more := dm_StayLonger(&limit, FieldUntilMins * 60, this.began, this.quest.to, &round, this.drift || FieldPattern = "Stationary")
 		this.limit := limit, this.round := round
@@ -123,30 +115,20 @@
 		return (Mod(n, 20) = 0) ? this.Errands() : ""
 	}
 	KeepBoost() {
-		if (fieldOverrideReason = "None" && this.Boosted > 525)
-			this.UseGlitter()
 		dm_autoFieldBoost(FieldName), dm_fieldBoostGlitter()
-	}
-	UseGlitter() {
-		if !(PFieldBoosted && this.Boosted < 900 && this.Glitter > 900 && GlitterKey != "none")
-			return
-		Send "{" GlitterKey "}"
-		dm_Used("LastGlitter")
 	}
 	Bag() {
 		if (BackpackPercentFiltered < FieldUntilPack - 2)
 			return ""
 		rested := nowUnix() - LastMicroConverter
 		full := BackpackPercentFiltered >= ((FieldUntilPack < 90) ? 98 : FieldUntilPack - 2)
-		if (full && rested > 30 && MicroConverterKey != "none" && (!PFieldBoosted || GatherFieldBoosted)) {
+		if (full && rested > 30 && MicroConverterKey != "none") {
 			Send "{" MicroConverterKey "}"
 			dm_Used("LastMicroConverter")
 			return ""
 		}
 		if (rested <= 10)
 			return ""
-		if (this.Boosted > 600 && fieldOverrideReason ~= "^(None|Boost)$")
-			this.UseGlitter()
 		return "Backpack exceeds " FieldUntilPack " percent"
 	}
 	Honey() {
@@ -163,13 +145,9 @@
 		return "Inactive Honey"
 	}
 	Ended() {
-		global PMondoGuidComplete
 		if (fieldOverrideReason = "Boost" && this.Boosted > 900 && this.Glitter > 900)
 			return "Boost Over"
-		if !dm_MondoInterrupt()
-			return ""
-		PMondoGuidComplete := 0
-		return "Mondo"
+		return dm_MondoInterrupt() ? "Mondo" : ""
 	}
 	QuestLook() {
 		if !(fieldOverrideReason = "Quest" && RotateQuest && %RotateQuest%QuestCheck = 1)

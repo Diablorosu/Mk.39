@@ -12,7 +12,7 @@ class CollectPage {
 	static SnailHealth := 30000000
 	static Winter := [["Stockings", "Stockings"], ["Wreath", "Honey Wreath"], ["Feast", "Feast"], ["Gingerbread", "Gingerbread"], ["SnowMachine", "Snow Machine"], ["Candles", "Candles"]
 		, ["Samovar", "Samovar"], ["LidArt", "Lid Art"], ["GummyBeacon", "Gummy Beacon"], ["WinterMemoryMatch", "Winter Memory Match"], ["RBPDelevel", "Robo Party De-level"]]
-	__New(window, left, top, icon := (*) => 0, mondo := ["Buff", "Kill"], beesmas := (*) => 0) {
+	__New(window, left, top, icon := (*) => 0, beesmas := (*) => 0) {
 		this.window := window, this.beesmasOn := false, this.side := 1
 		this.collect := Form(window, left, top + 34), this.kill := Form(window, left, top + 34), this.tabs := []
 		for at, name in ["Collect", "Kill"] {
@@ -22,7 +22,7 @@ class CollectPage {
 			tab.OnEvent("Click", ((side, *) => this.Turn(side)).Bind(at)), this.tabs.Push(tab)
 		}
 		part := window.ui.part
-		window.ui.part := "Collect", this.BuildCollect(icon, mondo, beesmas)
+		window.ui.part := "Collect", this.BuildCollect(icon, beesmas)
 		window.ui.part := "Kill", this.BuildKill()
 		window.ui.part := part
 		this.Turn(1)
@@ -32,12 +32,12 @@ class CollectPage {
 		this.tabs[1].Enabled := side = 2, this.tabs[2].Enabled := side = 1
 		Form.Swap(this.window, [this.collect, this.kill], (side = 1) ? this.collect : this.kill)
 	}
-	BuildCollect(icon, mondo, beesmas) {
+	BuildCollect(icon, beesmas) {
 		page := this.collect
 		page.Card("Machines", 0, 0, 276, 186)
 		page.Check("ClockCheck", "Wealth Clock (tickets)", 12, 34, 230)
 		page.Check("MondoBuffCheck", "Mondo", 12, 62, 84)
-		page.Turn("MondoAction", mondo, 150, 64, 114)
+		page.Turn("MondoAction", ["Buff", "Kill"], 150, 64, 114)
 		page.Only(() => Form.Value("MondoAction") = "Buff", () => (page.Label("stay for", 36, 92, 60), page.Digits("MondoSecs", 3, 150, 90, 44), page.Label("seconds", 200, 92, 64)))
 		page.Only(() => Form.Value("MondoAction") = "Kill", () => (page.Label("loot to the", 36, 92, 84), page.Turn("MondoLootDirection", ["Left", "Right", "Random", "Ignore"], 150, 92, 114)))
 		page.Check("AntPassCheck", "Ant", 12, 120, 60)

@@ -113,25 +113,8 @@ dm_QuestTurn() => !dm_QuestSkipped() && !(QuestShare = "Every 2nd" && LastGather
 dm_QuestReady() => ((BlackQuestCheck || BrownQuestCheck || BuckoQuestCheck || RileyQuestCheck || PolarQuestCheck || BeesmasQuestCheck || LogQuestCheck) && QuestGatherField && QuestGatherField != "None" && !dm_QuestSkipped())
 dm_QuestFill()
 {
-	try if QuestLogFill[RotateQuest].Length
-		return QuestLogFill[RotateQuest].Has(QuestGatherFieldSlot) ? QuestLogFill[RotateQuest][QuestGatherFieldSlot] : -1
-	try y := %RotateQuest%Start[3]
-	catch
-		return -1
-	if !(y && QuestGatherFieldSlot)
-		return -1
-	dm_GamePlace()
-	pBM := Gdip_BitmapFromScreen(windowX+QuestBarInset "|" windowY+y+QuestBarSize*(QuestGatherFieldSlot-1)+QuestBarGapSize+5 "|300|1"), green := red := 0
-	Loop 300
-	{
-		c := Gdip_GetPixel(pBM, A_Index-1, 0) & 0xFFFFFF
-		if (c = 0x6EFF60)
-			green := A_Index
-		else if (c = 0xF46C55)
-			red := A_Index
-	}
-	Gdip_DisposeImage(pBM)
-	return (green || red) ? green : -1
+	fills := QuestLogFill.Get(RotateQuest, [])
+	return fills.Has(QuestGatherFieldSlot) ? fills[QuestGatherFieldSlot] : -1
 }
 dm_StepFill(step)
 {
@@ -165,17 +148,4 @@ dm_QuestTrip(field, slot, from, to, seconds)
 		shown := dm_QuestShown(), dm_QuestStuck(0), dm_QuestAside(dm_QuestNow(), 10800)
 		dm_setStatus("Skipping", shown " for 3 hours`nNo progress in " field " for " seconds//60 " minutes, the next quest in the list has its turn")
 	}
-}
-dm_TripReset(name, reset*)
-{
-	global TripFrom
-	if (TripFrom && Machines.Places.Has(TripFrom "-" name))
-		return
-	TripFrom := "", dm_Reset(reset*)
-}
-dm_TripPath(name)
-{
-	global TripFrom
-	path := TripFrom ? TripFrom "-" name : name, TripFrom := ""
-	return path
 }

@@ -3,7 +3,7 @@
 	if !(BlenderSlots.Next() && BlenderCheck && nowUnix() > BlenderTime%LastBlenderRot% && !dm_Until("Rest", "Blender"))
 		return
 	Loop 2 {
-		dm_updateAction("Collect"), dm_Reset(), dm_VisitNote("Blender", A_Index), dm_gotoCollect("Blender")
+		dm_Reset(), dm_VisitNote("Blender", A_Index), dm_gotoCollect("Blender")
 		if (dm_imgSearch("e_button.png", 30, "high")[1] != 0) {
 			if dm_OnCooldown()
 				return dm_Until("Rest", "Blender", 900)

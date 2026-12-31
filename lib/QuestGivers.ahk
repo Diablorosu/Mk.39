@@ -29,7 +29,7 @@
 	}
 	static Read(giver, fresh := 0) {
 		global
-		local about := this.About[giver], quest, steps, known, step, kind, name, text, title, left := 0, waiting := 0, anyField := 0, gatherColour := 0
+		local about := this.About[giver], quest, steps, known, step, kind, name, text, title, left := 0, waiting := 0, gatherColour := 0
 		QuestGatherField := "None", QuestGatherFieldSlot := 0
 		if about.HasOwnProp("boost")
 			QuestAnt := 0, QuestFeed := "None", Quest%about.boost% := 0
@@ -60,9 +60,7 @@
 						Quest%step.where% := 1
 				default:
 					local field := this.FieldFor(step.where)
-					if (field = "any" || field = "None")
-						anyField := 1
-					else if (field != "" && (QuestGatherField = "None" || (gatherColour && field = step.where)))
+					if (field != "any" && field != "None" && field != "" && (QuestGatherField = "None" || (gatherColour && field = step.where)))
 						QuestGatherField := field, QuestGatherFieldSlot := step.slot, gatherColour := !known && field != step.where
 			}
 		}
@@ -109,7 +107,7 @@
 		local key := dm_HandInKey(quest)
 		if (dm_Until("HandIn", key) || !this.Rested(giver))
 			return quest
-		dm_updateAction("Quest"), dm_VisitGiver(giver), quest := this.Read(giver, 1)
+		dm_VisitGiver(giver), quest := this.Read(giver, 1)
 		if (%giver%QuestComplete = 1 && dm_HandInKey(quest) = key)
 			dm_Until("HandIn", key, 3600)
 		else if (quest || %giver%QuestComplete = 2) {
@@ -133,7 +131,7 @@
 			return
 		went := Outings
 		if (about.HasOwnProp("boost") && QuestFeed != "None")
-			dm_updateAction("Quest"), Outings += dm_Feed(QuestFeed), busy := 1
+			Outings += dm_Feed(QuestFeed), busy := 1
 		if (about.HasOwnProp("boost") && QuestAnt)
 			dm_Collect(), busy := 1
 		if (about.HasOwnProp("boost") && Quest%about.boost%)

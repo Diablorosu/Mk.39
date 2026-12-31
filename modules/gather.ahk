@@ -8,7 +8,7 @@
 	dm_AvoidMondo()
 	fieldOverrideReason := LastGatherReason := FieldPlan.Choose()
 	FieldPlan.Begin()
-	dm_updateAction("Gather"), dm_OpenMenu()
+	dm_OpenMenu()
 	if (fieldOverrideReason = "None" || fieldOverrideReason = "Boost")
 		dm_Reset(2), dm_SeeBoost()
 	else if (FieldAt != FieldName)
@@ -164,7 +164,7 @@ dm_CameraCode(level) => StrReplace("
 	}
 )", "LEVEL", level)
 dm_GatherHome(reason) {
-	if (WhirligigKey != "None" && nowUnix() - LastWhirligig > 180 && (!PFieldBoosted || GatherFieldBoosted))
+	if (WhirligigKey != "None" && nowUnix() - LastWhirligig > 180)
 		return dm_Whirligig()
 	if (FieldReturnType != "Walk")
 		return

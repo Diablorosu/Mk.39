@@ -210,7 +210,7 @@ dm_QuestMachineUse(plan)
 			finally AntPassCheck := before, QuestAnt := 0
 			return 1
 		case "RedBoost", "BlueBoost", "MountainBoost":
-			dm_updateAction("Booster"), dm_toBooster(StrLower(StrReplace(name, "Boost")))
+			dm_toBooster(StrLower(StrReplace(name, "Boost")))
 			return dm_ClaimResult(name) = "claimed"
 	}
 	before := %name%Check, %name%Check := 1
@@ -257,7 +257,7 @@ dm_QuestBlend(count)
 	read := ""
 	Loop 2
 	{
-		dm_updateAction("Collect"), dm_Reset(), dm_GamePlace(hwnd := dm_Game())
+		dm_Reset(), dm_GamePlace(hwnd := dm_Game())
 		dm_setStatus("Traveling", "Blender" ((A_Index > 1) ? " (Attempt 2)" : ""))
 		dm_gotoCollect("Blender")
 		if (dm_imgSearch("e_button.png", 30, "high")[1] != 0)
@@ -330,7 +330,7 @@ dm_QuestRide(place, name)
 {
 	Loop 2
 	{
-		dm_updateAction("Quest"), dm_Reset()
+		dm_Reset()
 		dm_setStatus("Traveling", name ((A_Index > 1) ? " (Attempt 2)" : ""))
 		dm_gotoCollect(place)
 		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0)

@@ -13,7 +13,7 @@
 	FieldBoostStacks=0 | FieldBooster#3=None | FieldBoosterMins=15 | FieldLastBoosted=1 | FieldLastBoostedBy=None | FieldNextBoostedBy=None | HotbarMax2=0
 	HotbarMax3=0 | HotbarMax4=0 | HotbarMax5=0 | HotbarMax6=0 | HotbarMax7=0 | HotbarTime2=900 | HotbarTime3=900 | HotbarTime4=900 | HotbarTime5=900 | HotbarTime6=900
 	HotbarTime7=900 | HotbarWhile2=Never | HotbarWhile3=Never | HotbarWhile4=Never | HotbarWhile5=Never | HotbarWhile6=Never | HotbarWhile7=Never | LastEnzymes=1
-	LastGlitter=1 | LastGuid=1 | LastHotkey2=1 | LastHotkey3=1 | LastHotkey4=1 | LastHotkey5=1 | LastHotkey6=1 | LastHotkey7=1 | LastMicroConverter=1
+	LastGlitter=1 | LastHotkey2=1 | LastHotkey3=1 | LastHotkey4=1 | LastHotkey5=1 | LastHotkey6=1 | LastHotkey7=1 | LastMicroConverter=1
 	LastStickerStack=1 | LastWhirligig=1 | MushroomBoosterCheck=1 | PepperBoosterCheck=1 | PineTreeBoosterCheck=1 | PineappleBoosterCheck=1 | PumpkinBoosterCheck=1
 	RoseBoosterCheck=1 | SpiderBoosterCheck=1 | StickerStackCheck=0 | StickerStackCub=0 | StickerStackHive=0 | StickerStackItem=Tickets | StickerStackMode=0
 	StickerStackTimer=900 | StickerStackVoucher=0 | StrawberryBoosterCheck=1 | StumpBoosterCheck=1 | SunflowerBoosterCheck=1
@@ -21,7 +21,7 @@
 	AntPassAction=Pass | AntPassBuyCheck=0 | AntPassCheck=0 | BeesmasGatherInterruptCheck=0 | BlueExtractMatchIgnore=0 | BlueberryDisCheck=0 | BlueberryMatchIgnore=0
 	BugrunInterruptCheck=0 | BugrunLadybugsCheck=0 | BugrunLadybugsLoot=0 | BugrunMantisCheck=0 | BugrunMantisLoot=0 | BugrunRhinoBeetlesCheck=0
 	BugrunRhinoBeetlesLoot=0 | BugrunScorpionsCheck=0 | BugrunScorpionsLoot=0 | BugrunSpiderCheck=0 | BugrunSpiderLoot=0 | BugrunWerewolfCheck=0 | BugrunWerewolfLoot=0
-	CandlesCheck=0 | ChickLevel=10 | ChickTime=15 | ClockCheck=1 | CloudVialMatchIgnore=0 | CoconutCrabCheck=0 | CoconutDisCheck=0 | CoconutMatchIgnore=0 | CommandoCheck=0
+	CandlesCheck=0 | ChickTime=15 | ClockCheck=1 | CloudVialMatchIgnore=0 | CoconutCrabCheck=0 | CoconutDisCheck=0 | CoconutMatchIgnore=0 | CommandoCheck=0
 	CyanTrimMatchIgnore=0 | DiamondEggMatchIgnore=0 | EnzymeMatchIgnore=0 | ExtremeMemoryMatchCheck=0 | FeastCheck=0 | FieldDiceMatchIgnore=0 | GingerbreadCheck=0
 	GingerbreadMatchIgnore=0 | GlitterMatchIgnore=0 | GlueDisCheck=0 | GlueMatchIgnore=0 | GoldEggMatchIgnore=0 | GumdropMatchIgnore=0 | GummyBeaconCheck=0
 	HardWaxMatchIgnore=0 | HoneyDisCheck=0 | HoneystormCheck=0 | HoneysuckleMatchIgnore=0 | InputChickHealth=100.0 | InputSnailHealth=100.0 | JellyBeanMatchIgnore=0
@@ -68,10 +68,10 @@
 	QuestBlendCount=0 | QuestBlendUntil=0 | QuestBoostCheck=0 | QuestGatherMins=5 | QuestGatherReturnBy=Walk | QuestOff= | QuestOrder= | QuestPinCheck=1
 	QuestPriorityCheck=1 | RileyQuestCheck=0 | RileyQuestGatherInterruptCheck=1 | RileyQuestProgress=Unknown
 	[Settings]
-	AlwaysOnTop=0 | AnnounceGuidingStar=0 | AutoClickerHotkey=F4 | BeesmasAnswer=0 | BeesmasAnswerTime=0 | BuffDetectReset=0 | ClaimMethod=ToSlot | ClickCount=1000
+	AlwaysOnTop=0 | AnnounceGuidingStar=0 | AutoClickerHotkey=F4 | BuffDetectReset=0 | ClickCount=1000
 	ClickDelay=10 | ClickDuration=50 | ClickMode=1 | ConvertBalloon=Gather | ConvertMins=30 | DebugHotkey=F6 | DisableToolUse=0 | EnableBeesmasTime=0 | FDCWarn=1
 	FallbackServer#3= | FixRobloxSettings=1 | GuiTheme=Mk39 | GuiTransparency=0 | GuiX= | GuiY= | HideErrors=1 | HiveBees=45 | HiveSlot=6
-	IgnoreIncorrectRobloxSettings=0 | KeyDelay=20 | LastConvertBalloon=1 | MoveMethod=Cannon | MoveSpeedNum=28 | NewWalk=1 | PauseHotkey=F2 | PrivServer=
+	KeyDelay=20 | LastConvertBalloon=1 | MoveMethod=Cannon | MoveSpeedNum=28 | NewWalk=1 | PauseHotkey=F2 | PrivServer=
 	PublicFallback=1 | ReconnectHour= | ReconnectInterval= | ReconnectMethod=Deeplink | ReconnectMin= | RecordScreens=0 | ShowOnPause=0 | SprinklerType=Supreme
 	StartHotkey=F1 | StopHotkey=F3 | TimersHotkey=F5 | priorityListNumeric=12345678
 	[Shrine]
