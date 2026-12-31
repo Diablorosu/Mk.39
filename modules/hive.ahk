@@ -83,7 +83,7 @@ dm_findHiveSlot() {
 	dm_GamePlace(dm_Game())
 	MouseMove windowX + 350, windowY + dm_GameTop() + 100
 	if dm_HiveWords("Open Shop")
-		dm_WalkCode(Machines.Steps("b3 r20 l11 f60 b5 r60"))
+		dm_WalkCode(Machines.Steps("f10 b2 r20 l10 f60 b5 r60"))
 	past := 280000 / MoveSpeedNum
 	Look()
 	for way in ["r60 b2 l25 f60 b5 r45", "r60 b2 l9 f60 b5 r45"] {
