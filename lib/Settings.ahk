@@ -108,8 +108,9 @@ class Settings {
 			, "^(PlanterPlaced[1-3]|PlanterPending|Where\w+)=.")
 		this.fields := SettingFile(folder "\field_config.ini", this.FieldParts()), this.standard := this.FieldParts()
 		this.planters := SettingFile(folder "\manual_planters.ini", this.PlanterParts())
-		this.main.Open((file) => (this.CarryOver(file), 0))
-		this.fields.Open(BlueFlowerPattern)
+		first := 0
+		this.main.Open((file) => first := this.CarryOver(file))
+		this.fields.Open((file) => (BlueFlowerPattern(file), first && NewBest(file)))
 		this.CheckGathering(patterns)
 		this.planters.Open()
 		BlueFlowerPattern(file) {
@@ -118,12 +119,25 @@ class Settings {
 				for name, value in Map("pattern", "Diamonds", "size", "S", "width", 3, "camera", "None", "turns", 1)
 					field[name] := value
 		}
+		; the first start with fixed settings for each field: a field that was never changed takes the new ones, one that was changed keeps them for the advanced settings
+		NewBest(file) {
+			for name, before in this.FieldParts(FieldDefaultsBefore()) {
+				own := file.parts[name], before["convert"] := "Walk"
+				for what, value in before
+					if (own[what] != value)
+						continue 2
+				file.parts[name] := this.standard[name].Clone()
+			}
+		}
 	}
 	static CarryOver(file) {
 		if (file.Get("LogQuestCheck") = "")
 			file.Set("LogQuestCheck", file.Get("BeesmasQuestCheck"))
 		if (file.Get("QuestStuckMins") = "")
 			file.Set("QuestStuckMins", file.Get("QuestTries") ? 10 : 0)
+		if (first := file.Get("AdvancedGather") = "")
+			file.Set("AdvancedGather", 0)
+		return first
 	}
 	static CheckGathering(patterns) {
 		known := Map(), known.CaseSense := false
@@ -139,10 +153,10 @@ class Settings {
 			this.main.Set("FieldPattern" A_Index, known.Has(pattern) ? pattern : this.standard[field]["pattern"])
 		}
 	}
-	static FieldParts() {
+	static FieldParts(text := FieldDefaults()) {
 		static columns := ["pattern", "size", "width", "camera", "turns", "sprinkler", "distance", "invertLR"]
 		parts := Map(), parts.CaseSense := false
-		for line in StrSplit(FieldDefaults(), "`n", "`r `t") {
+		for line in StrSplit(text, "`n", "`r `t") {
 			row := StrSplit(line, ": "), values := FieldShared()
 			for place, value in StrSplit(row[2], ", ")
 				values[columns[place]] := SettingFile.Value(value)

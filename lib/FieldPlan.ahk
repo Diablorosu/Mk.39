@@ -32,6 +32,7 @@
 		this.TakeSlot(CurrentFieldNum)
 		return "None"
 	}
+	static Best(field) => (AdvancedGather ? FieldDefault : StandardFieldDefault)[field]
 	static Put(part, value) {
 		global FieldPattern, FieldPatternSize, FieldPatternReps, FieldPatternShift, FieldPatternInvertFB, FieldPatternInvertLR, FieldUntilMins, FieldUntilPack
 			, FieldReturnType, FieldSprinklerLoc, FieldSprinklerDist, FieldRotateDirection, FieldRotateTimes, FieldDriftCheck
@@ -39,10 +40,13 @@
 	}
 	static Take(field) {
 		global FieldName := field
+		best := this.Best(field)
 		for part, key in this.parts
-			this.Put(part, FieldDefault[field][key])
+			this.Put(part, best[key])
 	}
 	static TakeSlot(slot) {
+		if !AdvancedGather
+			return this.Take(FieldName%slot%)
 		global FieldName := FieldName%slot%
 		for part in this.parts
 			this.Put(part, Field%part%%slot%)

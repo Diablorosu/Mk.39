@@ -1,5 +1,5 @@
 ﻿dm_SettingNames() {
-	global AFBDiceEnable, AFBDiceHotbar, AFBDiceLimit, AFBDiceLimitEnable, AFBdiceUsed, AFBFieldEnable, AFBGlitterEnable, AFBGlitterHotbar, AFBGlitterLimit
+	global AdvancedGather, AFBDiceEnable, AFBDiceHotbar, AFBDiceLimit, AFBDiceLimitEnable, AFBdiceUsed, AFBFieldEnable, AFBGlitterEnable, AFBGlitterHotbar, AFBGlitterLimit
 	global AFBGlitterLimitEnable, AFBglitterUsed, AFBHoursLimit, AFBHoursLimitEnable, AiPictures, AlwaysOnTop, AmuletSSCheck, AnnounceGuidingStar, AntPassAction
 	global AntPassBuyCheck, AntPassCheck, AutoClickerHotkey, AutoFieldBoostActive, AutoFieldBoostRefresh, AutomaticHarvestInterval, AutoResetPack, BalloonSSCheck
 	global BambooBoosterCheck, BambooFieldCheck, BeesmasAnswer, BeesmasAnswerTime, BeesmasGatherInterruptCheck, BeesmasQuestCheck, BeesmasQuestProgress

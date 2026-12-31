@@ -1,5 +1,10 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.O (1.31.0):**
+  - Gather: every field has its own best settings, and on the Gather page you only choose the fields. The settings go together with the AI that goes to tokens: compact patterns that end where they began, in the middle of the field instead of a corner, with nothing in front of the camera. In Cactus, Clover and Stump the character now walks a pattern instead of standing still.
+  - Settings: "Advanced gathering settings" brings back the pattern, start, camera, time and the rest on the Gather page. It is off at first, also after an update. What you had set is kept and comes back when you switch it on.
+  - Go home by: Auto in every field, so with a nearly empty bag the character resets instead of walking.
+  - With the Supreme Saturator the character may stay for another round in every field, as it goes back to the sprinkler by itself.
 - **Mark XXX.VII (1.30.7):**
   - Stump Snail: the AI no longer drifts to the rim, where the snail's head kills. While it walked to tokens it lost its place, up to 10 tiles in a few minutes. Now it tells its place by the dark door behind the field, which never moves. When it can't see the door for 4 seconds, it stands still (with a Supreme sprinkler it walks on, and goes back to that).
 - **Mark XXX.VI (1.30.6):**

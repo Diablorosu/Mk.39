@@ -536,7 +536,8 @@ class Orders {
 		if (name ~= SettingRules.spending && words != "0" && words != "")
 			throw Error("``" name "`` spends items or tickets. Use ``" this.sign "on " RegExReplace(name, "i)Check$") " yes`` if you want that.")
 		new := SettingRules.Check(name, words), this.host.Change(new.name, new.value)
-		this.Yes(order ? "**New order of the tasks**`n" this.TaskNames() : "``" new.name "`` is now ``" (new.value = "" ? "<blank>" : new.value) "``.")
+		this.Yes(order ? "**New order of the tasks**`n" this.TaskNames() : "``" new.name "`` is now ``" (new.value = "" ? "<blank>" : new.value) "``."
+			. ((new.name ~= "^Field(Pattern|Until|Return|Sprinkler|Rotate|Drift)" && !this.host.Get("AdvancedGather")) ? " It isn't used now: every field has its best settings. ``" this.sign "set AdvancedGather 1`` uses your own." : ""))
 		Fail(why) {
 			throw ValueError(why)
 		}

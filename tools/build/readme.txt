@@ -14,7 +14,7 @@ START
 GOOD TO KNOW
 - The macro only presses keys and clicks while Roblox is in front. Don't lay other windows over the game.
 - Your own settings are in "app\settings". They can hold your Discord webhook and bot token, so never share that folder.
-- For Pine Tree Forest, choose the pattern Kettle on the Gather page.
+- The macro has the best settings for every field. To set the pattern, start and time yourself, tick "Advanced gathering settings" on the Settings page.
 
 The exe unpacks the macro as readable .ahk files into "app". The changes are listed in "app\CHANGES.md".
 The parts made by others (AutoHotkey and the fonts) and their licences are listed in NOTICES.txt.

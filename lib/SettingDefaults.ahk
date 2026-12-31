@@ -44,9 +44,9 @@
 	TreatDisCheck=0 | TreatMatchIgnore=0 | TropicalDrinkMatchIgnore=0 | TunnelBearBabyCheck=0 | TunnelBearCheck=0 | VBLastKilled=1 | WinterMemoryMatchCheck=0
 	WreathCheck=0
 	[Gather]
-	CurrentFieldNum=1 | FieldDriftCheck#3=1 | FieldName1=Sunflower | FieldName2=None | FieldName3=None | FieldPattern1=Squares | FieldPattern2=Lines
-	FieldPattern3=Lines | FieldPatternInvertFB#3=0 | FieldPatternInvertLR#3=0 | FieldPatternReps#3=3 | FieldPatternShift#3=0 | FieldPatternSize#3=M
-	FieldReturnType#3=Walk | FieldRotateDirection#3=None | FieldRotateTimes#3=1 | FieldSprinklerDist#3=10 | FieldSprinklerLoc#3=Center | FieldUntilMins1=20
+	AdvancedGather= | CurrentFieldNum=1 | FieldDriftCheck#3=0 | FieldName1=Sunflower | FieldName2=None | FieldName3=None | FieldPattern1=Auryn | FieldPattern2=Lines
+	FieldPattern3=Lines | FieldPatternInvertFB#3=0 | FieldPatternInvertLR#3=0 | FieldPatternReps#3=3 | FieldPatternReps1=1 | FieldPatternShift#3=0 | FieldPatternSize#3=M
+	FieldReturnType#3=Auto | FieldRotateDirection#3=None | FieldRotateTimes#3=1 | FieldSprinklerDist#3=10 | FieldSprinklerDist1=3 | FieldSprinklerLoc#3=Center | FieldSprinklerLoc1=Lower | FieldUntilMins1=10
 	FieldUntilMins2=15 | FieldUntilMins3=15 | FieldUntilPack#3=95
 	[Planters]
 	AutomaticHarvestInterval=0 | BambooFieldCheck=0 | BlueClayPlanterCheck=1 | BlueFlowerFieldCheck=1 | CactusFieldCheck=1 | CandyPlanterCheck=1 | CloverFieldCheck=1
@@ -89,7 +89,32 @@
 	AiPictures=1 | AutoResetPack=3 | BlockedCheck=1 | BloomMode=Petal quests | JoinTrips=1 | PetalAI=1 | QuestShare=Always | QuestStuckMins=10 | QuestTries=1
 	SpikeAI=1 | StarAI=1 | StayCheck=1 | StayPack=10 | StraightOn=1 | TokenAI=Compare
 )"
+; What gathers best in each field, together with the AI that goes to tokens: pattern, size, width, camera, its turns, start, distance, mirrored.
+; Chosen by a simulation of patterns, sprinkler and token AI, by trips in the game (Pine Tree) and by where nothing hides the field from the camera.
+; Every pattern here ends where it began, so it needs no walls and stays in the field.
 FieldDefaults() => "
+(
+	Bamboo: Kettle, M, 1, None, 1, Right, 3, 0
+	Blue Flower: Auryn, M, 1, None, 1, Center, 1, 0
+	Cactus: Kettle, M, 1, None, 1, Center, 1, 0
+	Clover: Kettle, M, 1, None, 1, Center, 1, 0
+	Coconut: Kettle, M, 1, None, 1, Center, 1, 0
+	Dandelion: Auryn, M, 1, None, 1, Lower, 3, 0
+	Mountain Top: Kettle, M, 1, None, 1, Center, 1, 0
+	Mushroom: Auryn, M, 1, None, 1, Right, 3, 0
+	Pepper: Kettle, M, 1, None, 1, Center, 1, 0
+	Pine Tree: Diamonds, S, 3, Left, 2, Lower Right, 5, 0
+	Pineapple: Kettle, M, 1, None, 1, Center, 1, 0
+	Pumpkin: Kettle, M, 1, None, 1, Center, 1, 0
+	Rose: Kettle, M, 1, None, 1, Center, 1, 0
+	Spider: Kettle, M, 1, None, 1, Lower, 3, 0
+	Strawberry: Kettle, M, 1, None, 1, Center, 1, 0
+	Stump: Auryn, M, 1, None, 1, Center, 1, 0
+	Sunflower: Auryn, M, 1, None, 1, Lower, 3, 0
+)"
+FieldShared() => Map("percent", 95, "gathertime", 10, "convert", "Auto", "drift", 0, "shiftlock", 0, "invertFB", 0)
+; the same up to Mark XXX: a field that still has these gets the new ones
+FieldDefaultsBefore() => "
 (
 	Bamboo: CornerXSnake, M, 3, Left, 2, Upper Left, 4, 1
 	Blue Flower: Diamonds, S, 3, None, 1, Center, 1, 0
@@ -109,4 +134,3 @@ FieldDefaults() => "
 	Stump: Stationary, S, 1, None, 1, Center, 1, 0
 	Sunflower: CornerXSnake, M, 4, None, 1, Upper Left, 8, 1
 )"
-FieldShared() => Map("percent", 95, "gathertime", 10, "convert", "Walk", "drift", 0, "shiftlock", 0, "invertFB", 0)
