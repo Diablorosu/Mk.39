@@ -258,7 +258,46 @@ TestPages() {
 	TestSay(!fixed && MainGui["FieldPattern1"].Visible && MainGui["PasteGather1"].Visible, "fields: settings only shown when advanced")
 	Desk.main.Open("Settings"), Sleep(300), Shoot("Settings advanced"), Desk.main.Open("Gather"), Form.SetAnywhere("AdvancedGather", 0), Sleep(300)
 	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
-	TestPriority(Shoot), TestThemes()
+	TestPriority(Shoot), TestLock(), TestThemes()
+}
+TestLock() { ; Start locks what can be set on every page, whichever is open, a pause keeps it locked, and afterwards all is as before
+	free := "^(PriorityOpen|PriorityBack|QuestStepsShow|BeesmasQuestList|TimersButton|MPage(Left|Right)|StartButton|PauseButton|StopButton|Try(Use|Times|Endless|Reset|Ask)\w*|.*Help\d?|\w*SubTab|Notices|What is new|)$", all := []
+	for hwnd, ctrl in MainGui
+		if (ctrl.Type ~= "^(Button|CheckBox|Edit|DDL|UpDown|Slider)$" && !(ctrl.HasOwnProp("UiLook") && ctrl.UiLook ~= "nav|menu"))
+			all.Push(ctrl)
+	States(pages := Desk.main.pages) {
+		found := Map()
+		for name in pages {
+			Desk.main.tabs.Choose(name), Desk.main.window.ui.page := name
+			for ctrl in all
+				if ctrl.Visible
+					found[name " " (ctrl.Name || ctrl.Text)] := ctrl.Enabled
+		}
+		return found
+	}
+	Open(states) {
+		text := ""
+		for name, on in states
+			if (on && !(SubStr(name, InStr(name, " ") + 1) ~= free))
+				text .= " " name ","
+		return text
+	}
+	planters := Form.Value("PlanterMode"), MainGui["PlanterMode1"].Enabled && SendMessage(0xF5, 0, 0, MainGui["PlanterMode1"]), before := States(), usable := StrSplit(Open(before), ",").Length
+	Desk.main.Open("Gather"), DiscordWindow.Open(Desk.main.window), opened := !!DiscordWindow.window
+	Desk.Playing(1), left := Open(States())
+	TestSay(usable > 100 && left = "", "lock: " usable " controls locked on " Desk.main.pages.Count " pages", left)
+	TestSay(opened && !DiscordWindow.window, "lock: windows with settings are closed")
+	Desk.Playing(0, 1), left := Open(States(Map("Quests", 1, "Gather", 1))), TestSay(left = "", "lock: stays in a pause", left)
+	Desk.main.Open("Priority"), kept := Form.Value("QuestOrder") Form.Value("PolarQuestCheck") Form.Value("BlackQuestCheck")
+	Loop 2
+		y := A_Index = 1 ? 45 : 75, SendMessage(0x201, 1, y << 16 | 32, QuestList.c), SendMessage(0x202, 0, y << 16 | 32, QuestList.c), Sleep(100)
+	TestSay(!QuestList.drag && kept = Form.Value("QuestOrder") Form.Value("PolarQuestCheck") Form.Value("BlackQuestCheck"), "lock: the list of quests too")
+	Desk.main.Open("Gather"), Desk.Playing(0), changed := ""
+	for name, on in States()
+		if (!before.Has(name) || before[name] != on)
+			changed .= " " name ","
+	TestSay(changed = "", "lock: all as before afterwards", changed)
+	Form.SetAnywhere("PlanterMode", planters)
 }
 TestPriority(shoot) { ; the way from the Quests page to the priority and back, also while the macro runs, and what is set there
 	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(400))

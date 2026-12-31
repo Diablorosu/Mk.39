@@ -70,7 +70,7 @@ class OrderWindow extends SideWindow {
 	static Work := ["Night and Vicious Bee", "Mondo Chick", "Planters", "Bugs", "Collecting", "Quests", "Boosts", "Gathering"]
 	static Open(owner, macro) {
 		if macro.Busy()
-			return MsgBox("Pause or stop the macro first: this window would lie over the game.", "What the macro does first", "Iconi T10")
+			return MsgBox("Stop the macro first: this window would lie over the game.", "What the macro does first", "Iconi T10")
 		page := this.Make(owner, "What the macro does first")
 		page.Label("Drag the work into order. This says what comes first, not how long it takes.", 0, 0, 330, "h42 cMuted")
 		this.list := UiOrder(page.Put("Text", 0, 46, 330, UiOrder.Row * 8, "vOrderList"), (key, after) => this.Moved(key, after))

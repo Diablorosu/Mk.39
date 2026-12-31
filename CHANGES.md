@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.IV (1.31.4):**
+  - Start locks the settings on every page. Since Mark XXVIII.VI it only locked the page that was open. They stay locked in a pause: stop the macro to change something, and it counts from the next start.
+  - The order of the quests, the colours and "Leave out the small messages" are locked too, and windows with settings close at Start. What only shows something, such as Objectives, the planter times and the ? buttons, still works.
 - **Mark XXXI.III (1.31.3):**
   - Quests: the button "Quest priority" is back on the Quests page. The page behind it was still there and its order was still used, but since Mark XXVIII.VI nothing opened it. "Back to Quests" leads back.
   - Quest priority: the page looks like the others now, with a longer list, and also shows what is changed from Discord.

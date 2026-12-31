@@ -15,7 +15,7 @@ class QuestsPage {
 		page.Label("Go home by", 10, 47, 92), page.Turn("QuestGatherReturnBy", ["Walk", "Reset", "Auto"], 112, 47, 110)
 		page.Check("QuestBoostCheck", "Use the Boost page too", 10, 66, 220)
 		page.Check("HandInQuestCheck", "Hand in all but Honey Bee's", 10, 84, 262)
-		page.Check("BeesmasQuestCheck", "Beesmas quests", 10, 103, 150), page.Button("BeesmasQuestList", "List", 200, 101, 64, 24, () => beesmasList())
+		page.Check("BeesmasQuestCheck", "Beesmas quests", 10, 103, 150), page.Always(page.Button("BeesmasQuestList", "List", 200, 101, 64, 24, () => beesmasList()))
 		page.Refresh()
 	}
 	Giver(name, title, x, y, h, stops := false, also := 0) {
@@ -41,11 +41,11 @@ class PriorityPage {
 	__New(window, left, top, do) {
 		page := this.form := Form(window, left, top), shown := (*) => do.Changed()
 		page.Card("Quest priority", 0, 0, 530, 372), page.Always(page.Button("PriorityBack", "Back to Quests", 364, 3, 160, 23, () => do.Back(), , "primary"))
-		this.list := UiOrder(page.Put("Text", 10, 38, 510, 324, "vQuestList"), (key, after) => do.Moved(key, after), (key, on) => do.Ticked(key, on))
+		this.list := UiOrder(page.Put("Text", 10, 38, 510, 324, "vQuestList"), (key, after) => do.Moved(key, after), (key, on) => do.Ticked(key, on)), this.list.Shut := (*) => Form.Locked
 		page.Card("Order", 540, 0, 310, 212)
 		page.Check("QuestPriorityCheck", "Use the quest priority", 12, 36, 280, shown), page.Check("LogQuestCheck", "Other quests of the quest log", 12, 62, 280, shown)
 		page.Label("Tick the quests to do and drag them into order. The macro does the highest one that it can work on.", 12, 92, 286, "h62 cMuted")
-		page.Always(page.Button("QuestOrderReset", "Reset order", 12, 166, 138, 30, () => do.Reset())), page.Always(page.Button("QuestStepsShow", "Objectives", 160, 166, 138, 30, () => do.Steps()))
+		page.Button("QuestOrderReset", "Reset order", 12, 166, 138, 30, () => do.Reset()), page.Always(page.Button("QuestStepsShow", "Objectives", 160, 166, 138, 30, () => do.Steps()))
 		page.Card("Pinned quests", 540, 222, 310, 150)
 		page.Check("QuestPinCheck", "Pin the quests in the game", 12, 36, 280)
 		page.Label("Pins the first two quests of the list and unpins all others. Without the priority the pins are left alone.", 12, 66, 286, "h76 cMuted")

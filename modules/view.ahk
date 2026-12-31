@@ -61,8 +61,10 @@
 	static Say(line) => (this.main.Say(line), this.status && this.status.Add(line))
 	static Count(running) => this.status && this.status.ShowCounts(running)
 	static Next(tasks) => this.status && this.status.ShowNext(tasks)
-	static Playing(on) {
-		this.main.Lock(on)
+	static Playing(on, locked := on) { ; in a pause the settings stay locked: what is changed counts from the next start
+		this.main.Lock(locked), dm_LockLook()
+		if locked
+			SideWindow.CloseAll()
 		this.main.buttons["Start"].Enabled := !on
 		try Hotkey StartHotkey, start, on ? "Off" : "On"
 	}

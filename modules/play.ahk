@@ -159,7 +159,7 @@ dm_Pause(*) {
 		dm_MacroState(1), PauseState := state, PauseObjective := objective
 		PausedRuntime += dm_CountTime()
 		dm_setStatus("Paused", "Press " PauseHotkey " to Continue")
-		Desk.Playing(0)
+		Desk.Playing(0, 1)
 	}
 	Pause -1
 }
