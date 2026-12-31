@@ -82,7 +82,7 @@
 			bars := HealthBars().Length, gone := bars ? 0 : gone || A_TickCount
 			if (this.Says("tunnelbeardead.png") || (gone && A_TickCount - gone > 1000 && this.Tells("Tunnel Bear"))) {
 				dm_SendInput "{" RotDown " 3}"
-				dm_setStatus("Looting", "Tunnel Bear"), this.Walk("f54 b81")
+				this.Note("TunnelBear"), dm_setStatus("Looting", "Tunnel Bear"), this.Walk("f54 b81")
 				return "won"
 			}
 			if (gone && A_TickCount - gone > 15000)
@@ -128,6 +128,7 @@
 		}
 		if !won
 			return ""
+		this.Note("KingBeetle") ; now, not after looting: a restart in between made it come back every two hours
 		if !dm_AmuletPrompt((KingBeetleAmuletMode = 1) ? 1 : 3, "King Beetle") {
 			dm_setStatus("Looting", "King Beetle")
 			Sprinklers.Step(at[2] - 15, 0), Sprinklers.Step(0, 5 - at[1])
