@@ -74,6 +74,19 @@
 				continue
 			s.x := x + s.right, s.y := y + s.ahead, out.Push(s)
 		}
+		return (AiField.round || AiField.loot) ? out : this.InField(pBM, out)
+	}
+	; leaves out what lies on plain ground: fetching it leads the character out of the field
+	static InField(pBM, list)
+	{
+		Gdip_GetImageDimensions(pBM, &w, &h), out := []
+		if Gdip_LockBits(pBM, 0, 0, w, h, &stride, &scan, &data, 1)
+			return list
+		view := {pixels: scan, width: stride//4, height: h}
+		for s in list
+			if !((s.kind = "token" || s.kind = "bubble" || s.kind = "star") && GroundLook.Beyond(view, s.right, s.ahead))
+				out.Push(s)
+		Gdip_UnlockBits(pBM, &data)
 		return out
 	}
 	static Correct(pBM)

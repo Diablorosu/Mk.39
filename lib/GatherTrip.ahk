@@ -67,6 +67,8 @@
 				beside := 0
 			if (SprinklerType = "Supreme" || SprinklerType = "Diamond")
 				Sprinklers.Return((this.exact || this.again) ? 0 : 4)
+			if (FieldName != "Stump" && beside < 4 && FieldPattern != "Stationary" && (Sprinklers.missed || !(SprinklerType ~= "^(Supreme|Diamond)$")))
+				dm_StepInward()
 			if this.fresh
 				dm_endWalk(), this.fresh := round := 0
 		}

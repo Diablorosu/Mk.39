@@ -217,6 +217,7 @@ class PretendGround extends Ground {
 		return super.Look(1, this.sheet)
 	}
 	static Share(&field, &bare, times) => super.Share(&field, &bare, 1)
+	static Away(times, &right, &ahead) => super.Away(1, &right, &ahead)
 	static Target(times, &right, &ahead) => super.Target(1, &right, &ahead)
 	static Go(way) {
 		key := ""
@@ -247,6 +248,15 @@ TestGround() {
 			}
 		}
 	TestSay(wrong = "", "notices when it is beside the field and walks back: " count " places", wrong)
+	wrong := ""
+	for spot in [[-10, 0, 1, 0], [10, 0, -1, 0], [0, -7, 0, 1], [-10, -7, 1, 1], [0, 0, 0, 0]] {
+		PretendGround.Begin(spot[1], spot[2], 0xFFFFFFFF), there := PretendGround.Inward(&right, &ahead)
+		if (there != !!(spot[3] || spot[4]) || right * spot[3] < 0 || ahead * spot[4] < 0 || (there && right * spot[3] + ahead * spot[4] < 2))
+			wrong .= " at " spot[1] "," spot[2] ": " there " " Round(right, 1) "," Round(ahead, 1) ";"
+	}
+	TestSay(wrong = "", "near the edge it steps inward, in the middle it doesn't", wrong)
+	PretendGround.Begin(-8, 0, 0xFFFFFFFF), PretendGround.Look()
+	TestSay(PretendGround.Beyond(PretendGround.sheet, -7, 0) && !PretendGround.Beyond(PretendGround.sheet, 3, 0), "tells a token beside the field from one in it")
 	PretendGround.Begin(60, 60, 0xFFFFFFFF)
 	TestSay(!PretendGround.Back() && !PretendGround.view, "no field in sight: looks around once and gives up")
 }

@@ -35,8 +35,13 @@ dm_BackToField() {
 	dm_setStatus("Gathering", "Back in " FieldName " after " Round((A_TickCount - began) / 1000) " s"), Sprinklers.missed := 0
 	return 2
 }
+; after a round without a sign of its sprinkler
+dm_StepInward() {
+	if Ground.Inward(&right, &ahead)
+		Ground.Go(Ground.Way(right, ahead))
+}
 ; looks at the ground around the character: flowers are field, plain ground is not, bees and balloons in front of it say nothing
-class Ground {
+class Ground extends GroundLook {
 	static behind := -99, places := [], width := 0, height := 0, shot := 0
 	; the places to look at, in tiles to the right and ahead: every tile near the character, every second one further off
 	static Lay(w, h) {
@@ -51,28 +56,6 @@ class Ground {
 				this.places.Push({right: right, ahead: ahead, x: x, y: y, size: size, weight: weight, field: 0, bare: 0})
 			}
 		}
-	}
-	; 1 field, -1 plain ground, 0 can't tell
-	static Kind(view, place) {
-		green := flower := sum := squares := reds := greens := blues := 0, dots := view.pixels, wide := view.width
-		Loop 6 {
-			row := dots + Integer(place.y + (A_Index - 3.5) / 12 * place.size) * wide * 4
-			Loop 6 {
-				dot := NumGet(row, Integer(place.x + (A_Index - 3.5) / 6 * place.size) * 4, "UInt"), r := dot >> 16 & 255, g := dot >> 8 & 255, b := dot & 255
-				most := Max(r, g, b), sum += most, squares += most * most, reds += r, greens += g, blues += b
-				if (g > r * 1.35 && g > b * 1.15 && g > 25)
-					green++
-				else if (b > r * 1.2 && b > g * 1.25 && b > 60 || most > 70 && Min(r, g, b) > 0.75 * most || r > g * 1.5 && r > 60 || r > b * 1.6 && g > b * 1.4 && r > 80)
-					flower++
-			}
-		}
-		if (green >= 7 && green < 36 && flower >= 2)
-			return 1
-		even := squares / 36 - (sum / 36) ** 2 < 49
-		if (green = 36)
-			return even ? -1 : 0
-		; blue-green and pink are what bees leave on a field
-		return (even && sum > 900 && !(blues > reds * 1.15 && greens > reds * 1.1) && !(reds > greens * 1.12 && blues > greens * 1.12)) ? -1 : 0
 	}
 	; adds up some looks, as bees fly on and show what is under them
 	static Look(times := 1, view := 0) {
@@ -118,6 +101,26 @@ class Ground {
 			return before := 0
 		this.Share(&field, &bare, 1), now := bare > 0.2 && bare > field * 1.2
 		return (now && before) ? !(before := 0) : (before := now, 0)
+	}
+	; near the edge while its sprinkler can't be seen: 3 tiles away from the plain ground, before small mistakes add up
+	static Inward(&right, &ahead) {
+		right := ahead := 0
+		if (!this.Look(1) || (this.Share(&field, &bare, 1), bare < 0.08) || !this.Look(3))
+			return 0
+		return this.Away(3, &right, &ahead)
+	}
+	static Away(times, &right, &ahead) {
+		this.Share(&field, &bare, times), right := ahead := 0
+		if (bare < 0.12)
+			return 0
+		for place in this.places
+			if (place.weight && place.field * 2 <= times && place.bare >= Min(2, times))
+				right -= place.right * place.weight, ahead -= place.ahead * place.weight
+		long := Sqrt(right * right + ahead * ahead)
+		if (long < 1)
+			return 0
+		right *= 3 / long, ahead *= 3 / long
+		return 1
 	}
 	; is the character beside the field? One quick look, and more only when that one shows plain ground
 	static Outside(view := 0) {
