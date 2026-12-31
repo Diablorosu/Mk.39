@@ -452,3 +452,24 @@ TestQuests() {
 	LastBrownQuest := nowUnix(), Round("Brown started less than an hour ago", "", 0)
 	TestSay(dm_ReadyFrom("Honey") && dm_ReadyFrom("Brown"), "quests: Honey Bee's stays, Brown's waits")
 }
+; the Sticker Stack against stackgame.ahk
+TestStack() {
+	global
+	MainGui.Hide(), dm_GamePlace(dm_Game()), dm_GameTop(dm_Game()), StickerStackMode := 0
+	local began, given
+	Try1(what, cells, item, hive, wanted, stays := 1, says := "") {
+		global StickerStackCheck := 1, StickerStackItem := item, StickerStackHive := hive, StickerStackCub := StickerStackVoucher := 1, StickerStackTimer := 1940
+		QuestOrderSend(cells), WinActivate(dm_Game()), Sleep(200), began := A_TickCount, dm_StackSticker(), given := ""
+		try given := FileRead("settings\test\given.txt")
+		TestSay(given = wanted && StickerStackCheck = stays && (says = "" || InStr(objective, says)) && StickerStackTimer = 1940 + (wanted != "" && wanted != "tickets" ? 10 : 0), "stack: " what " (" (A_TickCount - began) // 1000 " s)", "gave '" given "', wanted '" wanted "', on " StickerStackCheck ", timer " StickerStackTimer ", last: " state ": " objective)
+	}
+	Try1("the first ordinary sticker", "ohnnhnnn", "Sticker", 0, "3")
+	Try1("one far down the list", "ohohhohooohhoohhooooohhhoono", "Sticker", 1, "27")
+	Try1("in the last row", "oooooooooooooooooooooohn", "Sticker+Tickets", 0, "24")
+	Try1("a hive skin when no ordinary one is left", "oooooooooooooooohooo", "Sticker", 1, "17")
+	Try1("no hive skin without its tick: tickets", "ohhoooohhooooohhooho", "Sticker+Tickets", 0, "tickets")
+	Try1("nothing left", "ohho", "Sticker", 0, "", 0)
+	Try1("tickets only", "nnnn", "Tickets", 0, "tickets")
+	Try1("the game doesn't ask", "nnnn mute", "Sticker", 0, "", , "didn't ask")
+	Try1("the window doesn't open", "nnnn dead", "Sticker", 0, "", , "didn't open")
+}

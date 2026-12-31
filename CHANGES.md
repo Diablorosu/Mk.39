@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.IX (1.31.9):**
+  - Sticker Stack: stickers are given again. The macro opened the window and shut it at once, because it had no pictures of the stickers. It now tells an ordinary sticker and a hive skin by the small white badge on each, and looks through the whole list, not only its first three rows.
+  - Sticker Stack: cub skins and vouchers aren't recognised yet, so they are left alone even when they are ticked.
+  - Sticker Stack: it is no longer switched off when its window doesn't open or the game doesn't ask about a sticker; the macro tries again at the next visit.
 - **Mark XXXI.VII (1.31.7):**
   - Walking home: fewer shortcuts. Pine Tree, Pumpkin and Cactus walk down the red ramp behind the 15 bee gate instead of dropping off the platform into Strawberry, and Clover goes down beside its ladder and through Dandelion instead of off its ledge into Blue Flower.
   - Walking home: Strawberry and Clover now come out at Dandelion's fence, which sends the character through its gap to the hives.
