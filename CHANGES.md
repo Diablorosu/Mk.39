@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXIV (1.31.24):**
+  - Walking home from Pine Tree, Pumpkin and Cactus: the character takes the blue cannon near Pine Tree Forest and glides to the hives. Before, it walked all the way, and a sudden boost of speed could send it into Strawberry Field.
+  - Strawberry Dispenser: the character flies straight to the ledge it stands on. Before, it went over a roof and up a ladder in the Red HQ.
 - **Mark XXXI.XXIII (1.31.23):**
   - Planters: when the next planter in the order belongs in the field that was just harvested, it is placed at once instead of on a second trip. Planter trips no longer wait for the bees.
   - Quests: givers are only visited with a quest that is ready to hand in; the same visit gets the next one. Black Bear and Brown Bear have a new one an hour after the last, so their quest is handed in then. The rounds past every giver are gone. A giver whose quest isn't in the log gets no visit, so his first quest has to be taken by hand.

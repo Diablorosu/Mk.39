@@ -33,7 +33,7 @@
 		"rbpdelevel", {fly: [62, -60, 0, 0.8], then: "f14 l13 b5 hop l5 w0.3 r3 hop r5 b5 w0.3 hop l7"},
 		"honeystorm", {fly: [-122, -31, 0, 1.2], then: "r13 b4"},
 		"red booster", {fly: [31.5, -58, 0, 0.8], then: "l30 f95 br22 r8 f25 l25"},
-		"strawberrydis", {fly: [24, -33, 0, 0.8], then: "l2 r24 f45 b12 l5 b6 r24 f25 l11 b3"},
+		"strawberrydis", {fly: [80, 15, 0, 0.8], then: "l4 b5 l19"},
 		"samovar", {fly: [-175, -165, 0, 1.2], then: "r8 b20 hop b4 w0.4 hop b6 r8 b14 w0.3 hop b5 w0.3 hop l8 f4 w0.3 hop l8"},
 		"gluedis", {fly: [-62, 47, 0, 0.8], then: "f5 l5 w1.2 f3 w0.3 hop l2 w0.3 hop l3 b1 r1 f2 l1 w0.4 f2 hop f4"},
 		"nightmm", {fly: [-60, -175, 0, 1.2], then: "l27"},
@@ -106,6 +106,8 @@
 				code .= "Hop()`n"
 			else if RegExMatch(step, "^w([\d.]+)$", &m)
 				code .= "HyperSleep(" Round(m[1] * 1000) ")`n"
+			else if RegExMatch(step, "^cannon([\d.]+)$", &m) ; into the cannon in front, then forward on the glider for that many seconds
+				code .= 'Send "{" SC_E " down}"`nHyperSleep(100)`nSend "{" SC_E " up}"`nHyperSleep(600)`nSend "{" FwdKey " down}{" SC_Space " 2}"`nHyperSleep(' Round(m[1] * 1000) ')`nSend "{" FwdKey " up}{" SC_Space "}"`nHyperSleep(1500)`n'
 			else if RegExMatch(step, "^over([\d.]+)$", &m)
 				code .= 'dm_overStep(' m[1] ')`nSend "{" RightKey " up}"`n'
 			else if RegExMatch(step, "^>([fblr])$", &m)
