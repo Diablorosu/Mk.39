@@ -178,10 +178,18 @@ dm_NectarPercent(nectar) {
 	return (full >= height) ? 99.99 : Round(full / height * 100)
 }
 dm_Aside(name, set := 0) {
-	static waits := Map()
-	if set
-		waits[name] := nowUnix() + 3600
-	return waits.Get(name, 0) > nowUnix()
+	static file := "settings\claim_times.ini", waits := 0
+	if !waits {
+		waits := Map()
+		try Loop Parse IniRead(file, "Aside"), "`n", "`r"
+			if RegExMatch(A_LoopField, "^([\w ]+)=(\d+)$", &m)
+				waits[m[1]] := Integer(m[2])
+	}
+	if set {
+		waits[name] := (set > 0) ? nowUnix() + 3600 : 0
+		try IniWrite waits[name], file, "Aside", name
+	}
+	return waits.Get(name, 0) > nowUnix() && waits[name] <= nowUnix() + 3600
 }
 dm_PlanterBack(name, i) {
 	global
@@ -500,6 +508,7 @@ dm_SlotDone(i, name, field) {
 	local step
 	if (PlanterMode = 1 && (step := dm_CycleStep(i)).name = name && step.field = field)
 		dm_CycleOn(i)
+	dm_Aside(name) && dm_Aside(name, -1), dm_Aside(field) && dm_Aside(field, -1)
 	dm_PlanterEmpty(i)
 }
 dm_PlanterInReach(name, field) {

@@ -31,7 +31,7 @@ code() { # loads, names, ways, mark, memory match
 	engine 32 /Validate submacros/diablo_macro.ahk > settings/test/names.txt; cp settings/test/begin modules/begin.ahk
 	grep -v 'Warning: This variable\|Specifically:' settings/test/names.txt | grep -q . && { say FAIL "load diablo_macro"; head -5 settings/test/names.txt; }
 	for s in submacros/[!d]*.ahk; do said=$(engine 32 /Validate "$s"); [ -z "$said" ] && say PASS "load $s" || say FAIL "load $s: $said"; done
-	inside Code
+	inside Code; stopwine; rm -f settings/test/result.txt; inside AsideAgain
 	said=$(engine 64 /Validate test_walks.ahk); [ -z "$said" ] && say PASS "load every way" || { say FAIL "load every way"; echo "$said" | head; }
 	engine 64 test_trace.ahk | sed 's/^\xef\xbb\xbf//' > "$RESULTS/ways.txt"
 	[ -n "$ACCEPT" ] && cp "$RESULTS/ways.txt" "$TOOLS/test/ways.txt"
