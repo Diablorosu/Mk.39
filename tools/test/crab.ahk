@@ -15,7 +15,7 @@ Send(*) => 0
 dm_GamePlace(*) => 0
 windowX := windowY := 0, windowWidth := 960, windowHeight := 509, Gdip_Startup(), SetWinDelay(-1)
 class World {
-	static x := 4, y := -5, at := 0, spots := [], tokens := [], nut := 0, next := 2, phase := 0, wait := 1.5, jabs := 0, crab := 0, away := 1
+	static x := 4, y := -5, at := 0, spots := [], tokens := [], nut := 0, next := 2, phase := 0, wait := 1.5, jabs := 0, crab := 0, away := 1, arm := 0 ; arm: the claws come from the left or right one
 	static fell := 0, hit := 0, clawed := 0, struck := 0, got := 0, thrown := 0, out := 0, looks := 0, wrong := 0, brush := Map(), kept := 0, shown := 0, right := 0
 	static Move() { ; by the keys held, a little slower than the AI believes
 		now := dm_QPC(), time := this.at ? Min(0.5, now - this.at) : 0, this.at := now, dm_Ai.Way(dm_Ai.keys, &x, &y)
@@ -23,8 +23,10 @@ class World {
 		i := this.spots.Length
 		while i {
 			s := this.spots[i], s.age += time
-			if (s.age > 2.15)
-				this.fell++, this.hit += (Sqrt((s.x - this.x) ** 2 + (s.y - this.y) ** 2) < 5.3), this.spots.RemoveAt(i)
+			if (s.age > 1.6 && !s.HasOwnProp("fell")) ; the game judges it 0.3 seconds before the spot is gone
+				s.fell := 1, this.fell++, this.hit += (Sqrt((s.x - this.x) ** 2 + (s.y - this.y) ** 2) < 5.3)
+			if (s.age > 1.93)
+				this.spots.RemoveAt(i)
 			i--
 		}
 		i := this.tokens.Length
@@ -41,7 +43,7 @@ class World {
 		if (this.phase != 6 && !Mod(this.phase, 2))
 			this.crab += Max(-9 * time, Min(9 * time, this.x - this.crab))
 		if (Mod(this.phase, 2) = 0 && this.wait < 0)
-			this.phase++, this.jabs := this.nut := 0, this.away := (this.x > this.crab) ? -1 : 1
+			this.phase++, this.jabs := this.nut := 0, this.away := (this.x > this.crab) ? -1 : 1, this.arm := Random(0, 1) ? 3.5 : -3.5
 		else if (this.phase = 7 && this.wait < 0) {
 			if (++this.nut > 8)
 				this.phase := 1, this.jabs := 0
@@ -51,7 +53,7 @@ class World {
 			if (++this.jabs > 7)
 				this.phase++, this.wait := (this.phase = 6) ? 2.4 : 1.8
 			else
-				this.struck++, this.clawed += (Abs(this.x - this.crab - (Mod(this.jabs, 2) ? 0 : this.away * 0.9 * (11 - this.y))) < 2.6), this.wait := 0.24
+				this.struck++, this.clawed += (Abs(this.x - this.crab - this.arm - (Mod(this.jabs, 2) ? 0 : this.away * 0.9 * (11 - this.y))) < 2.6), this.wait := 0.24
 		}
 	}
 	static Draw() {
@@ -66,10 +68,10 @@ class World {
 			rim := []
 			Loop 28
 				rim.Push([s.x + 5.1 * Cos(A_Index * 0.2244), s.y + 5.1 * Sin(A_Index * 0.2244), 0])
-			Shape(rim, (Round(255 * Min(1, 0.12 + s.age / 2.15 * 0.88)) << 24) | 0xEB0505)
+			Shape(rim, (Round(255 * Min(1, 0.12 + s.age / 1.93 * 0.88)) << 24) | 0xEB0505)
 		}
 		if (Mod(this.phase, 2) && this.phase < 7)
-			lean := Mod(this.jabs, 2) ? 0 : this.away * 0.9 * 20, Shape([[this.crab - 2.2, 10, 1], [this.crab + 2.2, 10, 1], [this.crab + 2.2 + lean, -10, 1], [this.crab - 2.2 + lean, -10, 1]], 0xFF96A0AF)
+			lean := Mod(this.jabs, 2) ? 0 : this.away * 0.9 * 20, Shape([[(mid := this.crab + this.arm) - 2.2, 10, 1], [mid + 2.2, 10, 1], [mid + 2.2 + lean, -10, 1], [mid - 2.2 + lean, -10, 1]], 0xFF96A0AF)
 		Place(this.crab, 11, 7, &u, &v), Gdip_FillRectangle(g, Ink(0xFF1FE744), u - 20, v, 40, 6)
 		Place(this.x, this.y, 1, &u, &v), Gdip_FillEllipse(g, Ink(0xFFF0F0F0), u - 18, v - 16, 36, 36), Gdip_DeleteGraphics(g)
 		return view
@@ -124,7 +126,7 @@ Checked(crab, view, x, y) {
 }
 dm_Crab.DefineProp("See", {call: Checked})
 done := dm_Crab.Fight(45000), w := World
-good := done && w.fell > 6 && w.hit <= Max(1, 0.15 * w.fell) && w.right > 0.8 * w.shown && w.wrong < 0.1 * w.looks && !w.out && w.got > 0.2 * w.thrown && !dm_Ai.keys
+good := done && w.fell > 6 && w.hit <= Max(1, 0.15 * w.fell) && w.right > 0.8 * w.shown && w.wrong < 0.1 * w.looks && !w.out && w.got && w.clawed < 0.2 * w.struck && !dm_Ai.keys
 FileAppend((good ? "PASS" : "FAIL") " crab: hit by " w.hit " of " w.fell " coconuts and " w.clawed " of " w.struck " claws, " w.got " of " w.thrown " tokens, saw " w.right " of " w.shown " red spots, "
 	. "wrong about its place in " w.wrong " of " w.looks " looks, over the edge in " w.out "`n", "*")
 ExitApp

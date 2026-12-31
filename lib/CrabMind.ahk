@@ -10,7 +10,7 @@ class dm_Crab {
 	}
 	static ended := -9999
 	static Start() {
-		this.middle := {x: -5, y: -1.5}, this.wrong := 0, this.fallen := 0, this.empty := 0, this.spots := [], this.quiet := 3, this.claws := [3, 3], this.crab := {x: -12, y: 11, v: 0, unseen: 9}, this.way := 0, this.at := dm_QPC(), this.lost := 0, this.dodged := 0
+		this.middle := {x: -5, y: -1.5}, this.wrong := 0, this.fallen := 0, this.empty := 0, this.hurt := 3, this.usual := 8,  this.hp := 100, this.time := 0, this.spots := [], this.quiet := 3, this.claws := [3, 3], this.crab := {x: -12, y: 11, v: 0, unseen: 9}, this.way := 0, this.at := dm_QPC(), this.lost := 0, this.dodged := 0
 	}
 	static Call(kind, scan, work, model, out, stride := 0, w := 0, h := 0, known := 0) {
 		a := Buffer(56, 0), NumPut("Ptr", scan, "Ptr", work, "Ptr", model, "Ptr", out, "Int", stride, "Int", w, "Int", h, "Int", known, "Float", 0, "Int", kind, a)
@@ -23,7 +23,7 @@ class dm_Crab {
 		NumPut("Float", this.middle.x - x, "Float", this.middle.y - y, this.seen)
 		this.Call(8, scan, dm_Vision.work.Ptr, 0, this.seen.Ptr, stride, w, h, 1), Gdip_UnlockBits(pBM, &data)
 		get := (n) => NumGet(this.seen, n * 4, "Float")
-		time := Min(1, dm_QPC() - this.at), this.at := dm_QPC()
+		this.time := time := Min(1, dm_QPC() - this.at), this.at := dm_QPC()
 		; where the middle of the field is, slowly corrected: claws and spots hide its edges
 		fits := get(2) > 60, mx := x + get(0), my := y + get(1)
 		if (fits && Abs(mx - this.middle.x) < 4 && Abs(my - this.middle.y) < 4)
@@ -38,7 +38,7 @@ class dm_Crab {
 			c.x := now, c.y := this.half[2] + 0.5, c.unseen := 0
 		} else
 			c.unseen += time
-		; a spot reddens until the coconut lands 2.15 s after it appeared
+		; a spot reddens until the coconut lands: the game judges it about 1.6 s after it appeared, the bar drops at 1.9 s
 		for s in this.spots
 			s.age += time, s.unseen += time
 		Loop Integer(get(6)) {
@@ -61,7 +61,7 @@ class dm_Crab {
 			i--
 		}
 		this.quiet := this.spots.Length ? 0 : this.quiet + time
-		shows := get(5) >= 15, fresh := shows && this.claws[1] > 0.8
+		cells := get(5), shows := cells >= 15 && cells > 1.4 * this.usual, this.usual += (Min(cells, 2 * this.usual + 5) - this.usual) * Min(1, time / 3), fresh := shows && this.claws[1] > 0.8
 		this.claws := [shows ? 0 : this.claws[1] + time, fresh ? 0 : this.claws[2] + time]
 		return 1
 	}
@@ -108,7 +108,7 @@ class dm_Crab {
 		static right := [0, 0, 0.7071, 1, 0.7071, 0, -0.7071, -1, -0.7071], ahead := [0, 1, 0.7071, 0, -0.7071, -1, -0.7071, 0, 0.7071]
 		x -= this.middle.x, y -= this.middle.y, c := this.crab, X_ := this.half[1], Y_ := this.half[2], ns := Min(5, this.spots.Length), nt := Min(12, tokens.Length)
 		p := NumPut("Float", x, "Float", y, "Float", X_, "Float", Y_, "Float", speed, "Float", this.way, "Float", this.quiet, "Float", this.claws[1], "Float", this.claws[2]
-			, "Float", c.x, "Float", c.y, "Float", c.v, "Float", c.unseen < 1, "Float", ns, "Float", nt, this.told)
+			, "Float", c.x, "Float", c.y, "Float", c.v, "Float", c.unseen < 1, "Float", ns, "Float", nt, "Float", this.hurt, "Float", this.hp / 100, this.told)
 		Loop ns
 			s := this.spots[A_Index], p := NumPut("Float", s.x, "Float", s.y, "Float", 5.1, "Float", s.age, p)
 		Loop nt
@@ -147,14 +147,15 @@ class dm_Crab {
 				Sleep 50
 				continue
 			}
-			on := this.See(dm_Ai.pBM, dm_Ai.x, dm_Ai.y), health := this.Health(dm_Ai.pBM), this.empty := health ? 0 : this.empty + 1, dm_Ai.Save("crab", 700, 1500)
+			on := this.See(dm_Ai.pBM, dm_Ai.x, dm_Ai.y), health := this.Health(dm_Ai.pBM), this.empty := health ? 0 : this.empty + 1, this.hurt := (health < this.hp - 6) ? 0 : this.hurt + this.time, this.hp := health, dm_Ai.Save("crab", 700, 1500)
 			if (!on || this.lost > 2) {
 				dm_Ai.Hold("")
 				continue
 			}
 			tokens := []
+			calm := this.quiet > 1 && this.claws[1] > 1 && this.hurt > 1.5 ; dodging comes first: while spots or claws are about, no token counts
 			for s in dm_Ai.spots
-				if (s.kind != "petal" && (s.sure > 0.5 || s.times > 1) && !this.Near(s.x - this.middle.x, s.y - this.middle.y))
+				if (calm && s.kind != "petal" && (s.sure > 0.5 || s.times > 1) && !this.Near(s.x - this.middle.x, s.y - this.middle.y))
 					tokens.Push(s)
 			dm_Ai.Count(), dm_Ai.Hold(this.Keys(this.Choose(dm_Ai.x, dm_Ai.y, dm_Ai.speed, tokens)))
 			line := A_TickCount - start " " Round(dm_Ai.x - this.middle.x, 1) " " Round(dm_Ai.y - this.middle.y, 1) " " health " " Round(NumGet(this.seen, 8, "Float")) " " (this.crab.unseen ? "-" : Round(this.crab.x, 1)) " " Round(NumGet(this.seen, 20, "Float")) " " tokens.Length " " this.way

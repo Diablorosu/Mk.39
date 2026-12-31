@@ -252,12 +252,12 @@ static int crab(const args *A)
 /* the AI for the fight with the Coconut Crab: which way to walk. Works out the same numbers as features() in tools/train/crabsim.py and runs the
    small net on them. work, in tiles and seconds: place of the character (right, ahead of the middle of the field), half the field's width and depth, walking
    speed, last way, time since the last red spot, since the last claw and since the first of these claws, the crab (right, ahead, speed, seen), number
-   of red spots, of tokens; then x, y, size, age of each spot, then x, y of each token. out: how good each of the 9 ways is, 0 = stay, then clockwise */
+   of red spots, of tokens, time since the last hit, health (0-1); then x, y, size, age of each spot, then x, y of each token. out: how good each of the 9 ways is, 0 = stay, then clockwise */
 static float cut1(float v, float a, float b) { return v < a ? a : v > b ? b : v; }
 static int mind(const args *A)
 {
 	static const float WX[9] = {0, 0, 0.70710678f, 1, 0.70710678f, 0, -0.70710678f, -1, -0.70710678f}, WY[9] = {0, 1, 0.70710678f, 0, -0.70710678f, -1, -0.70710678f, 0, 0.70710678f}, AHEAD[4] = {0.2f, 0.45f, 0.8f, 1.3f};
-	const float *g = A->work, *spot = g+15, *tok; int ns = (int)g[13], nt = (int)g[14], w, h, i, j, k, L, best = 0; float f[2][160], *x = f[0], *y = f[1], near = 1e9f, nx = 0, ny = 0; const u8 *m = A->model+4;
+	const float *g = A->work, *spot = g+17, *tok; int ns = (int)g[13], nt = (int)g[14], w, h, i, j, k, L, best = 0; float f[2][160], *x = f[0], *y = f[1], near = 1e9f, nx = 0, ny = 0; const u8 *m = A->model+4;
 	tok = spot + 4*ns;
 	for (i = 0; i < 160; i++) x[i] = 0;
 	for (w = 0; w < 9; w++) for (h = 0; h < 4; h++) {
@@ -275,7 +275,7 @@ static int mind(const args *A)
 	for (w = 0; w < 9; w++) if (x[108+w] > 3) x[108+w] = 3;
 	x += 117; if (near < 98) x[0] = cut1(nx/6, -1, 1), x[1] = cut1(ny/6, -1, 1), x[2] = 1;
 	x[3] = g[0]/g[2], x[4] = g[1]/g[3], x[5] = cut1((g[9]-g[0])/8, -2, 2), x[6] = cut1((g[10]-g[1])/8, -2, 2), x[7] = cut1(g[11]/8, -1, 1), x[8] = g[12];
-	x[9+(int)g[5]] = 1; x[18] = g[4]/8, x[19] = cut1(g[6]/3, 0, 1), x[20] = cut1(g[7]/3, 0, 1), x[21] = cut1(g[8]/3, 0, 1);
+	x[9+(int)g[5]] = 1; x[18] = g[4]/8, x[19] = cut1(g[6]/3, 0, 1), x[20] = cut1(g[7]/3, 0, 1), x[21] = cut1(g[8]/3, 0, 1), x[22] = cut1(g[15]/1.5f, 0, 1), x[23] = g[16];
 	x = f[0]; L = *(const int*)A->model; /* the net: number of layers, then for each: inputs, outputs, scale, start values (floats), weights (16 bits) */
 	for (k = 0; k < L; k++) {
 		int I = ((const int*)m)[0], O = ((const int*)m)[1]; float scale = ((const float*)m)[2], *t; const float *b = (const float*)m+3; const short *c = (const short*)(b+O);
