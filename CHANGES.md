@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.V (1.31.5):**
+  - Walking home: there is now a way home from every field. Clover, Strawberry, Spider, Bamboo, Pineapple, Pumpkin, Stump and Pepper had none, so the character always reset there, also with a full bag, which loses the pollen.
+  - Walking home: the ways line up along walls, fences and gates before they count, so it matters less where in the field gathering ended. Pineapple and Stump go through the 10 bee gate, Bamboo through the 5 bee gate, Pepper down the steps through the 35 bee gate.
+  - Walking home: a walk may take up to 200 seconds (before: 120), as the far fields need more than two minutes.
 - **Mark XXXI.IV (1.31.4):**
   - Start locks the settings on every page. Since Mark XXVIII.VI it only locked the page that was open. They stay locked in a pause: stop the macro to change something, and it counts from the next start.
   - The order of the quests, the colours and "Leave out the small messages" are locked too, and windows with settings close at Start. What only shows something, such as Objectives, the planter times and the ? buttons, still works.
