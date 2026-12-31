@@ -1,7 +1,7 @@
 ﻿class Desk {
-	static main := 0, status := 0, tools := 0, own := []
+	static main := 0, status := 0, tools := 0
 	static Open() {
-		global MainGui
+		global MainGui, QuestList
 		dm_LoadTheme()
 		Form.Tell := (name, value) => Desk.Told(name, value)
 		do := this.Buttons()
@@ -13,7 +13,7 @@
 		frame.Loading(35)
 		frame.Add("Boost", "BOOST", "side", (x, y) => Desk.boost := BoostPage(w, x, y, icon, () => beesmasActive, PFieldBoosted, () => CurrentField))
 		frame.Loading(50)
-		frame.Add("Quests", "QUESTS", "side", (x, y) => QuestsPage(w, x, y, dm_BeesmasList))
+		frame.Add("Quests", "QUESTS", "side", (x, y) => QuestsPage(w, x, y, dm_BeesmasList, () => Desk.main.Open("Priority")))
 		frame.Add("Planters", "PLANTERS", "side", (x, y) => PlantersPage(w, x, y, timers, () => 0))
 		frame.Loading(70)
 		frame.Add("Status", "STATUS", "side", (x, y) => Desk.status := StatusPage(w, x, y, () => dm_setStatus("Detected", "The log was turned over")))
@@ -23,7 +23,8 @@
 		frame.Loading(85)
 		frame.Add("Appearance", "Appearance", "top", (*) => dm_AddAppearancePage(), true)
 		frame.Add("About", "About", "top", (*) => dm_AddAboutPage(), true)
-		frame.Add("Priority", "", "Quests", (*) => dm_AddPriorityPage(), true)
+		frame.Add("Priority", "", "Quests", (x, y) => QuestList := PriorityPage(w, x, y, {Back: (*) => Desk.main.Open("Quests"), Changed: (*) => dm_QuestOrderShow(), Moved: (self, key, after) => dm_QuestMoved(key, after)
+			, Ticked: (self, key, on) => dm_QuestTicked(key, on), Reset: (*) => dm_QuestOrderReset(), Steps: (*) => dm_BeesmasList()}).list)
 		frame.refresh["Priority"] := dm_QuestOrderShow
 		frame.advanced := () => Desk.Advanced(true)
 		if BuffDetectReset
@@ -62,8 +63,6 @@
 	static Next(tasks) => this.status && this.status.ShowNext(tasks)
 	static Playing(on) {
 		this.main.Lock(on)
-		for ctrl in this.own
-			try ctrl.Enabled := !on
 		this.main.buttons["Start"].Enabled := !on
 		try Hotkey StartHotkey, start, on ? "Off" : "On"
 	}

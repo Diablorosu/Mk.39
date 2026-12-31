@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.III (1.31.3):**
+  - Quests: the button "Quest priority" is back on the Quests page. The page behind it was still there and its order was still used, but since Mark XXVIII.VI nothing opened it. "Back to Quests" leads back.
+  - Quest priority: the page looks like the others now, with a longer list, and also shows what is changed from Discord.
 - **Mark XXXI.II (1.31.2):**
   - Coconut Crab: the AI leaves red spots earlier. Over 436 of them, the game judged a coconut by where the player stood 0.3 seconds before the health bar dropped, so it really lands about 1.6 seconds after its spot appears.
   - Coconut Crab: the AI notices when it is being hit, and how much health is left. It died most often by standing still in one burst of claws, 4 tiles beside the crab's middle: the claws come from the crab's arms, and the slanting ones often follow the player.

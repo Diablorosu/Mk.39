@@ -1,43 +1,7 @@
-﻿dm_AddPriorityPage()
-{
-	global
-	local c
-	dm_QuestSegments("Priority")
-	MainGui.SetFont("w700")
-	QuestCard := MainGui.Add("GroupBox", "x5 y43 w305 h215", "Quest Priority")
-	MainGui.Add("GroupBox", "x315 y43 w180 h127", "Order")
-	MainGui.Add("GroupBox", "x315 y174 w180 h84", "Pinned Quests")
-	MainGui.SetFont("s8 cDefault Norm", "Tahoma")
-	QuestList := UiOrder(MainGui.Add("Text", "x11 y58 w293 h192"), dm_QuestMoved, dm_QuestTicked)
-	(c := MainGui.Add("CheckBox", "x322 y60 w165 vQuestPriorityCheck Checked" QuestPriorityCheck, "Use the quest priority")).UiSection := "Quests", c.OnEvent("Click", (ctrl, *) => (Form.Keep(ctrl.Name, ctrl.Value), dm_QuestOrderShow()))
-	(c := MainGui.Add("CheckBox", "x322 y76 w165 vLogQuestCheck Disabled Checked" LogQuestCheck, "Other quests of the quest log")).UiSection := "Quests", c.OnEvent("Click", (ctrl, *) => (Form.Keep(ctrl.Name, ctrl.Value), dm_QuestOrderShow()))
-	MainGui.Add("Text", "x322 y94 w166 h50 +BackgroundTrans cMuted", "Tick the quests to do and drag them into order. The macro does the highest one that it can work on.")
-	MainGui.Add("Button", "x322 y146 w80 h18 vQuestOrderReset", "Reset Order").OnEvent("Click", dm_QuestOrderReset)
-	MainGui.Add("Button", "x408 y146 w80 h18 vQuestStepsShow", "Objectives").OnEvent("Click", dm_BeesmasList)
-	(c := MainGui.Add("CheckBox", "x322 y191 w165 vQuestPinCheck Disabled Checked" QuestPinCheck, "Pin the quests in the game")).UiSection := "Quests", c.OnEvent("Click", (ctrl, *) => Form.Keep(ctrl.Name, ctrl.Value))
-	MainGui.Add("Text", "x322 y209 w166 h44 +BackgroundTrans cMuted", "Pins the first two quests of the list and unpins all others. Without the priority the pins are left alone.")
-	Desk.own.Push(MainGui["LogQuestCheck"], MainGui["QuestPinCheck"], MainGui["QuestPriorityCheck"])
-	dm_QuestOrderShow()
-}
-dm_QuestSegments(page)
-{
-	for i, item in [["Quests", "Quests"], ["Priority", "Priority"]]
-	{
-		c := MainGui.Add("Button", "x" (i = 1 ? 4 : 250) " y21 w246 h18" (item[2] = page ? " Disabled" : ""), item[1])
-		c.UiLook := "segment", c.OnEvent("Click", Go.Bind(item[2]))
-	}
-	Go(to, *)
-	{
-		if (to = "Priority")
-			dm_QuestOrderShow()
-		Desk.main.Open(to)
-	}
-}
-dm_QuestOrderShow()
+﻿dm_QuestOrderShow()
 {
 	try
 	{
-		QuestCard.GetPos(, &y, , &h), QuestList.c.GetPos(, &top), QuestList.c.Move(, , , y+h-top-14)
 		rows := dm_QuestRows()
 		if !QuestPriorityCheck
 			for row in rows
@@ -82,7 +46,6 @@ dm_QuestTicked(key, on)
 	{
 		name := key "QuestCheck", %name% := on
 		IniWrite on, "settings\dm_config.ini", "Quests", name
-		try MainGui[name].Value := on
 		Desk.Show(name)
 		return dm_QuestOrderShow()
 	}
@@ -99,7 +62,7 @@ dm_QuestTicked(key, on)
 					off[other] := 1
 			%name% := 1
 			IniWrite 1, "settings\dm_config.ini", "Quests", name
-			try MainGui[name].Value := 1
+			Desk.Show(name)
 		}
 		if off.Has(key)
 			off.Delete(key)
@@ -122,7 +85,7 @@ dm_QuestPrioritySet(on)
 {
 	global QuestPriorityCheck := on
 	IniWrite on, "settings\dm_config.ini", "Quests", "QuestPriorityCheck"
-	try MainGui["QuestPriorityCheck"].Value := on
+	Desk.Show("QuestPriorityCheck")
 	dm_QuestOrderShow()
 }
 dm_QuestPriorityAsk(ask)

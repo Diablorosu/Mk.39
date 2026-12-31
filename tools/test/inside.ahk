@@ -258,7 +258,31 @@ TestPages() {
 	TestSay(!fixed && MainGui["FieldPattern1"].Visible && MainGui["PasteGather1"].Visible, "fields: settings only shown when advanced")
 	Desk.main.Open("Settings"), Sleep(300), Shoot("Settings advanced"), Desk.main.Open("Gather"), Form.SetAnywhere("AdvancedGather", 0), Sleep(300)
 	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
-	TestThemes()
+	TestPriority(Shoot), TestThemes()
+}
+TestPriority(shoot) { ; the way from the Quests page to the priority and back, also while the macro runs, and what is set there
+	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(400))
+	Mouse(msg, x, y) => (SendMessage(msg, 1, y << 16 | x, QuestList.c), Sleep(60))
+	Kept(name) => IniRead("settings\dm_config.ini", "Quests", name, "")
+	for name, place in Desk.main.pages
+		if (place != "side" && place != "top" && name != "Priority")
+			TestSay(0, "page " name, "nothing is known to open it")
+	for running in [1, 0] {
+		Desk.main.Open("Priority"), Desk.Playing(running), locked := !MainGui["QuestPriorityCheck"].Enabled && !MainGui["QuestPinCheck"].Enabled, Desk.main.Open("Quests"), Sleep(300), Press("PriorityOpen"), there := Desk.main.window.ui.page
+		TestSay(locked = running, "priority: settings " (running ? "locked while running" : "free again"))
+		Press("PriorityBack"), TestSay(there = "Priority" && Desk.main.window.ui.page = "Quests", "priority: there and back" (running ? " while running" : ""), there " " Desk.main.window.ui.page)
+	}
+	Form.SetAnywhere("PolarQuestCheck", 1), Press("PriorityOpen"), Sleep(600), first := QuestList.rows[1].key, second := QuestList.rows[2]
+	TestSay(second.key = "Polar" && second.on, "priority: shows what is ticked on the Quests page")
+	Mouse(0x201, 32, 75), Mouse(0x202, 32, 75), Sleep(300), TestSay(Kept("BlackQuestCheck") = 1 && Form.Value("BlackQuestCheck") && MainGui["BlackQuestCheck"].Value, "priority: a tick counts on the Quests page too")
+	Mouse(0x201, 200, 75), Mouse(0x200, 200, 40)
+	Loop 6
+		Mouse(0x200, 200, 40 - A_Index * 6)
+	Sleep(300), Mouse(0x202, 200, 4), Sleep(700), TestSay(InStr(Kept("QuestOrder"), "Black," first) = 1, "priority: dragged to the top", Kept("QuestOrder")), shoot("Priority used")
+	Press("QuestPriorityCheck"), TestSay(Kept("QuestPriorityCheck") = "0" && !QuestList.rows[1].on, "priority: switched off")
+	dm_QuestPriorityAsk("enable"), Sleep(100), TestSay(MainGui["QuestPriorityCheck"].Value && Kept("QuestPriorityCheck") = "1", "priority: switched on from Discord")
+	Press("QuestOrderReset"), TestSay(QuestList.rows[1].key = first && !InStr(Kept("QuestOrder"), "Black") = 0 && InStr(Kept("QuestOrder"), "Beesmas") = 1, "priority: order reset", Kept("QuestOrder"))
+	Form.SetAnywhere("PolarQuestCheck", 0), Form.SetAnywhere("BlackQuestCheck", 0), dm_QuestOrderShow()
 }
 TestThemes() { ; the colours menu belongs to Mk.39, the other themes can't be changed, also not by colours kept by an older Mark
 	Shown() {
