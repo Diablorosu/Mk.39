@@ -273,6 +273,13 @@ TestGround() {
 	TestSay(wrong = "", "near the edge it steps inward, in the middle it doesn't", wrong)
 	PretendGround.Begin(-8, 0, 0xFFFFFFFF), PretendGround.Look()
 	TestSay(PretendGround.Beyond(PretendGround.sheet, -7, 0) && !PretendGround.Beyond(PretendGround.sheet, 3, 0), "tells a token beside the field from one in it")
+	wrong := ""
+	for spot in [[-9, 0, 1, 0], [9.5, 0, -1, 0], [0, -6.5, 0, 1], [-9, -6.5, 1, 1], [0, 0, 0, 0], [5, 2, 0, 0]] {
+		PretendGround.Begin(spot[1], spot[2], 0xFFFFFFFF), PretendGround.Look(), PretendGround.Edge(PretendGround.sheet, &right, &ahead)
+		if (!right != !spot[3] || !ahead != !spot[4] || right * spot[3] < 0 || ahead * spot[4] < 0 || Max(Abs(right), Abs(ahead)) > 3)
+			wrong .= " at " spot[1] "," spot[2] ": " right "," ahead ";"
+	}
+	TestSay(wrong = "", "keeps the pattern away from the edge of the field, on the right side", wrong)
 	PretendGround.Begin(60, 60, 0xFFFFFFFF)
 	TestSay(!PretendGround.Back() && !PretendGround.view, "no field in sight: looks around once and gives up")
 }

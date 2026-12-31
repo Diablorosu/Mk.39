@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XX (1.31.20):**
+  - Gathering: Mark XXXI.XVII didn't stop the drifting. Now the edge of the field holds the character in: at every detour for a token it looks for plain ground within 3 tiles, and the whole pattern moves away from it, up to 3 tiles at once. The sprinkler can't do that, as it is hidden by bees nearly always.
+  - Gathering, Diamond Drenchers: something that only looks like the sprinkler, more than 10 tiles off or on plain ground, is no longer walked to. This once led the character out of Pine Tree Forest and into a wall.
 - **Mark XXXI.XVIII (1.31.18):**
   - Planters: a planter that isn't in the inventory, or a field where someone else's planter stands, is left out for an hour, and that is now remembered over a restart. Before, every restart sent the character there again, about two minutes each time. Which planters stand where, and when they are ready, was remembered already.
   - Planters: once such a planter is harvested or found again, it can be used at once.

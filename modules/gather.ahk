@@ -141,7 +141,8 @@ dm_gather(name, round, size := "M", width := 1, corner := 0) {
 	else {
 		way := dm_AiWay()
 		settings := "size := " (sizes.Has(size) ? sizes[size] : 1) "`nreps := " width "`nfacingcorner := " corner "`n" FieldPlan.Code()
-		settings .= dm_CameraCode(!!way) (way ? "`n" dm_AiVars(dm_BloomField()) : "")
+		place := dm_BloomField(), place.edge := FieldName != "Stump" ; the snail's shell looks like plain ground
+		settings .= dm_CameraCode(!!way) (way ? "`n" dm_AiVars(place) : "")
 		dm_createWalk(dm_AiPattern(patterns[name], way), "pattern", settings)
 	}
 	if !KeyWait("F14", "D T5 L")
