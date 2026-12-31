@@ -3,7 +3,7 @@
 	global AFBGlitterLimitEnable, AFBglitterUsed, AFBHoursLimit, AFBHoursLimitEnable, AiPictures, AlwaysOnTop, AmuletSSCheck, AnnounceGuidingStar, AntPassAction
 	global AntPassBuyCheck, AntPassCheck, AutoClickerHotkey, AutoFieldBoostActive, AutoFieldBoostRefresh, AutomaticHarvestInterval, AutoResetPack, BalloonSSCheck
 	global BambooBoosterCheck, BambooFieldCheck, BeesmasAnswer, BeesmasAnswerTime, BeesmasGatherInterruptCheck, BeesmasQuestCheck, BeesmasQuestProgress
-	global BeesmasVisits, BlackQuestCheck, BlackQuestProgress, BlenderAmount1, BlenderAmount2, BlenderAmount3, BlenderCheck, BlenderCount1, BlenderCount2
+	global BlackQuestCheck, BlackQuestProgress, BlenderAmount1, BlenderAmount2, BlenderAmount3, BlenderCheck, BlenderCount1, BlenderCount2
 	global BlenderCount3, BlenderEnd, BlenderIndex1, BlenderIndex2, BlenderIndex3, BlenderItem1, BlenderItem2, BlenderItem3, BlenderRot, BlenderTime1, BlenderTime2
 	global BlenderTime3, BlockedCheck, BloomMode, BlueberryDisCheck, BlueberryMatchIgnore, BlueClayPlanterCheck, BlueExtractMatchIgnore, BlueFlowerBoosterCheck
 	global BlueFlowerFieldCheck, BoostChaserCheck, BotToken, BrownQuestCheck, BrownQuestProgress, BuckoQuestCheck, BuckoQuestGatherInterruptCheck

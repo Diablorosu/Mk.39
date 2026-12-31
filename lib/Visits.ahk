@@ -1,10 +1,10 @@
 ﻿class Visits {
 	static List := Map(
 		"Clock", {way: "clock", still: 500, then: (*) => dm_AfterClock()},
-		"HoneyDis", {way: "honeydis", still: 500, search: (*) => dm_AlongTheHives(), then: (claimed) => claimed && dm_TripNext("honeydis")},
-		"TreatDis", {way: "treatdis", still: 500, then: (claimed) => claimed && dm_TripNext("treatdis")},
-		"BlueberryDis", {way: "blueberrydis", near: 1, still: 500, then: (claimed) => claimed && dm_TripNext("blueberrydis")},
-		"StrawberryDis", {way: "strawberrydis", near: 1, still: 500},
+		"HoneyDis", {way: "honeydis", still: 500, search: (*) => dm_AlongTheHives()},
+		"TreatDis", {way: "treatdis", still: 500},
+		"BlueberryDis", {way: "blueberrydis", near: 1, still: 500},
+		"StrawberryDis", {way: "strawberrydis", still: 500},
 		"CoconutDis", {way: "coconutdis", still: 500, when: () => !(CoconutBoosterCheck && BoostChaserCheck), deadly: "the Coconut Crab is there"},
 		"RoyalJellyDis", {way: "royaljellydis", still: 10500},
 		"Feast", {way: "feast", still: 3000, turn: -1, loot: [3, 3, 3, 2]},

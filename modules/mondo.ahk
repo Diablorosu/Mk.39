@@ -6,7 +6,7 @@
 		while (A_Index = 1 || FormatTime(A_NowUTC, "m") < 15) {
 			dm_Reset(0, 2000, 0)
 			dm_setStatus("Traveling", "Mondo (" MondoAction ")")
-			dm_gotoPlanter("Mountain Top")
+			dm_WaitForBees(), dm_gotoPlanter("Mountain Top")
 			dm_WalkAll(dm_Walk(14, RightKey) '`nSend "{" RotLeft "}"', 30)
 			if !dm_MondoThere()
 				break

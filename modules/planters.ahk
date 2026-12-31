@@ -177,20 +177,7 @@ dm_NectarPercent(nectar) {
 		full++
 	return (full >= height) ? 99.99 : Round(full / height * 100)
 }
-dm_Aside(name, set := 0) {
-	static file := "settings\claim_times.ini", waits := 0
-	if !waits {
-		waits := Map()
-		try Loop Parse IniRead(file, "Aside"), "`n", "`r"
-			if RegExMatch(A_LoopField, "^([\w ]+)=(\d+)$", &m)
-				waits[m[1]] := Integer(m[2])
-	}
-	if set {
-		waits[name] := (set > 0) ? nowUnix() + 3600 : 0
-		try IniWrite waits[name], file, "Aside", name
-	}
-	return waits.Get(name, 0) > nowUnix() && waits[name] <= nowUnix() + 3600
-}
+dm_Aside(name, set := 0) => !!(set ? dm_Until("Aside", name, set > 0 ? 3600 : 0) : dm_Until("Aside", name))
 dm_PlanterBack(name, i) {
 	global
 	local at := StrSplit(IniRead("settings\dm_config.ini", "Planters", "Where" name, ""), ":")
@@ -265,7 +252,7 @@ dm_GlitterDue(i) {
 	global
 	return PlanterGlitterC%i% && !PlanterGlitter%i% && nowUnix() - LastGlitter >= 900
 }
-dm_PlantCycle(i) {
+dm_PlantCycle(i, here := "") {
 	global
 	local step, row, due, other, nectar := "", field, one
 	Loop {
@@ -276,7 +263,7 @@ dm_PlantCycle(i) {
 			break
 		dm_CycleOn(i)
 	}
-	if (dm_PlacePlanter(step.name, step.field, 0) != "placed")
+	if ((here != "" && step.field != here) || dm_PlacePlanter(step.name, step.field, 0, here != "") != "placed")
 		return
 	for field, one in FieldNectar()
 		if (field = step.field)
@@ -296,11 +283,24 @@ dm_PlantCycle(i) {
 	if dm_GlitterDue(i)
 		dm_GlitterPlanter(i, 1)
 }
+; right after a harvest: when the next planter in the order belongs in this same field, it is placed at once
+dm_PlantAgain(i, field) {
+	global
+	local plan, one
+	if (PlanterMode = 1)
+		return dm_PlantCycle(i, field)
+	plan := PlanterPlan(dm_PlanterState())
+	if (!plan.Room() || !plan.s.wants.Length)
+		return
+	one := AutomaticHarvestInterval ? plan.Best(Map()) : PlanterRound(plan).Next()
+	if (one && one.field = field && dm_PlacePlanter(one.planter.name, field, one.slot, 1) = "placed")
+		dm_PlanterKeep(plan, one)
+}
 dm_GlitterPlanter(i, there := 0) {
 	global
 	dm_setShiftLock(0)
 	if !there {
-		dm_Reset(), dm_OpenMenu("itemmenu")
+		dm_Reset(1, 0), dm_OpenMenu("itemmenu")
 		dm_setStatus("Traveling", "Glitter: " PlanterName%i% " (" PlanterField%i% ")")
 		dm_gotoPlanter(PlanterField%i%, 0)
 	}
@@ -390,10 +390,11 @@ dm_PlaceHere(name, field, slot, there) {
 	local found, asked := 0, picture, meaning, result := "placed"
 	dm_updateAction("Planters"), dm_setShiftLock(0)
 	if !there {
-		dm_Reset(), dm_OpenMenu("itemmenu")
+		dm_Reset(1, 0), dm_OpenMenu("itemmenu")
 		dm_setStatus("Traveling", name " (" field ")")
 		dm_gotoPlanter(field, 0)
-	}
+	} else
+		dm_OpenMenu("itemmenu")
 	found := dm_TakeItem(name)
 	if (!found && slot) {
 		dm_setStatus("Searching", name " in the inventory, second look")
@@ -443,9 +444,8 @@ dm_FetchPlanter(i) {
 	global
 	local name := PlanterName%i%, field := PlanterField%i%, cycles := PlanterMode = 1, loot := cycles ? MGatherPlanterLoot : GatherPlanterLoot
 		, hold := cycles && MPuffModeA = 1 && MPuffMode%i% = 1 && !PlanterHarvestNow%i%, grown := cycles ? PlanterHarvestFull%i% == "Full" : HarvestFullGrown = 1
-		, guarded := field ~= "i)^(Rose|Pine Tree|Pumpkin|Cactus|Spider)$", step
 	dm_updateAction("Planters"), dm_setShiftLock(0)
-	dm_Reset(1, (guarded && (cycles || loot)) ? Min(20000, (60 - HiveBees) * 1000) : 0)
+	dm_Reset(1, 0)
 	dm_setStatus("Traveling", name " (" field ")")
 	dm_gotoPlanter(field)
 	dm_setStatus(hold ? "Checking" : "Collecting", name " (" field ")")
@@ -469,9 +469,7 @@ dm_FetchPlanter(i) {
 		}
 		return 1
 	}
-	dm_SendInput "{" SC_E " down}"
-	Sleep 100
-	dm_SendInput "{" SC_E " up}"
+	dm_PressE()
 	if !dm_PromptGone()
 		return 0
 	Sleep 50
@@ -490,9 +488,10 @@ dm_FetchPlanter(i) {
 	PostSubmacroMessage("StatMonitor", 0x5555, 4, 1)
 	IniWrite TotalPlantersCollected, "settings\dm_config.ini", "Status", "TotalPlantersCollected"
 	IniWrite SessionPlantersCollected, "settings\dm_config.ini", "Status", "SessionPlantersCollected"
+	Sleep 1000
+	dm_PlantAgain(i, field), dm_OpenMenu()
 	if (loot = 1) {
 		dm_setStatus("Looting", name " Loot")
-		Sleep 1000
 		dm_createWalk(dm_Walk(7, BackKey, RightKey))
 		KeyWait "F14", "D T5 L"
 		KeyWait "F14", "T20 L"
@@ -574,7 +573,7 @@ dm_PlanterPhotos() {
 		if !PlanterSS%i%
 			continue
 		dm_setShiftLock(0)
-		dm_Reset(1, (field ~= "i)^(Rose|Pine Tree|Pumpkin|Cactus|Spider)$") ? Min(20000, (60 - HiveBees) * 1000) : 0)
+		dm_Reset(1, 0)
 		dm_setStatus("Traveling", PlanterName%i% " (" field ")")
 		dm_gotoPlanter(field, 1)
 		dm_SendInput "{" ZoomIn " 2}"

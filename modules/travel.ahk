@@ -25,7 +25,7 @@ dm_gotoBooster(place) {
 }
 dm_LookAround(place) => (dm_WrongSign(1), dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser((place = "stickerstack") ? [[1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [3, BackKey]]
 	: [[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
-dm_gotoPlanter(field, arrive := 1) => (dm_WaitForBees(field), dm_GoTo("gtp", field, arrive))
+dm_gotoPlanter(field, arrive := 1) => dm_GoTo("gtp", field, arrive)
 dm_gotoField(field, way := "") {
 	dm_WaitForBees(field)
 	if (dm_GoTo("gtf", field, , way) != "no hive")
@@ -153,9 +153,7 @@ dm_FindGiver(giver) {
 	}
 }
 dm_Talk() {
-	dm_SendInput "{" SC_E " down}"
-	Sleep 100
-	dm_SendInput "{" SC_E " up}"
+	dm_PressE()
 	hwnd := dm_Game(), last := ""
 	asked := A_TickCount
 	while (A_TickCount - asked < 2000) {

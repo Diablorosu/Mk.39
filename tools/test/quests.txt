@@ -5,3 +5,4 @@ Colossal Combat|Panda|0|1||Defeat 10 Giant Ants.;Get a Score of 50 in the Ant Ch
 Bucko Bee: Bombard|Bucko|0|0||*Collect 1,650 Bomb Tokens.;*Defeat 10 Rhino Beetles.;*Defeat 70 Ants.;*Defeat 60 Army Ants.
 Polar Bear: Spider Pot-Pie|Polar|0|1|Polar Bear: Teriyaki Jerky|Collect 85,000 Pollen from the Pumpkin Patch.;Collect 85,000 Pollen from the Strawberry Field.
 Repairing Robo Bear|Robo|0|0||Obtain 1 Red Drive.;Obtain 1 White Drive.
+Riley Bee: Skirmish|Riley|0|0||Collect 1,000 Pollen from the Mushroom Field.;Defeat 10 Ladybugs.

@@ -149,23 +149,21 @@ dm_StepMachine(letters, text)
 }
 dm_QuestMachine()
 {
-	global BeesmasScanned, QuestLogRead
-	static used := Map(), rests := Map()
 	for quest in dm_LogActive()
 		for step in quest.steps
 		{
 			if (step.done || (plan := dm_BeesmasStep(step.text)).do != "machine")
 				continue
-			key := quest.letters "|" plan.what, fill := dm_StepFill(step)
-			if (rests.Has(key) && nowUnix() < rests[key])
+			key := quest.letters "|" plan.what, fill := Floor(dm_StepFill(step)*1000), known := dm_Kept("MachineUse", key), times := known//1000000
+			if dm_Until("Machine", key)
 				continue
-			if (used.Has(key) && plan.what != "Blender")
+			if (known && plan.what != "Blender")
 			{
-				if (fill > used[key].fill)
-					used.Delete(key)
-				else if (used[key].times >= 2)
+				if (fill > Mod(known, 1000000))
+					times := 0
+				else if (times >= 2)
 				{
-					used.Delete(key), rests[key] := nowUnix()+21600
+					dm_Kept("MachineUse", key, 0), dm_Until("Machine", key, 21600)
 					dm_setStatus("Skipping", quest.title "`n" plan.note ": used twice without progress, again in 6 hours")
 					continue
 				}
@@ -173,11 +171,11 @@ dm_QuestMachine()
 			if !dm_QuestMachineReady(plan)
 				continue
 			dm_setStatus("Quest", quest.title "`n" RegExReplace(dm_QuestStepText({text: step.text, done: 0, part: ""}), " \(\)$"))
-			times := used.Has(key) ? used[key].times : 0, used[key] := {fill: fill, times: times+1}
+			dm_Kept("MachineUse", key, Min(times+1, 9)*1000000 + fill)
 			if !(done := dm_QuestMachineUse(plan))
-				rests[key] := nowUnix()+3600
+				dm_Until("Machine", key, 3600)
 			dm_AppendFile("settings\diagnostics\quests\machines.txt", FormatTime(, "yyyy-MM-dd HH:mm:ss") "  " quest.title "  " plan.what (plan.HasOwnProp("item") ? " " plan.item " x" plan.count : "") (done ? "  used" : "  not used") "`n")
-			BeesmasScanned := 0, QuestLogRead := 0
+			dm_LogRenew([quest])
 			return 1
 		}
 	return 0
@@ -216,7 +214,7 @@ dm_QuestMachineUse(plan)
 			return dm_ClaimResult(name) = "claimed"
 	}
 	before := %name%Check, %name%Check := 1
-	try (name = "NormalMemoryMatch") ? dm_MemoryMatch("Normal") : dm_%name%()
+	try (name = "NormalMemoryMatch") ? dm_MemoryMatch("Normal") : Visits.List.Has(name) ? Visits.Go(name) : dm_%name%()
 	finally %name%Check := before
 	return dm_ClaimResult(name) = "claimed"
 }
@@ -313,9 +311,7 @@ dm_QuestBlend(count)
 	return 0
 	Press(wait)
 	{
-		dm_SendInput "{" SC_E " down}"
-		Sleep 100
-		dm_SendInput "{" SC_E " up}"
+		dm_PressE()
 		Sleep wait
 	}
 	Hit(dx, dy)
@@ -339,9 +335,7 @@ dm_QuestRide(place, name)
 		dm_gotoCollect(place)
 		if (dm_imgSearch("e_button.png", 30, "high")[1] = 0)
 		{
-			dm_SendInput "{" SC_E " down}"
-			Sleep 100
-			dm_SendInput "{" SC_E " up}"
+			dm_PressE()
 			Sleep 3000
 			dm_setStatus("Collected", name)
 			return 1

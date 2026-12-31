@@ -120,9 +120,7 @@ dm_ClearScreen() {
 		Loop 2 {
 			if !dm_WordsAt("i)purchase|equip|owned|buy\b|cost", middle, windowY + windowHeight // 4, windowWidth // 2, windowHeight * 3 // 4)
 				break
-			dm_SendInput "{" SC_E " down}"
-			Sleep 100
-			dm_SendInput "{" SC_E " up}"
+			dm_PressE()
 			Sleep 1000
 			view := Look()
 		}

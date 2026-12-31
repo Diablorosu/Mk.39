@@ -49,6 +49,7 @@
 #Include "FieldPlan.ahk"
 #Include "GatherTrip.ahk"
 #Include "Sprinklers.ahk"
+#Include "Countdown.ahk"
 #Include "BugRun.ahk"
 #Include "Bosses.ahk"
 #Include "ViciousBee.ahk"
@@ -66,7 +67,7 @@
 #Include "AdvancedPage.ahk"
 #Include "DebugReport.ahk"
 #Warn VarUnset, Off
-VersionID := "1.31.22"
+VersionID := "1.31.23"
 RunWith32() {
 	SplitPath A_AhkPath, , &folder
 	if (A_PtrSize = 4)

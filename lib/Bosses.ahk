@@ -1,8 +1,8 @@
 ﻿class Bosses {
-	static List := Map("TunnelBear", {hours: 48, again: 7200, tries: 3, shown: "Tunnel Bear"}, "KingBeetle", {hours: 24, again: 7200, shown: "King Beetle"}
-		, "StumpSnail", {hours: 96, again: 7200, shown: "Stump Snail"}, "Commando", {hours: 0.5, again: 1800, tries: 3, shown: "Commando Chick"}
-		, "CoconutCrab", {hours: 36, again: 7200, lost: 14400, shown: "Coconut Crab"})
-	static Rest(name) => Floor(this.List[name].hours * 3600 * dm_RespawnShare())
+	static List := Map("TunnelBear", {again: 7200, tries: 3, shown: "Tunnel Bear"}, "KingBeetle", {again: 21600, shown: "King Beetle"}
+		, "StumpSnail", {again: 7200, shown: "Stump Snail"}, "Commando", {again: 1800, tries: 3, shown: "Commando Chick"}
+		, "CoconutCrab", {again: 7200, lost: 14400, shown: "Coconut Crab"})
+	static Rest(name) => Floor((Countdown.Of(name) || 1800) * dm_RespawnShare())
 	static Due(name) => %name%Check && nowUnix() - Last%name% > this.Rest(name)
 	static Note(name, again?) {
 		global LastTunnelBear, LastKingBeetle, LastStumpSnail, LastCommando, LastCoconutCrab
@@ -19,7 +19,8 @@
 				return
 			}
 			if (result = "missing" && !youDied && (tries = 2 || A_Index = 3)) {
-				dm_setStatus("Missing", boss.shown), this.Note(name, boss.again)
+				dm_KeepPicture("missing " name), left := this.Back(name)
+				dm_setStatus("Missing", boss.shown (left ? ", back in " dm_ClaimSpan(left) : "")), this.Note(name, left ? left + 5 : boss.again)
 				return
 			}
 			if (result = "later" || ((result = "" || result = "missing") && A_Index = tries)) {
@@ -30,6 +31,22 @@
 				return
 		}
 	}
+	static Back(name) { ; the time over the place where it comes back, such as 21:04:33
+		if (youDied || !dm_Ocr.Ready())
+			return 0
+		Loop 4 {
+			dm_GamePlace(), view := Gdip_BitmapFromScreen(windowX "|" windowY + 150 "|" windowWidth "|" windowHeight * 17 // 20 - 150)
+			if (A_Index > 2)
+				seen := view, view := dm_WhiteToBlack(seen), Gdip_DisposeImage(seen)
+			lines := dm_Ocr.Lines(view, Mod(A_Index, 2) ? 1.3 : 2), Gdip_DisposeImage(view)
+			for line in lines
+				if (left := this.Time(line.text, this.Rest(name)))
+					return left
+			Sleep 300
+		}
+		return 0
+	}
+	static Time(text, most) => (RegExMatch(text, "(?<![\d:])(\d{1,2})\s?[:.]\s?([0-5]\d)\s?[:.]\s?([0-5]\d)(?!\d)", &t) && (left := t[1] * 3600 + t[2] * 60 + t[3]) <= most) ? left : 0
 	static Seen(seconds, right := 0) {
 		end := A_TickCount + seconds * 1000
 		Loop {

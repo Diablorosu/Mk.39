@@ -294,7 +294,7 @@ dm_QuestRotate()
 			%name%QuestCheck := Integer(value)
 	if !(BlackQuestCheck || BrownQuestCheck || BuckoQuestCheck || RileyQuestCheck || HoneyQuestCheck || PolarQuestCheck || BeesmasQuestCheck || LogQuestCheck)
 	{
-		if (dm_Ocr.Ready() && (!QuestLogRead || (HandInQuestCheck && A_TickCount-QuestLogRead > 1800000)))
+		if (dm_Ocr.Ready() && (!QuestLogRead || (HandInQuestCheck && A_TickCount-QuestLogRead > 3600000)))
 			dm_LogScan(), dm_HandInFinished(), dm_OpenMenu(), dm_QuestOrderShow()
 		return
 	}
@@ -304,21 +304,21 @@ dm_QuestRotate()
 		if (dm_NightInterrupt() || dm_MondoInterrupt())
 			return
 	}
-	QuestLogFor := 600000
+	QuestLogFor := 3600000
 	try dm_QuestRound()
 	finally QuestLogFor := 45000
 }
-; what was read in the last 10 minutes counts, unless the character has been somewhere that may have moved a quest on
+; what was read in the last hour counts, unless the character has been somewhere that may have moved a quest on
 dm_QuestRound()
 {
-	global QuestLogSince, QuestLogOld, QuestGatherField, QuestGatherFieldSlot, RotateQuest
+	global QuestLogOld, QuestGatherField, QuestGatherFieldSlot, RotateQuest
 	static beesmasTurn := 0
 	if dm_Ocr.Ready()
 	{
 		if !dm_LogFresh()
 			dm_LogScan()
 		else if QuestLogOld
-			QuestLogSince := A_TickCount
+			dm_LogRenew(dm_LogMoving())
 		QuestLogOld := 0, dm_HandInFinished()
 		if (dm_NightInterrupt() || dm_MondoInterrupt())
 			return
@@ -389,7 +389,7 @@ dm_QuestUsual()
 	if (QuestGatherField = "None")
 	{
 		dm_BlackQuest(), dropped := dm_DropQuest()
-		if (!BlackQuestCheck || dropped || (BlackQuestComplete && nowUnix()-LastBlackQuest < 3600))
+		if (!BlackQuestCheck || dropped || BlackQuestComplete = 2 || (BlackQuestComplete && nowUnix()-LastBlackQuest < 3600))
 		{
 			dm_BuckoQuest()
 			if (!BuckoQuestCheck || BuckoQuestComplete = 2 || dm_DropQuest())
@@ -528,19 +528,4 @@ dm_PinSet(quest, want)
 		Sleep pause
 	}
 }
-dm_QuestLookAfter(giver)
-{
-	static readAt := Map(), names := Map("Polar", "poiarbear", "Bucko", "buckobee", "Riley", "riieybee", "Black", "biackbear", "Brown", "brownbear")
-	ready := 0
-	if IsObject(QuestLog)
-		for quest in QuestLog
-			if (!quest.beesmas && InStr(quest.letters, names[giver]) && dm_BeesmasReady(quest))
-				ready := 1
-	if (!ready && readAt.Has(giver) && nowUnix()-readAt[giver] < 900)
-		return
-	readAt[giver] := nowUnix()
-	if !ready
-		dm_%giver%QuestProg(), ready := (%giver%QuestComplete = 1)
-	if ready
-		dm_%giver%Quest()
-}
+dm_QuestLookAfter(giver) => (dm_%giver%QuestProg(), %giver%QuestComplete = 1 && dm_%giver%Quest())

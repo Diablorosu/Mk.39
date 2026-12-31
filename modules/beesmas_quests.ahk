@@ -92,7 +92,7 @@ dm_BeesmasQuestProg()
 	saved := QuestLogFor > 45000 && dm_LogFresh()
 	if !saved
 		dm_setShiftLock(0), dm_OpenMenu("questlog")
-	if (!saved && BeesmasQuest != "" && (nowUnix()-BeesmasScanned < 900 || (BeesmasScanned && !HiveConfirmed)))
+	if (!saved && BeesmasQuest != "" && (nowUnix()-BeesmasScanned < 3600 || (BeesmasScanned && !HiveConfirmed)))
 	{
 		quest := dm_LogFind((q) => dm_IsLogQuest(q) && q.letters = BeesmasQuest)
 		if IsObject(quest)
@@ -138,17 +138,16 @@ dm_BeesmasQuestProg()
 dm_BeesmasQuest()
 {
 	global
-	local quest, step, giver, wanted, plan, before, bug, value
-	static handIn := Map(), kills := ["Ladybugs", 330, "RhinoBeetles", 330, "Spider", 1830, "Mantis", 1230, "Scorpions", 1230, "Werewolf", 3600]
+	local quest, step, giver, wanted, plan, before, bug, value, moved := []
 	if !(BeesmasQuestCheck || LogQuestCheck)
 		return
 	RotateQuest := "Beesmas"
 	dm_BeesmasQuestProg()
 	for quest in dm_LogActive()
 	{
-		if (HandInQuestCheck || !dm_BeesmasReady(quest) || (handIn.Has(quest.letters) && nowUnix()-handIn[quest.letters] < 3600))
+		if (HandInQuestCheck || !dm_BeesmasReady(quest) || dm_Until("HandIn", dm_HandInKey(quest)))
 			continue
-		handIn[quest.letters] := nowUnix()
+		dm_Until("HandIn", dm_HandInKey(quest), 3600)
 		if ((giver := dm_GiverOf(quest)) && (Machines.Places.Has(StrLower(giver)) || paths["gtq"].Has(giver)))
 			dm_BeesmasHandIn(quest, giver)
 		else
@@ -156,10 +155,6 @@ dm_BeesmasQuest()
 		if dm_NightInterrupt()
 			return
 	}
-	if BeesmasQuestCheck
-		dm_BeesmasVisit()
-	if (dm_NightInterrupt() || dm_MondoInterrupt())
-		return
 	if dm_QuestMachine()
 	{
 		RotateQuest := "Beesmas"
@@ -169,10 +164,8 @@ dm_BeesmasQuest()
 	wanted := Map()
 	for quest in dm_LogActive()
 		for step in quest.steps
-			if (!step.done && (plan := dm_BeesmasStep(step.text)).do = "bug")
-				Loop kills.Length//2
-					if (kills[2*A_Index-1] = plan.what && nowUnix()-LastBugrun%plan.what% > kills[2*A_Index]*(1-(MonsterRespawnTime ? MonsterRespawnTime : 0)*0.01))
-						wanted[plan.what] := 1
+			if (!step.done && (plan := dm_BeesmasStep(step.text)).do = "bug" && BugRun.Ready(plan.what))
+				wanted[plan.what] := 1, moved.Push(quest)
 	if wanted.Count
 	{
 		before := Map()
@@ -181,7 +174,7 @@ dm_BeesmasQuest()
 		dm_Bugrun()
 		for bug, value in before
 			Quest%bug% := value
-		BeesmasScanned := 0, QuestLogRead := 0
+		dm_LogRenew(moved)
 	}
 	if (dm_NightInterrupt() || dm_MondoInterrupt())
 		return
@@ -232,34 +225,6 @@ dm_BeesmasTest(machine)
 dm_BeesmasNote(text)
 {
 	dm_AppendFile("settings\diagnostics\quests\beesmas.txt", FormatTime(, "yyyy-MM-dd HH:mm:ss") "  " text "`n")
-}
-dm_BeesmasVisit()
-{
-	global BeesmasScanned, BeesmasVisits, HoneyQuestCheck
-	seen := Map()
-	Loop Parse BeesmasVisits, ","
-		if ((part := StrSplit(A_LoopField, ":")).Length = 2)
-			seen[part[1]] := part[2]
-	for giver in ["Bee", "Mother", "Black", "Brown", "Panda", "Science", "Polar", "Bucko", "Onett", "Riley", "Dapper", "Stick", "Robo", "Spirit", "Honey"]
-	{
-		if (giver = "Honey" && dm_ReadyFrom("Honey"))
-			continue
-		pause := (giver = "Bee") ? 10800 : 43200
-		if (seen.Has(giver) && nowUnix()-seen[giver] < pause)
-			continue
-		for quest in BeesmasQuests
-			if (quest.beesmas && dm_BeesmasGiver(quest) = giver)
-				continue 2
-		if (dm_NightInterrupt() || dm_MondoInterrupt())
-			return
-		dm_updateAction("Quest")
-		seen[giver] := dm_VisitGiver(giver) ? nowUnix() : nowUnix()-pause+7200
-		BeesmasScanned := 0, BeesmasVisits := ""
-		for name, time in seen
-			BeesmasVisits .= (BeesmasVisits = "" ? "" : ",") name ":" time
-		IniWrite BeesmasVisits, "settings\dm_config.ini", "Quests", "BeesmasVisits"
-		return
-	}
 }
 dm_BeesmasQueue()
 {

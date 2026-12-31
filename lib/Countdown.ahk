@@ -1,7 +1,7 @@
 ﻿#Include "%A_LineFile%\..\Time.ahk"
 class Countdown {
 	static list := [["Mobs", "BugrunLadybugs", "Ladybugs", 330], ["Mobs", "BugrunRhinoBeetles", "Rhino Beetles", 330, "beetle"], ["Mobs", "BugrunMantis", "Mantis", 1230]
-		, ["Mobs", "BugrunScorpions", "Scorpions", 1230], ["Mobs", "BugrunSpider", "Spider", 1830], ["Mobs", "BugrunWerewolf", "Werewolf", 1830, "werewolves"]
+		, ["Mobs", "BugrunScorpions", "Scorpions", 1230], ["Mobs", "BugrunSpider", "Spider", 1830], ["Mobs", "BugrunWerewolf", "Werewolf", 3630, "werewolves"]
 		, ["Mobs", "KingBeetle", "King Beetle", 86400], ["Mobs", "TunnelBear", "Tunnel Bear", 172800], ["Mobs", "StumpSnail", "Stump Snail", 345600], ["Mobs", "CoconutCrab", "Coconut Crab", 129600, "crab"]
 		, ["Machines", "Clock", "Wealth Clock", 3600], ["Machines", "HoneyDis", "Honey Dispenser", 3600, "honey"], ["Machines", "TreatDis", "Treat Dispenser", 3600]
 		, ["Machines", "AntPass", "Ant Pass", 7200], ["Machines", "BlueberryDis", "Blueberry Dispenser", 14400], ["Machines", "StrawberryDis", "Strawberry Dispenser", 14400]
@@ -12,6 +12,12 @@ class Countdown {
 		, ["Beesmas", "Feast", "Beesmas Feast", 5400], ["Beesmas", "Gingerbread", "Gingerbread House", 7200], ["Beesmas", "SnowMachine", "Snow Machine", 7200, "snowstorm"]
 		, ["Beesmas", "Candles", "Candles", 14400], ["Beesmas", "Samovar", "Samovar", 21600], ["Beesmas", "LidArt", "Lid Art", 28800], ["Beesmas", "GummyBeacon", "Gummy Beacon", 28800]
 		, ["Beesmas", "WinterMemoryMatch", "Winter Memory Match", 14400]]
+	static Of(name) {
+		for row in this.list
+			if (row[2] = name)
+				return row[4]
+		return 0
+	}
 	static All(get) {
 		all := []
 		for row in this.list {

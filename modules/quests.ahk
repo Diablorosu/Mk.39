@@ -12,7 +12,7 @@ dm_HoneyQuest() {
 	global HoneyQuestComplete, HoneyQuestProgress
 	if (!HoneyQuestCheck || (quest := dm_LogQuest("Honey", , 1)) = "")
 		return
-	HoneyQuestComplete := 1
+	HoneyQuestComplete := 0
 	if IsObject(quest) {
 		colour := dm_LogColor(quest, 1), HoneyQuestComplete := colour != 0xF46C55 && colour != 0x6EFF60 && colour != 0x96C3DE
 		HoneyQuestProgress := "Honey Tokens: " (HoneyQuestComplete ? "Complete" : colour = 0x96C3DE ? "Unknown" : "Incomplete")

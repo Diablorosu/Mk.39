@@ -107,11 +107,49 @@ dm_LogTop()
 	Gdip_DisposeImage(last)
 }
 dm_LogFresh() => QuestLogRead > QuestLogSince && IsObject(QuestLog) && A_TickCount-QuestLogRead < QuestLogFor
-; the log is open at the end of a quest trip: read all of it there, so that it stays shut at the hive
+; the log is open at the end of a quest trip: what it shows there counts, so that it stays shut at the hive
 dm_LogAfterTrip(reason)
 {
-	if (fieldOverrideReason = "Quest" && TopTabs.open = "questlog" && reason != "Mondo" && dm_Ocr.Ready() && (!QuestLogRead || A_TickCount-QuestLogRead > 300000))
-		dm_LogScan()
+	if !(fieldOverrideReason = "Quest" && TopTabs.open = "questlog" && reason != "Mondo" && dm_Ocr.Ready())
+		return
+	if (!QuestLogRead || A_TickCount-QuestLogRead > 3600000)
+		return dm_LogScan()
+	list := dm_LogPage(&pBM), Gdip_DisposeImage(pBM), dm_LogSeen(list), dm_LogKeep()
+}
+dm_LogSeen(list)
+{
+	if !IsObject(QuestLog)
+		return
+	for quest in list
+		for i, known in QuestLog
+			if (quest.letters != "" && known.beesmas = quest.beesmas && known.letters = quest.letters && known.steps.Length = quest.steps.Length)
+				quest.page := known.page, quest.title := known.title, QuestLog[i] := quest
+}
+; looks at some quests again, without reading the whole log
+dm_LogRenew(quests)
+{
+	global QuestLogSince
+	if !(quests.Length && QuestLogRead && dm_Ocr.Ready())
+		return
+	dm_setShiftLock(0), dm_OpenMenu("questlog"), QuestLogSince := A_TickCount
+	for quest in quests
+		Look(quest)
+	QuestLogSince := 0, dm_LogKeep()
+	Look(wanted) => dm_LogFind((q) => q.beesmas = wanted.beesmas && q.letters = wanted.letters, 0)
+}
+; the ticked quests that something else than gathering can move on
+dm_LogMoving()
+{
+	list := []
+	for quest in QuestLog
+		if ((key := dm_QuestKey(quest)) ~= "^(Polar|Black|Bucko|Riley|Brown|Honey)$" ? %key%QuestCheck : dm_LogOn(quest))
+			for step in quest.steps
+				if (!step.done && ((plan := dm_BeesmasStep(step.text)).do ~= "^(bug|machine)$" || plan.HasOwnProp("from")))
+				{
+					list.Push(quest)
+					break
+				}
+	return list
 }
 dm_LogScan()
 {
@@ -214,7 +252,7 @@ dm_LogScrollTo(quest)
 	MouseMove windowX+350, windowY+offsetY+100
 	Sleep 200
 }
-dm_LogFind(test)
+dm_LogFind(test, scan := 1)
 {
 	global QuestLog, QuestLogRead
 	if !dm_Ocr.Ready()
@@ -222,7 +260,7 @@ dm_LogFind(test)
 	fresh := dm_LogFresh()
 	Loop 4
 	{
-		list := dm_LogPage(&pBM), Gdip_DisposeImage(pBM), Keep(list)
+		list := dm_LogPage(&pBM), Gdip_DisposeImage(pBM), dm_LogSeen(list)
 		for quest in list
 			if (test(quest) && quest.steps.Length && !Short(quest))
 				return quest
@@ -231,7 +269,7 @@ dm_LogFind(test)
 		Sleep 400
 	}
 	if (!fresh && QuestLogRead && IsObject(QuestLog) && QuestLog.Length
-		&& (!HiveConfirmed || A_TickCount-QuestLogRead < (nowUnix()-resetTime < 20 ? 600000 : 1800000)))
+		&& (!HiveConfirmed || A_TickCount-QuestLogRead < 3600000))
 	{
 		known := 0
 		for i, quest in QuestLog
@@ -240,6 +278,8 @@ dm_LogFind(test)
 		if (known && (quest := Again(known)))
 			return (test(quest), quest)
 	}
+	if (!fresh && !scan)
+		return 0
 	if !fresh
 		dm_LogScan()
 	best := 0
@@ -249,15 +289,6 @@ dm_LogFind(test)
 	if best
 		return (test(best), dm_LogScrollTo(best), best)
 	return QuestLog.Length ? 0 : ""
-	Keep(list)
-	{
-		if !IsObject(QuestLog)
-			return
-		for quest in list
-			for i, known in QuestLog
-				if (quest.letters != "" && known.beesmas = quest.beesmas && known.letters = quest.letters && known.steps.Length = quest.steps.Length)
-					quest.page := known.page, quest.title := known.title, QuestLog[i] := quest
-	}
 	Again(i)
 	{
 		was := QuestLog[i]
