@@ -20,7 +20,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 
 ## The AI that sees tokens, petals and green dots
 - `lib/data/vision.bin` is the net, `lib/src/vision.c` runs it, `lib/AiWalk.ahk` walks. Classes: token, petal (leaf shaped; the round blocks are gumdrops), bloom, mark, leaf, spike (red spots), star (green discs on the ground, 2 to 6 tiles wide, seen about 4 seconds before something lands there).
-- `tools/train/vision`: `model.py` reads and writes `vision.bin` as a torch net, `labels2.json` (not on GitHub) says what is in which picture, `data.py` makes training pictures from them (moved, recoloured, with drawn discs and petals), `train.py from.bin to.bin minutes rate` trains, `ev.py a.bin b.bin` counts found and wrong on pictures kept apart. The pictures and labels are private: on D's side in `macro-tests/vision-ai`, never on GitHub.
+- `tools/train/vision`: `model.py` reads and writes `vision.bin` as a torch net, `labels3.json` and `part.json` (not on GitHub) say what is in which picture and where only petals and dots are marked, `data.py` makes training pictures from them (moved, recoloured, with drawn discs and petals), `train.py from.bin to.bin minutes rate [kept.bin]` trains and keeps what kept.bin knows, `ev.py a.bin b.bin` counts found and wrong on pictures kept apart. The pictures and labels are private: on D's side in `macro-tests/vision-ai`, never on GitHub.
 
 ## What the tests cover
 | Part | Checks |

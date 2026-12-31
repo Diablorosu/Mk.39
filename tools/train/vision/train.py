@@ -2,7 +2,7 @@ import sys,time,torch,copy,numpy as np,os
 import torch.nn.functional as F
 from torch.utils.data import IterableDataset,DataLoader
 from model import *; import data as D, ev
-OLD=os.path.join(os.path.dirname(os.path.abspath(__file__)),'../../../lib/data/vision.bin')  # the net whose knowledge is kept
+OLD='/home/user/Mk.39/lib/data/vision.bin'
 class S(IterableDataset):
     def __iter__(s):
         import cv2; cv2.setNumThreads(1); i=torch.utils.data.get_worker_info(); R=np.random.default_rng(int(time.time()*1000)%10**9+i.id)
@@ -10,11 +10,11 @@ class S(IterableDataset):
             a,o,l=D.sample(R); h,b,m,g=D.target(o,l)
             yield torch.tensor(a.transpose(2,0,1)),h,b,m,g,float(l)
 def loss(p,old,hm,box,bm,ig,lab):
-    z,q=p[:,:7],torch.sigmoid(old[:,:7]); s=torch.sigmoid(z).clamp(1e-5,1-1e-5); pos=(hm>.999).float(); L=lab[:,None,None]
+    z,q=p[:,:7],torch.sigmoid(old[:,:7]); s=torch.sigmoid(z).clamp(1e-5,1-1e-5); pos=(hm>.999).float(); L=(lab>.75).float()[:,None,None]; M=(lab>.25).float()[:,None,None]
     f=-(pos*(1-s)**2*torch.log(s)+(1-pos)*(1-hm)**4*s**2*torch.log(1-s))
     keep=torch.zeros_like(f); near=(F.max_pool2d(hm,7,1,3)>.05).float()
     ok=(1-ig)
-    for c in (0,1,2,3): keep[:,c]=torch.maximum(ok*L,near[:,c]*(hm[:,c]>.3).float())
+    for c in (0,1,2,3): keep[:,c]=torch.maximum(ok*(M if c in(1,2) else L),near[:,c]*(hm[:,c]>.3).float())
     keep[:,1]=torch.maximum(keep[:,1],near[:,1]*ok); keep[:,6]=torch.maximum(ok,pos[:,6])
     w=torch.tensor([1.,1.,.3,.5,0,0,1.])[None,:,None,None]; a=(f*keep*w).sum()/max(1,pos.sum().item())
     # not forgotten: what the old one says where nothing is marked
@@ -24,6 +24,7 @@ def loss(p,old,hm,box,bm,ig,lab):
     b=(F.smooth_l1_loss(p[:,7:],box,reduction='none',beta=.1).sum(1)*bm).sum()/max(1,bm.sum().item())
     kb=((p[:,7:]-old[:,7:]).abs().sum(1)*q[:,3:6].amax(1)*(bm==0)).sum()/len(p)/20
     return a+d+b*.5+kb*.3,(a.item(),d.item(),b.item())
+if len(sys.argv)>5: OLD=sys.argv[5]
 if __name__=='__main__':
     src,dst,mins,lr=sys.argv[1],sys.argv[2],float(sys.argv[3]),float(sys.argv[4]); torch.set_num_threads(3)
     n=Net(src); old=Net(OLD).eval(); e=copy.deepcopy(n); opt=torch.optim.AdamW(n.parameters(),lr,weight_decay=1e-4)

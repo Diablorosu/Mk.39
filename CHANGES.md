@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.VI (1.31.6):**
+  - Petals: the AI was trained a third time, with 39 pictures of its first evening on 7P0INT, where it took parts of the ground and the character's cyan outfit for petals. On 51 pictures it had never seen it now finds 12 of 18 petals with 9 wrong ones (before: 13 with 43 wrong ones). Tokens and green dots are found as before.
 - **Mark XXXI.V (1.31.5):**
   - Walking home: there is now a way home from every field. Clover, Strawberry, Spider, Bamboo, Pineapple, Pumpkin, Stump and Pepper had none, so the character always reset there, also with a full bag, which loses the pollen.
   - Walking home: the ways line up along walls, fences and gates before they count, so it matters less where in the field gathering ended. Pineapple and Stump go through the 10 bee gate, Bamboo through the 5 bee gate, Pepper down the steps through the 35 bee gate.

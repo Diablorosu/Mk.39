@@ -347,7 +347,7 @@
 		start := last := A_TickCount, this.at := this.ref := 0, n := 1
 		while (A_TickCount - start < ms && A_TickCount - last < 3000)
 		{
-			list := this.Look(0.3), this.Save("petals", 400, 300)
+			list := this.Look(0.4), this.Save("petals", 400, 300)
 			this.Remember(list), best := 0, least := 999
 			for s in list
 			{
