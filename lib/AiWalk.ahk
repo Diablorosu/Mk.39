@@ -1,6 +1,6 @@
 ﻿class dm_Ai
 {
-	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0
+	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0
 	static Hold(keys)
 	{
 		this.Count()
@@ -50,7 +50,7 @@
 		t := A_TickCount
 		while (A_TickCount - t < ms && this.Step(x, y, 60) >= 0.35)
 			if (dm_GamePlace() && windowWidth >= 300)
-				this.speed := AiSpeed(), this.Count(), pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight), this.Correct(pBM), Gdip_DisposeImage(pBM)
+				this.speed := AiSpeed(), this.Count(), pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight), this.Correct(pBM), (AiField.round) && this.ByDoor(pBM), Gdip_DisposeImage(pBM)
 		this.Hold("")
 	}
 	static Look(least := 0.45)
@@ -60,7 +60,7 @@
 			return []
 		x := this.x, y := this.y, t := dm_QPC()
 		pBM := Gdip_BitmapFromScreen(windowX "|" windowY "|" windowWidth "|" windowHeight)
-		this.Correct(pBM), x := this.x, y := this.y
+		this.Correct(pBM), (AiField.round) && this.ByDoor(pBM), x := this.x, y := this.y
 		list := dm_Vision.Look(pBM, least), this.pBM := pBM, this.took := dm_QPC() - t
 		out := []
 		for s in list
@@ -88,6 +88,71 @@
 			return
 		if (this.ref.lost || right*right + ahead*ahead > 4)
 			dm_Vision.KeepGround(), this.ref := {x: this.x, y: this.y, lost: 0}
+	}
+	; the dark door behind the Stump field never moves: how wide and where it is seen says how far the character is from the middle, in tiles
+	static ByDoor(pBM)
+	{
+		if !this.Door(pBM, &left, &wide)
+			return
+		Gdip_GetImageDimensions(pBM, &w, &h), x := (0.095 - (left + wide/2 - w/2)/wide)*18 - this.x, y := (2.53 - h/wide)/0.103 - this.y
+		; something in front of the door can shift it for a look or two
+		if (this.sure && Sqrt(x*x + y*y) > 3 && ++this.odd < 4)
+			return
+		share := (this.sure && !this.odd) ? 0.4 : 1, this.odd := 0, this.sure := A_TickCount
+		this.x += x*share, this.y += y*share
+		if this.ref
+			this.ref.x += x*share, this.ref.y += y*share
+	}
+	static Door(pBM, &left, &wide)
+	{
+		Gdip_GetImageDimensions(pBM, &w, &h), left := wide := 0
+		if (w < 300 || h < 200 || Gdip_LockBits(pBM, 0, 0, w, h, &stride, &scan, &data, 1))
+			return 0
+		step := Max(1, w//640), many := w//step, gap := many//83, lefts := [], rights := []
+		Loop 24
+		{
+			row := scan + stride*Round(h*(0.08 + A_Index*0.0115)), from := -1, blue := seen := most := 0
+			Loop many
+			{
+				dot := NumGet(row, (A_Index - 1)*step*4, "UInt")
+				if (4*((dot & 255) - (dot >> 16 & 255)) > (dot & 255))
+				{
+					if (++blue = gap)
+					{
+						if (seen && from >= 0 && (long := A_Index - gap - from) > most && long > many*0.13 && long < many*0.45)
+							most := long, start := from
+						seen := 1, from := -1
+					}
+				}
+				else
+				{
+					if (blue >= gap || from < 0)
+						from := A_Index - 1
+					blue := 0
+				}
+			}
+			if most
+				lefts.Push(start), rights.Push(start + most)
+		}
+		Gdip_UnlockBits(pBM, &data)
+		if ((a := this.Often(lefts)) < 0 || (b := this.Often(rights)) < 0)
+			return 0
+		left := a*step, wide := (b - a)*step
+		return wide > w*0.13
+	}
+	static Often(list)
+	{
+		most := 4, best := -1
+		for one in list
+		{
+			many := sum := 0
+			for other in list
+				if (Abs(other - one) < 4)
+					many++, sum += other
+			if (many > most)
+				most := many, best := sum/many
+		}
+		return best
 	}
 	static Save(group, every, keep)
 	{
@@ -173,10 +238,15 @@
 	{
 		if !dm_Vision.Ready()
 			return 0
-		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, stood := 0
+		start := lastSeen := A_TickCount, n := 1, places := this.Round(), this.at := this.ref := 0, stood := lost := 0
 		while (A_TickCount - start < ms)
 		{
 			this.Remember(this.Look()), this.Save(quiet ? "loot" : "field", quiet ? 3000 : 10000, 300)
+			if (lost := (AiField.round = 2 && A_TickCount - this.sure > 4000))
+			{
+				this.Hold(""), dm_Rest(100)
+				continue
+			}
 			if (spot := this.Best(this.x, this.y, 14))
 			{
 				lastSeen := A_TickCount
@@ -194,7 +264,7 @@
 			if (this.Step(places[n][1], places[n][2]) < 0.6)
 				n := Mod(n, places.Length) + 1
 		}
-		if !quiet
+		if !(quiet || lost)
 			this.Go(0, 0)
 		this.Hold(""), this.Note(quiet ? "loot" : "without path", A_TickCount - start)
 		return 1

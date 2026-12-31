@@ -69,7 +69,7 @@ pretend() { # <copy> [boss]: a copy of the macro and a pretend game
 	sleep 3
 }
 snail() { # the Stump Snail: the AI's walk with pretend tokens, then the fight itself before a pretend game
-	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/snail.ahk")" > "$RESULTS/snail.txt"; cat "$RESULTS/snail.txt"; grep -q ^PASS "$RESULTS/snail.txt" || bad=1
+	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/snail.ahk")" > "$RESULTS/snail.txt"; cat "$RESULTS/snail.txt"; grep -q ^FAIL "$RESULTS/snail.txt" && bad=1; grep -q ^PASS "$RESULTS/snail.txt" || bad=1
 	pretend snail boss || return; sed -i 's/dm_gotoField("Stump")/Sleep(1)/' lib/Bosses.ahk; inside Snail
 }
 crab() { # the Coconut Crab: the AI in a drawn fight, its net against tools/train, then the macro's part before a pretend game

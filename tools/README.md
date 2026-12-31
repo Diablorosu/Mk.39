@@ -26,7 +26,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 | start | the exe in an empty folder; over an older install (settings, own pattern and way kept, old files gone) |
 | quests | the quest log of a pretend game (`questgame.ahk`): one click to open and one to shut, also in a slow game and with white behind the tabs; finished quests handed in, Honey Bee's not |
 | play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering, no errors |
-| snail | Stump Snail: the AI fetches pretend tokens and stays off the rim; a whole fight before a pretend game with a health bar |
+| snail | Stump Snail: the AI fetches pretend tokens and stays off the rim, though it really walks further than it believes; it tells its place by the drawn door behind the field; a whole fight before a pretend game with a health bar |
 | crab | Coconut Crab: field, red spots, claws and bar drawn as the camera shows them, and the AI (vision, net, keys) has to dodge and fetch tokens for 45 seconds; then the macro's part before a pretend game |
 
 After a way was changed on purpose: `ACCEPT=1 tools/test/run.sh code` and commit `ways.txt`.
