@@ -1,6 +1,6 @@
 ﻿class dm_Ai
 {
-	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0, red := [], bubbles := 0, popped := 0
+	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0, inX := 0, inY := 0, red := [], bubbles := 0, popped := 0
 	static Hold(keys)
 	{
 		this.Count()
@@ -83,6 +83,8 @@
 		if Gdip_LockBits(pBM, 0, 0, w, h, &stride, &scan, &data, 1)
 			return list
 		view := {pixels: scan, width: stride//4, height: h}
+		if (this.busy && AiField.edge)
+			GroundLook.Edge(view, &x, &y), this.inX := x, this.inY := y
 		for s in list
 			if !((s.kind = "token" || s.kind = "bubble" || s.kind = "star") && GroundLook.Beyond(view, s.right, s.ahead))
 				out.Push(s)
@@ -337,11 +339,12 @@
 		for k in [FwdKey, LeftKey, BackKey, RightKey]
 			held .= GetKeyState(k) ? "{" k "}" : ""
 		this.x := this.y := 0, this.keys := held, this.at := this.ref := 0, this.spots := []
-		looked := dm_QPC(), this.Remember(this.Look()), this.Save("field", 10000, 300)
+		looked := dm_QPC(), this.inX := this.inY := 0, this.Remember(this.Look()), this.Save("field", 10000, 300), inX := this.inX, inY := this.inY
 		spot := this.Best(0, 0, 5, 0), LookTime := dm_QPC() - looked, this.Count()
-		if spot
+		; near the edge of the field the pattern moves inward, as every detour ends a little off and nothing else puts it right
+		if (spot || inX || inY)
 		{
-			fromX := this.x - this.offX, fromY := this.y - this.offY
+			fromX := this.x - this.offX + inX, fromY := this.y - this.offY + inY
 			while (spot && A_TickCount - begin < (spot.kind = "bubble" ? 2500 : 5000))
 			{
 				left := this.Step(spot.x, spot.y)

@@ -22,7 +22,7 @@ dm_AiVars(f)
 	#Include "GroundLook.ahk"
 	#Include "AiWalk.ahk"
 	' (NewWalk ? '' : 'global LookTime := 0') '
-	AiField := {front: ' Round(f.front, 2) ', side: ' Round(f.side, 2) ', frontMax: ' Round(f.frontMax, 2) ', sideMax: ' Round(f.sideMax, 2) ', turn: ' Round(f.turn, 4) ', loot: ' (f.HasProp("loot") ? 1 : 0) ', round: ' (f.HasProp("round") ? f.round : 0) '}
+	AiField := {front: ' Round(f.front, 2) ', side: ' Round(f.side, 2) ', frontMax: ' Round(f.frontMax, 2) ', sideMax: ' Round(f.sideMax, 2) ', turn: ' Round(f.turn, 4) ', loot: ' (f.HasProp("loot") ? 1 : 0) ', round: ' (f.HasProp("round") ? f.round : 0) ', edge: ' (f.HasProp("edge") ? f.edge : 0) '}
 	AiGreen := ' StarAI ', AiSave := ' AiPictures ', AiNote := 1
 	AiSpeed() => ' (NewWalk ? 'SpeedNow()/4' : MoveSpeedNum/4) '
 	'

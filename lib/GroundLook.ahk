@@ -15,6 +15,30 @@ class GroundLook {
 		}
 		return bare > 2
 	}
+	; how far to go, in tiles, to keep the edge of the field at least 3 tiles away: plain ground on one side and field on the other
+	static Edge(view, &right, &ahead) {
+		right := ahead := 0
+		for way in [[1, 0], [-1, 0], [0, 1], [0, -1]] {
+			seen := []
+			Loop 5
+				seen.Push(this.Row(view, way, A_Index - 0.2)), seen[A_Index].back := this.Row(view, way, 0.2 - A_Index)
+			if !(seen[1].back.field + seen[2].back.field + seen[3].back.field)
+				continue
+			Loop 4
+				if (seen[A_Index].bare + seen[A_Index + 1].bare > 2 && !(seen[A_Index].field + seen[A_Index + 1].field)) {
+					right -= way[1] * Min(3, 5 - A_Index), ahead -= way[2] * Min(3, 5 - A_Index)
+					break
+				}
+		}
+		return right || ahead
+	}
+	static Row(view, way, far) {
+		row := {field: 0, bare: 0}
+		Loop 3
+			aside := (A_Index - 2) * 1.5, kind := this.Kind(view, this.Spot(way[1] * far + way[2] * aside, way[2] * far + way[1] * aside, view.width, view.height))
+				, row.field += kind = 1, row.bare += kind = -1
+		return row
+	}
 	; 1 field, -1 plain ground, 0 can't tell
 	static Kind(view, place) {
 		green := flower := sum := squares := reds := greens := blues := 0, dots := view.pixels, wide := view.width
