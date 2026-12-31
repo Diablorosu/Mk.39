@@ -90,20 +90,17 @@ class CollectPage {
 		page.Card("Bosses", 286, 136, 564, 236)
 		page.Help("BossConfigHelp", "Bosses", "Wait for Baby Love: waits a while for that token first, for more luck with the loot. For the King Beetle and the Tunnel Bear.`n`nKeep the old amulet: answers the question about the new amulet with your old one, so that a good one isn't lost. When it is off (Do Nothing), the question stays open until you answer it yourself.`n`nHealth: what the boss still has, as a number without points. It is counted down from there.`n`nMinutes: how long to attack each time. Kill goes on until the boss or you are defeated.`n`nCoconut Crab: the AI dodges the red spots and the claws and picks up tokens. It learned in a simulated fight; your bees should be level 12 or higher, because lower ones often miss.", 536, 32)
 		page.Check("KingBeetleCheck", "King Beetle", 12, 34, 120), page.Check("KingBeetleBabyCheck", "Wait for Baby Love", 150, 34, 160), page.Check("KingBeetleAmuletMode", "Keep the old amulet", 330, 34, 180, , , "Do Nothing")
-		page.Check("TunnelBearCheck", "Tunnel Bear", 12, 64, 120), page.Check("TunnelBearBabyCheck", "Wait for Baby Love", 150, 64, 160), page.Check("CoconutCrabCheck", "Coconut Crab (AI)", 330, 64, 180)
+		page.Check("TunnelBearCheck", "Tunnel Bear", 12, 64, 120), page.Check("TunnelBearBabyCheck", "Wait for Baby Love", 150, 64, 160)
 		page.Head("Health", 236, 100, 90), page.Head("Left", 334, 100, 60), page.Head("Minutes", 430, 100, 70)
 		page.Check("StumpSnailCheck", "Stump Snail", 12, 126, 120)
 		page.Check("ShellAmuletMode", "Keep the old amulet", 12, 154, 180, , , "Do Nothing")
-		page.Check("CommandoCheck", "Commando", 12, 190, 140), page.Label("level", 150, 192, 36), page.Count("ChickLevel", 3, 25, 186, 192, 44, (level) => this.ChickLevel(level))
-		for boss, y in Map("Snail", 124, "Chick", 188) {
-			most := (boss = "Snail") ? () => CollectPage.SnailHealth : () => CommandoHealth(Form.Value("ChickLevel"))
-			box := page.Number(boss "HealthEdit", 8, 236, y, 90, this.Health.Bind(this, boss, most), most)
-			page.rules.Push({ctrl: box, when: 0})
-			left := page.Label("", 334, y + 2, 60, "Center v" boss "HealthText")
-			page.views["Input" boss "Health"] := this.ShowHealth.Bind(this, box, left, most)
-			this.ShowHealth(box, left, most, Form.Value("Input" boss "Health"))
-			page.Scale(boss "Time", [5, 10, 15, "Kill"], 430, y + 2, 70)
-		}
+		page.Check("CoconutCrabCheck", "Coconut Crab (AI)", 12, 190, 180)
+		most := () => CollectPage.SnailHealth, box := page.Number("SnailHealthEdit", 8, 236, 124, 90, this.Health.Bind(this, "Snail", most), most)
+		page.rules.Push({ctrl: box, when: 0})
+		left := page.Label("", 334, 126, 60, "Center vSnailHealthText")
+		page.views["InputSnailHealth"] := this.ShowHealth.Bind(this, box, left, most)
+		this.ShowHealth(box, left, most, Form.Value("InputSnailHealth"))
+		page.Scale("SnailTime", [5, 10, 15, "Kill"], 430, 126, 70)
 	}
 	AllBugs(on) {
 		for bug in CollectPage.Bugs
@@ -120,12 +117,6 @@ class CollectPage {
 	}
 	ShowHealth(box, left, most, part) => (box.Value := Round(most() * part / 100), this.Colour(left, part))
 	Colour(text, part) => (text.SetFont("c" ((part > 66) ? "2E7D32" : (part > 33) ? "B26A00" : "C62828")), text.Text := Round(part, 1) "%")
-	ChickLevel(level) {
-		typed := this.window["ChickHealthEdit"].Value, value := Min((typed = "") ? 0 : typed, CommandoHealth(level))
-		if (value != typed)
-			this.window["ChickHealthEdit"].Value := value
-		this.Health("Chick", () => CommandoHealth(level), value)
-	}
 }
 class MemoryOptions extends SideWindow {
 	static game := "Mega"

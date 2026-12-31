@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.X (1.31.10):**
+  - Tunnel Bear: the character glides past the place where the bear appears. On foot it was just there when the bear came, and died every time. Then it gives way steadily while the bees fight, as the bear never stops coming.
+  - Bug run: after the Spider the macro goes to the Strawberry ladybugs by cannon. On foot it got stuck at the spider's cave, and still counted the ladybugs as killed.
+  - Commando Chick is gone from the window, the timers and the Discord commands, and the macro no longer goes there. Its way and fight stay in the code for later; the way now starts from the Wealth Clock and sees the edge of each stone.
 - **Mark XXXI.IX (1.31.9):**
   - Sticker Stack: stickers are given again. The macro opened the window and shut it at once, because it had no pictures of the stickers. It now tells an ordinary sticker and a hive skin by the small white badge on each, and looks through the whole list, not only its first three rows.
   - Sticker Stack: cub skins and vouchers aren't recognised yet, so they are left alone even when they are ticked.

@@ -7,7 +7,7 @@
 		"Scorpions", {minutes: 20, name: "Scorpion", shown: "Scorpions", wish: ["Riley"]},
 		"Werewolf", {minutes: 60, name: "Werewolf", shown: "Werewolf", wish: []})
 	static Stops := [
-		{field: "Spider", kinds: ["Spider"], bees: 5, rest: 20, seconds: 40, count: 1, loot: [6, 3, 0, 9], on: 1, done: Map("Spider", 0)},
+		{field: "Spider", kinds: ["Spider"], bees: 5, rest: 20, seconds: 40, count: 1, loot: [6, 3, 0, 9], done: Map("Spider", 0)},
 		{field: "Strawberry", kinds: ["Ladybugs"], bees: 5, rest: 5, seconds: 20, count: 2, loot: [3, 8, 9, 5], on: 1, sure: 1, done: Map()},
 		{field: "Mushroom", kinds: ["Ladybugs"], bees: 0, rest: 5, seconds: 20, count: 1, loot: [5, 6, 5, 4], done: Map()},
 		{field: "Clover", kinds: ["Ladybugs", "RhinoBeetles"], bees: 0, rest: 10, seconds: 25, count: 2, loot: [6, 4, 8, 7], on: 1, sure: 1, still: 1, done: Map("Ladybugs", 0)},

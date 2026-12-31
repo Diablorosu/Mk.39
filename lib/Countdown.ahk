@@ -2,7 +2,7 @@
 class Countdown {
 	static list := [["Mobs", "BugrunLadybugs", "Ladybugs", 330], ["Mobs", "BugrunRhinoBeetles", "Rhino Beetles", 330, "beetle"], ["Mobs", "BugrunMantis", "Mantis", 1230]
 		, ["Mobs", "BugrunScorpions", "Scorpions", 1230], ["Mobs", "BugrunSpider", "Spider", 1830], ["Mobs", "BugrunWerewolf", "Werewolf", 1830, "werewolves"]
-		, ["Mobs", "KingBeetle", "King Beetle", 86400], ["Mobs", "TunnelBear", "Tunnel Bear", 172800], ["Mobs", "Commando", "Commando Chick", 1800], ["Mobs", "StumpSnail", "Stump Snail", 345600], ["Mobs", "CoconutCrab", "Coconut Crab", 129600, "crab"]
+		, ["Mobs", "KingBeetle", "King Beetle", 86400], ["Mobs", "TunnelBear", "Tunnel Bear", 172800], ["Mobs", "StumpSnail", "Stump Snail", 345600], ["Mobs", "CoconutCrab", "Coconut Crab", 129600, "crab"]
 		, ["Machines", "Clock", "Wealth Clock", 3600], ["Machines", "HoneyDis", "Honey Dispenser", 3600, "honey"], ["Machines", "TreatDis", "Treat Dispenser", 3600]
 		, ["Machines", "AntPass", "Ant Pass", 7200], ["Machines", "BlueberryDis", "Blueberry Dispenser", 14400], ["Machines", "StrawberryDis", "Strawberry Dispenser", 14400]
 		, ["Machines", "Honeystorm", "Honeystorm", 14400], ["Machines", "CoconutDis", "Coconut Dispenser", 14400, "coco"], ["Machines", "GlueDis", "Glue Dispenser", 79200]
