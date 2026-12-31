@@ -10,7 +10,7 @@ class AdvancedPage {
 			page.Label("Server " A_Index, 12, 36 + (A_Index - 1) * 34, 70), page.Text("FallbackServer" A_Index, 86, 34 + (A_Index - 1) * 34, 320, server, "This is not a link to a private server of Bee Swarm Simulator. Copy it whole.")
 		page.Card("Handle with care", 0, 156, 420, 140)
 		page.Check("AnnounceGuidingStar", "Tell the game chat about a Guiding Star", 12, 34, 330, (on) => this.StarChosen(on))
-		page.Check("HideErrors", "Go on after an error in the macro", 12, 62, 330, (on) => this.ErrorsChosen(on))
+		page.Idle(page.Check("HideErrors", "Go on after an error in the macro", 12, 62, 330, (on) => this.ErrorsChosen(on)))
 		page.Button("OrderButton", "What the macro does first", 12, 96, 396, 30, () => OrderWindow.Open(window, macro))
 		page.Card("Discord", 430, 0, 420, 72)
 		page.Check("ssDebugging", "Send pictures for finding errors too", 12, 36, 330)
@@ -26,7 +26,7 @@ class AdvancedPage {
 		this.endless := page.Put("CheckBox", 140, 104, 200, 20, "vTryEndless", "Until I stop it"), this.endless.OnEvent("Click", (*) => page.Refresh())
 		page.rules.Push({ctrl: this.times, when: () => !this.endless.Value})
 		page.Label("Each time", 12, 138, 80), this.again := page.Put("CheckBox", 94, 136, 120, 20, "Checked vTryReset", "reset first"), this.ask := page.Put("CheckBox", 220, 136, 120, 20, "vTryAsk", "ask me")
-		page.Button("TryButton", "Try it", 12, 170, 396, 30, () => this.Try())
+		page.Idle(page.Button("TryButton", "Try it", 12, 170, 396, 30, () => this.Try()))
 		page.Refresh()
 	}
 	static Welcome(owner) => MsgBox("This page is for trying things out and for finding errors. Leave it alone when you aren't sure what something does.", "Advanced", 0x40040 " T20 Owner" owner.Hwnd)
@@ -70,7 +70,7 @@ class OrderWindow extends SideWindow {
 	static Work := ["Night and Vicious Bee", "Mondo Chick", "Planters", "Bugs", "Collecting", "Quests", "Boosts", "Gathering"]
 	static Open(owner, macro) {
 		if macro.Busy()
-			return MsgBox("Stop the macro first: this window would lie over the game.", "What the macro does first", "Iconi T10")
+			return MsgBox("Pause or stop the macro first: this window would lie over the game.", "What the macro does first", "Iconi T10")
 		page := this.Make(owner, "What the macro does first")
 		page.Label("Drag the work into order. This says what comes first, not how long it takes.", 0, 0, 330, "h42 cMuted")
 		this.list := UiOrder(page.Put("Text", 0, 46, 330, UiOrder.Row * 8, "vOrderList"), (key, after) => this.Moved(key, after))

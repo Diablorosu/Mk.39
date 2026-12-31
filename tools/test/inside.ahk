@@ -260,7 +260,7 @@ TestPages() {
 	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
 	TestPriority(Shoot), TestLock(), TestThemes()
 }
-TestLock() { ; Start locks what can be set on every page, whichever is open, a pause keeps it locked, and afterwards all is as before
+TestLock() { ; Start locks what can be set on every page, whichever is open, a pause opens it but for what uses the game, and afterwards all is as before
 	free := "^(PriorityOpen|PriorityBack|QuestStepsShow|BeesmasQuestList|TimersButton|MPage(Left|Right)|StartButton|PauseButton|StopButton|Try(Use|Times|Endless|Reset|Ask)\w*|.*Help\d?|\w*SubTab|Notices|What is new|)$", all := []
 	for hwnd, ctrl in MainGui
 		if (ctrl.Type ~= "^(Button|CheckBox|Edit|DDL|UpDown|Slider)$" && !(ctrl.HasOwnProp("UiLook") && ctrl.UiLook ~= "nav|menu"))
@@ -287,8 +287,12 @@ TestLock() { ; Start locks what can be set on every page, whichever is open, a p
 	Desk.Playing(1), left := Open(States())
 	TestSay(usable > 100 && left = "", "lock: " usable " controls locked on " Desk.main.pages.Count " pages", left)
 	TestSay(opened && !DiscordWindow.window, "lock: windows with settings are closed")
-	Desk.Playing(0, 1), left := Open(States(Map("Quests", 1, "Gather", 1))), TestSay(left = "", "lock: stays in a pause", left)
-	Desk.main.Open("Priority"), kept := Form.Value("QuestOrder") Form.Value("PolarQuestCheck") Form.Value("BlackQuestCheck")
+	Desk.Playing(0, 1), shut := ""
+	for name, on in States()
+		if (before.Has(name) && before[name] != on)
+			shut .= SubStr(name, InStr(name, " ") + 1) " "
+	TestSay(Sort(shut, "D ") = Sort("HideErrors TryButton HatchButton FeedButton JellyButton BeeListButton CheckButton FpsButton ResetAll TestJoin ImportButton ", "D "), "lock: a pause opens the settings, not what uses the game", shut)
+	Desk.Playing(1), Desk.main.Open("Priority"), kept := Form.Value("QuestOrder") Form.Value("PolarQuestCheck") Form.Value("BlackQuestCheck")
 	Loop 2
 		y := A_Index = 1 ? 45 : 75, SendMessage(0x201, 1, y << 16 | 32, QuestList.c), SendMessage(0x202, 0, y << 16 | 32, QuestList.c), Sleep(100)
 	TestSay(!QuestList.drag && kept = Form.Value("QuestOrder") Form.Value("PolarQuestCheck") Form.Value("BlackQuestCheck"), "lock: the list of quests too")
@@ -384,7 +388,31 @@ TestCrab() {
 	TestSay(!Bosses.Due("CoconutCrab"), "crab: rests 36 hours after a win", "is due again")
 }
 TestPlay() {
-	Form.Keep("ClockCheck", 0), start()
+	Form.Keep("ClockCheck", 0), UiTick.Set(TestPause, 1000), start()
+}
+TestPause() { ; in a real run: pauses with the button, changes the pattern and then the field, and goes on; timers of the script rest in a pause, so UiTick
+	static step := 0, since := 0
+	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), since := A_TickCount, step++)
+	Late() => A_TickCount - since > 60000
+	switch step {
+		case 0: (state = "Gathering" && currentWalk.pid) ? Press("PauseButton") : 0
+		case 1, 4:
+			if (A_TickCount - since < 1500)
+				return
+			TestSay(MacroState = 1 && MainGui["FieldName1"].Enabled, "pause " step ": the settings are open", "state " MacroState)
+			if (step = 1)
+				Form.SetAnywhere("AdvancedGather", 1), Form.SetAnywhere("FieldPattern1", "Snake"), Form.SetAnywhere("FieldUntilMins1", 7)
+			else
+				Form.SetAnywhere("FieldName1", "Clover")
+			Press(step = 1 ? "PauseButton" : "StartButton")
+		case 2:
+			if (good := MacroState = 2 && FieldPattern = "Snake" && FieldUntilMins = 7 && currentWalk.pid && state = "Gathering" && InStr(objective, "new settings")) || Late()
+				TestSay(good, "pause: the trip goes on with the new pattern", "state " MacroState " " state " " objective " " FieldPattern " " FieldUntilMins), TestSay(!MainGui["FieldName1"].Enabled, "pause: locked again"), step++
+		case 3: Press("PauseButton")
+		case 5:
+			if (good := MacroState = 2 && FieldName = "Clover" && state = "Traveling") || Late()
+				TestSay(good, "pause: goes to the new field", "state " MacroState " " state " " objective " " FieldName), FileAppend("done`n", "settings\test\result.txt"), UiTick.Set(TestPause, 0), step++
+	}
 }
 ; Quests against questgame.ahk. Windows' reading of text is replaced by what the game says it shows; a visit to a giver by an order to the game
 TestVisits := []

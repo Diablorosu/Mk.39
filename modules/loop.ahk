@@ -8,7 +8,7 @@
 		played := 0
 		for name in priorityList
 			if !dm_GroupRests(name)
-				dm_FreshStart(), QueueGroup := name, went := Outings, tasks[name](), played := 1, QuestLogOld := QuestLogOld || (Outings != went && !(name ~= "^(GoGather|QuestRotate)$"))
+				SetKeyDelay(100 + KeyDelay), dm_FreshStart(), QueueGroup := name, went := Outings, tasks[name](), played := 1, QuestLogOld := QuestLogOld || (Outings != went && !(name ~= "^(GoGather|QuestRotate)$"))
 		if !played
 			Sleep 1000
 	}

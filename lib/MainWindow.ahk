@@ -32,7 +32,7 @@ class MainWindow {
 		this.tabs := w.Add("Tab", "x-3000 y-3000 w200 h60 -Wrap -TabStop")
 		Pressed(name, *) {
 			if !(GetKeyState("Space", "P") || GetKeyState("Enter", "P"))
-				SetTimer(() => macro.%name%(), -10)
+				(Form.Started && !Form.Locked) ? UiTick.Set(() => macro.%name%(), -10) : SetTimer(() => macro.%name%(), -10) ; timers of the script rest in a pause
 		}
 	}
 	Add(name, label, place, build, old := false) {

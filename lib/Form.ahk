@@ -2,7 +2,7 @@
 class Form {
 	static All := []
 	static Tell := (name, value) => 0
-	static Locked := true
+	static Locked := true, Started := false
 	__New(window, left := 0, top := 0, free := false) {
 		this.window := window, this.left := left, this.top := top, this.x := this.y := 0
 		this.rules := [], this.views := Map(), this.views.CaseSense := false
@@ -117,7 +117,7 @@ class Form {
 		}
 		Left(*) {
 			if !Good(&value)
-				ToolTip(why), SetTimer(() => ToolTip(), -4000)
+				ToolTip(why), UiTick.Set(() => ToolTip(), -4000)
 			if (box.Value != Form.Value(name))
 				box.Value := Form.Value(name)
 		}
@@ -127,6 +127,13 @@ class Form {
 			if (rule.ctrl = ctrl)
 				return (rule.always := true, ctrl)
 		this.rules.Push({ctrl: ctrl, when: 0, always: true})
+		return ctrl
+	}
+	Idle(ctrl) { ; not in a pause either: it uses the game or starts the macro again
+		for rule in this.rules
+			if (rule.ctrl = ctrl)
+				return (rule.idle := true, ctrl)
+		this.rules.Push({ctrl: ctrl, when: 0, idle: true})
 		return ctrl
 	}
 	Number(name, digits, x, y, w, use, highest) {
@@ -139,7 +146,7 @@ class Form {
 			value := Integer(box.Value), top := highest()
 			if (top && value > top) {
 				box.Value := value := top, SendMessage(0xB1, 20, 20, box)
-				ToolTip("The highest number here is " top), SetTimer(() => ToolTip(), -2500)
+				ToolTip("The highest number here is " top), UiTick.Set(() => ToolTip(), -2500)
 			}
 			use(value)
 		}
@@ -180,7 +187,7 @@ class Form {
 	}
 	Refresh() {
 		for rule in this.rules {
-			on := (this.free || !Form.Locked || rule.HasOwnProp("always")) && (!rule.when || rule.when.Call())
+			on := (this.free || !Form.Locked || rule.HasOwnProp("always")) && !(Form.Started && rule.HasOwnProp("idle")) && (!rule.when || rule.when.Call())
 			if (!rule.ctrl.HasOwnProp("UiOn") || rule.ctrl.UiOn != on) ; .Enabled reads 0 on every page that isn't open
 				rule.ctrl.Enabled := rule.ctrl.UiOn := on
 		}
