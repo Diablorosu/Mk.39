@@ -108,6 +108,17 @@ class Ground {
 				bare += place.weight
 		field /= this.near, bare /= this.near
 	}
+	; one look while it walks: a round without a path takes 45 seconds, too long to wait for its end. Two in a row have to say so
+	static Leaving() {
+		static at := 0, before := 0
+		if (A_TickCount - at < (before ? 700 : 2500))
+			return 0
+		at := A_TickCount
+		if !this.Look(1)
+			return before := 0
+		this.Share(&field, &bare, 1), now := bare > 0.2 && bare > field * 1.2
+		return (now && before) ? !(before := 0) : (before := now, 0)
+	}
 	; is the character beside the field? One quick look, and more only when that one shows plain ground
 	static Outside(view := 0) {
 		if (!this.Look(1, view) || (this.Share(&field, &bare, 1), bare < 0.04 || bare < field * 0.3))

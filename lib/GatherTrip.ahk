@@ -29,7 +29,7 @@
 	Boosted => nowUnix() - GatherFieldBoostedStart
 	Glitter => nowUnix() - LastGlitter
 	Run() {
-		round := beside := 0
+		round := beside := early := 0
 		while this.Goes() {
 			this.Mouse()
 			if !DisableToolUse
@@ -41,6 +41,9 @@
 					break
 				if (this.fresh && SprinklerType ~= "^(Supreme|Diamond)$") ; these find the way back to their middle, the others finish the round
 					this.again := 1, dm_endWalk()
+				; the check after the round says for sure, so a round is ended early only a few times for nothing
+				if (FieldName != "Stump" && beside < 4 && early < 4 && Ground.Leaving())
+					this.again := 1, early++, dm_endWalk()
 				if this.again {
 					round := 0
 					break
@@ -59,7 +62,7 @@
 					this.reason := "Left Field"
 					break
 				}
-				beside++, round := 0, this.again := 1
+				beside++, early := round := 0, this.again := 1
 			} else if (beside < 4)
 				beside := 0
 			if (SprinklerType = "Supreme" || SprinklerType = "Diamond")
