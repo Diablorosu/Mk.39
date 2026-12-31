@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XVIII (1.31.18):**
+  - Planters: a planter that isn't in the inventory, or a field where someone else's planter stands, is left out for an hour, and that is now remembered over a restart. Before, every restart sent the character there again, about two minutes each time. Which planters stand where, and when they are ready, was remembered already.
+  - Planters: once such a planter is harvested or found again, it can be used at once.
 - **Mark XXXI.XVII (1.31.17):**
   - Gathering: the character drifts out of the field less often. It mostly drifted when the AI fetched tokens beside the pattern: small mistakes added up, and bees and bubbles hid the sprinkler. The AI now leaves tokens, bubbles and green dots that lie beside the field, and when the sprinkler can't be seen near the edge, the character steps inward after the round.
   - Gathering: the check for having left the field also looks every 2.5 seconds during a round, not only at its end.

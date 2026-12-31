@@ -14,7 +14,23 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside()
+}
+TestAside() {
+	; what is left out for an hour stands in the file, so the next start knows it. TestAsideAgain is that next start
+	global PlanterMode, PlanterName1, PlanterField1
+	file := "settings\claim_times.ini", now := nowUnix(), kept := [PlanterMode, PlanterName1, PlanterField1], PlanterMode := 2
+	dm_Aside("TackyPlanter", 1), dm_Aside("Blue Flower", 1), dm_Aside("CandyPlanter", 1)
+	TestSay(dm_Aside("TackyPlanter") && !dm_Aside("Clover") && IniRead(file, "Aside", "Blue Flower", 0) >= now + 3600, "aside: kept in the file")
+	PlanterName1 := "CandyPlanter", PlanterField1 := "Rose", dm_SlotDone(1, "CandyPlanter", "Rose")
+	TestSay(!dm_Aside("CandyPlanter") && dm_Aside("TackyPlanter"), "aside: a harvested planter can be used again")
+	IniWrite now - 5, file, "Aside", "PlasticPlanter"
+	IniWrite now + 99999, file, "Aside", "PetalPlanter"
+	PlanterMode := kept[1], PlanterName1 := kept[2], PlanterField1 := kept[3]
+}
+TestAsideAgain() {
+	TestSay(dm_Aside("TackyPlanter") && dm_Aside("Blue Flower"), "aside: remembered after a restart")
+	TestSay(!dm_Aside("CandyPlanter") && !dm_Aside("PlasticPlanter") && !dm_Aside("PetalPlanter") && !dm_Aside("Clover"), "aside: nothing else is left out")
 }
 TestNames() {
 	; every name the loader has never seen a value for has to have one by now: a setting. The rest are slips of the pen
