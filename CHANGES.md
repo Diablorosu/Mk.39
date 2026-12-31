@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.I (1.31.1):**
+  - Tokens, petals and green dots: the AI that sees them was trained again on 125 new pictures from both accounts. On 37 pictures it had never seen it finds 9 of 10 green dots (before: 4), 9 of 13 petals (before: 7) with less than half the wrong ones, and as many tokens as before with a third fewer wrong ones. Round gumdrop blocks are no longer taken for petals.
+  - Green dots: the AI only goes to one it can reach before it lands, and stands there until then. Before, it gave up after 3 seconds, sometimes at once.
+  - Dodging comes before collecting: the AI leaves a red spot first, and fetches nothing that lies in or behind one.
 - **Mark XXXI.O (1.31.0):**
   - Gather: every field has its own best settings, and on the Gather page you only choose the fields. The settings go together with the AI that goes to tokens: compact patterns that end where they began, in the middle of the field instead of a corner, with nothing in front of the camera. In Cactus, Clover and Stump the character now walks a pattern instead of standing still.
   - Settings: "Advanced gathering settings" brings back the pattern, start, camera, time and the rest on the Gather page. It is off at first, also after an update. What you had set is kept and comes back when you switch it on.

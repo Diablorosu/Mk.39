@@ -1,9 +1,9 @@
 #!/bin/bash
-# run.sh [code|pages|start|play|snail|crab|quests]: tests the macro outside the game. Without a name: all seven at once, each with its own Wine and screen (about 3 minutes).
+# run.sh [code|pages|start|play|snail|green|crab|quests]: tests the macro outside the game. Without a name: all eight at once, each with its own Wine and screen (about 3 minutes).
 # ACCEPT=1 run.sh code: keeps the present ways as the right ones.
 if [ $# != 1 ]; then
 	. "$(dirname "$0")/wine.sh"; base=$WORK; stopwine; n=0; bad=0
-	for t in ${@:-code pages start play snail crab quests}; do
+	for t in ${@:-code pages start play snail green crab quests}; do
 		n=$((n+1)); mkdir -p "$base/$t/home"; [ -d "$base/$t/wine" ] || { cp -al "$base/wine" "$base/$t/wine"; rm "$base/$t"/wine/*.reg; cp "$base"/wine/*.reg "$base/$t/wine/"; }
 		WORK=$base/$t SCREEN=:$((93+n)) RESULTS=$base/results "$0" $t > "$base/$t.txt" 2>&1 & jobs[n]=$!; names[n]=$t
 	done
@@ -67,6 +67,9 @@ pretend() { # <copy> [boss]: a copy of the macro and a pretend game
 	W "$WINE" reg add 'HKLM\Software\Classes\roblox\shell\open\command' /ve /d "\"$(winpath "$WORK/game/RobloxPlayerBeta.exe")\" %1" /f >/dev/null 2>&1
 	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/game.ahk")" "$(winpath "$WORK/$1")" $2 >/dev/null 2>&1 &
 	sleep 3
+}
+green() { # the AI's walk to green dots and tokens
+	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/green.ahk")" > "$RESULTS/green.txt"; cat "$RESULTS/green.txt"; grep -q ^PASS "$RESULTS/green.txt" || bad=1
 }
 snail() { # the Stump Snail: the AI's walk with pretend tokens, then the fight itself before a pretend game
 	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/snail.ahk")" > "$RESULTS/snail.txt"; cat "$RESULTS/snail.txt"; grep -q ^FAIL "$RESULTS/snail.txt" && bad=1; grep -q ^PASS "$RESULTS/snail.txt" || bad=1
