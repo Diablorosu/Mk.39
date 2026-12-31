@@ -1,5 +1,10 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XVI (1.31.16):**
+  - Walks home are tried in a simulation before they change: `python3 tools/test/waysim.py` walks them on a map with walls, fences and posts, from 300 starting spots, with steps up to 30% too long.
+  - Walking home beside the bee shop (Blue Flower, Strawberry, Clover, Bamboo, Spider, Pineapple, Stump): the character feels its way into the corner of the shop's fence in two moves. 94% of the simulated walks arrive, before 82%. Mushroom and Dandelion go the same way now.
+  - Walking home from Pine Tree, Pumpkin and Cactus: behind gate 15 the character goes right in small steps and jumps once, as it could slip into Strawberry's lower field and get stuck at its rim. 90% of the simulated walks arrive, before 71%.
+  - Walking home from Rose: one simple line along the red slab. 98% arrive, before 77%.
 - **Mark XXXI.XV (1.31.15):**
   - "You Died" at the Gingerbread House was false: "You reach inside..." looked enough like "You died!". It has to fit more closely now.
   - "Guiding Star Active" came every minute, for the Inspire buff, which has the same white star. They are told apart by the colour behind the star now, and the hourly report gets its Inspire line back.
