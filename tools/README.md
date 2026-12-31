@@ -7,7 +7,7 @@ For Claude, on Linux. Nothing in `tools/` goes into the exe or the zip. Remade o
 
 ## A release
 1. Raise `VersionID` in `modules/begin.ahk`, write the Mark at the top of `CHANGES.md`, `git add` new files.
-2. `tools/test/run.sh`: everything at once, about 3 minutes. One part: `run.sh code|pages|start|play|snail|green|crab|quests`. Look at the pictures in `/tmp/mk39-test/results/pages`.
+2. `tools/test/run.sh`: everything at once, about 3 minutes. One part: `run.sh code|pages|start|play|snail|green|crab|quests|stack`. Look at the pictures in `/tmp/mk39-test/results/pages`.
 3. Merge, then on the merged source `python3 tools/build/release.py`: makes `Diablo Macro.exe` and `Mk.39 Macro.zip` in `/tmp/mk39-release`. It stops for a token, webhook, private server link or key, for files git doesn't know, and when version, Mark and CHANGES.md differ.
 4. On D's PC: the exe goes over `Diablo Macro.exe` in every folder of the vault note `Macro folders to update.md`, the zip over `Mk.39 Macro.zip`. Never write in an `app\` folder: the exe updates that itself and keeps settings, patterns and paths. Then the vault notes.
 
@@ -29,6 +29,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 | pages | every page opens and isn't empty; pictures to look at |
 | start | the exe in an empty folder; over an older install (settings, own pattern and way kept, old files gone) |
 | quests | the quest log of a pretend game (`questgame.ahk`): one click to open and one to shut, also in a slow game and with white behind the tabs; finished quests handed in, Honey Bee's not |
+| stack | Sticker Stack: finds an ordinary sticker, or a ticked hive skin, by its badge anywhere in the list, never an unknown kind; tickets; no answer from the game |
 | play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering, no errors |
 | snail | Stump Snail: the AI fetches pretend tokens and stays off the rim, though it really walks further than it believes; it tells its place by the drawn door behind the field; a whole fight before a pretend game with a health bar |
 | green | green dots that land after 4 seconds, and tokens, fall in a pretend field: the AI has to stand in enough of them |

@@ -45,12 +45,12 @@ dm_StickerStack() {
 }
 dm_StackSticker() {
 	global
-	local view, spot, time, given := "", kind, left, top, asked := 0, picture
+	local view, spot, time, given := "", kind, left, top, asked := 0, open
 	dm_PressE()
 	Sleep 500
 	dm_GamePlace()
 	left := windowX + windowWidth // 2 - 275, top := windowY + 4 * windowHeight // 10
-	view := Gdip_BitmapFromScreen(left "|" top "|550|220")
+	view := Gdip_BitmapFromScreen(left "|" top "|550|220"), open := dm_StackOpen(view)
 	if (time := StackTime(view)) {
 		dm_setStatus("Detected", "Stack Boost Time: " hmsFromSeconds(time))
 		if !StickerStackMode
@@ -59,24 +59,24 @@ dm_StackSticker() {
 		dm_setStatus("Warning", "Stack Boost time not readable, using " hmsFromSeconds(StickerStackTimer))
 		try DirCreate("settings\diagnostics"), Gdip_SaveBitmapToFile(view, "settings\diagnostics\sticker_stack.png")
 	}
+	Gdip_DisposeImage(view)
+	if (!open && !time) {
+		dm_setStatus("Failed", "Sticker Stack: its window didn't open")
+		return
+	}
 	if InStr(StickerStackItem, "Sticker")
-		for kind in [["stickernormal", "Sticker", 1], ["stickernormalalt", "Sticker", 1], ["stickerhive", "Hive Skin", StickerStackHive], ["stickercub", "Cub Skin", StickerStackCub], ["stickervoucher", "Voucher", StickerStackVoucher]]
-			if (kind[3] = 1 && dm_Seen(view, bitmaps[kind[1]], &spot, , , 275, , 25) = 1) {
-				given := kind[2], spot := StrSplit(spot, ",")
+		for kind in [["stickernormal", "Sticker", 1], ["stickerhive", "Hive Skin", StickerStackHive], ["stickercub", "Cub Skin", StickerStackCub], ["stickervoucher", "Voucher", StickerStackVoucher]]
+			if (kind[3] = 1 && GamePictures.Known(kind[1]) && (spot := dm_StackFind(bitmaps[kind[1]], left, top))) {
+				given := kind[2]
 				break
 			}
-	Gdip_DisposeImage(view)
 	if (given != "") {
-		MouseMove left + spot[1] + 26, top + spot[2] - 10
+		MouseMove left + spot[1] + 24, top + spot[2] - 10
 		if !StickerStackMode
 			StickerStackTimer += 10
 	} else if InStr(StickerStackItem, "Tickets") {
 		given := "Tickets"
 		MouseMove windowX + windowWidth // 2 + 105, top - 78
-	} else if !GamePictures.Known("stickernormal") {
-		dm_setStatus("Failed", "Sticker Stack: the macro has no pictures of stickers yet")
-		dm_PressE()
-		return
 	} else {
 		dm_StackOff("No Stickers left to stack!")
 		return
@@ -96,12 +96,57 @@ dm_StackSticker() {
 		} else if asked
 			break
 	}
+	if (!asked && given != "Tickets") {
+		if !StickerStackMode
+			StickerStackTimer -= 10
+		dm_setStatus("Failed", "Sticker Stack: the game didn't ask about the " given)
+		dm_PressE()
+		return
+	}
 	if !asked {
 		dm_StackOff("No Tickets left to use!")
 		return
 	}
 	Sleep 2000
 	dm_setStatus("Collected", "Sticker Stack")
+}
+; every sticker has a small white badge at its lower left that tells its kind. Looks for one through the whole list, from the top
+dm_StackFind(badge, left, top) {
+	local view, spot, seen, look, last := ""
+	MouseMove left + 262, top + 120
+	Sleep 100
+	Loop 3 {
+		Send "{WheelUp 15}"
+		Sleep 100
+	}
+	Loop 60 {
+		Sleep 300
+		view := Gdip_BitmapFromScreen(left "|" top "|550|220")
+		seen := dm_StackOpen(view) && dm_Seen(view, badge, &spot, , 30, 265, , 25) = 1, look := seen ? "" : dm_StackLooks(view)
+		Gdip_DisposeImage(view)
+		if seen
+			return StrSplit(spot, ",")
+		if (look = last)
+			return 0
+		last := look
+		Send "{WheelDown}"
+	}
+	return 0
+}
+dm_StackLooks(view) {
+	local look := "", at := 0
+	Loop 1200
+		at := A_Index - 1, look .= Chr(32 + (Gdip_GetPixel(view, 12 + Mod(at, 40) * 6, 20 + at // 40 * 6) >> 10 & 63))
+	return look
+}
+dm_StackOpen(view) {
+	local y, color
+	for y in [20, 120, 200] {
+		color := Gdip_GetPixel(view, 8, y)
+		if (Abs((color >> 16 & 255) - 34) > 12 || Abs((color >> 8 & 255) - 87) > 12 || Abs((color & 255) - 168) > 12)
+			return 0
+	}
+	return 1
 }
 dm_StackOff(why) {
 	global StickerStackCheck
