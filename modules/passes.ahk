@@ -32,7 +32,7 @@ dm_RoboPass() {
 	if !dm_ClaimStart("RoboPass")
 		return
 	Loop 2 {
-		dm_updateAction("Collect"), dm_Reset(), dm_VisitNote("Robo Pass", A_Index), dm_gotoCollect("robopass")
+		dm_Reset(), dm_VisitNote("Robo Pass", A_Index), dm_gotoCollect("robopass")
 		state := dm_TakePass("RoboPass", &RoboPassNum)
 	} until (state != "")
 	if (RoboPassNum >= 10 && (state = "claimed" || state = "full"))
@@ -45,7 +45,7 @@ dm_Ant() {
 	if !(free || (QuestAnt && (AntPassNum > 0 || AntPassBuyCheck)))
 		return
 	Loop 2 {
-		dm_updateAction("Collect"), dm_Reset(1, fight ? 20000 : 2000)
+		dm_Reset(1, fight ? 20000 : 2000)
 		dm_VisitNote(QuestAnt ? "Ant Challenge" : "Ant " AntPassAction, A_Index), dm_gotoCollect("antpass")
 		state := dm_TakePass("AntPass", &AntPassNum)
 	} until (state != "")

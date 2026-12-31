@@ -1,4 +1,5 @@
-﻿class dm_Ai
+﻿#Include "%A_LineFile%\..\KeepNewest.ahk"
+class dm_Ai
 {
 	static x := 0, y := 0, at := 0, speed := 0, keys := "", spots := [], bad := [], took := 0, seen := 0, saved := 0, busy := 0, last := 0, pBM := 0, ref := 0, offX := 0, offY := 0, sure := 0, odd := 0, inX := 0, inY := 0, red := [], bubbles := 0, popped := 0
 	static Hold(keys)
@@ -179,19 +180,9 @@
 		if (AiSave && A_TickCount - last.Get(group, -999999) >= every)
 		{
 			last[group] := A_TickCount, folder := "settings\diagnostics\ai\" group
-			try DirCreate(folder), Gdip_SaveBitmapToFile(this.pBM, folder "\" FormatTime(, "MMdd-HHmmss") "-" Mod(A_TickCount, 1000) ".jpg", 85), (Mod(++this.saved, 10) = 1) && this.KeepNewest(folder "\*.jpg", keep)
+			try DirCreate(folder), Gdip_SaveBitmapToFile(this.pBM, folder "\" FormatTime(, "MMdd-HHmmss") "-" Mod(A_TickCount, 1000) ".jpg", 85), (Mod(++this.saved, 10) = 1) && dm_KeepNewest(folder "\*.jpg", keep)
 		}
 		Gdip_DisposeImage(this.pBM), this.pBM := 0
-	}
-	static KeepNewest(pattern, keep)
-	{
-		files := "", count := 0
-		Loop Files pattern
-			files .= A_LoopFileTimeModified "|" A_LoopFileFullPath "`n", count++
-		if (count > keep)
-			Loop Parse Sort(RTrim(files, "`n"), "R"), "`n"
-				if (A_Index > keep)
-					try FileDelete StrSplit(A_LoopField, "|")[2]
 	}
 	static Inside(x, y, more := 1)
 	{

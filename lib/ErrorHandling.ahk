@@ -52,16 +52,3 @@ dm_AppendFile(path, text, max := 500000)
 		FileAppend text, path, "UTF-8"
 	}
 }
-dm_KeepNewest(pattern, keep)
-{
-	try
-	{
-		files := "", count := 0
-		Loop Files pattern
-			files .= A_LoopFileTimeModified "|" A_LoopFileFullPath "`n", count++
-		if (count > keep)
-			Loop Parse Sort(RTrim(files, "`n"), "R"), "`n"
-				if (A_Index > keep)
-					try FileDelete StrSplit(A_LoopField, "|")[2]
-	}
-}

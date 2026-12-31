@@ -15,15 +15,17 @@
 		"GummyBeacon", {way: "gummybeacon", still: 500},
 		"RBPDelevel", {way: "rbpdelevel", still: 500})
 	static Go(name, early := 0) {
+		global TripFrom
 		it := this.List[name]
 		if ((it.HasOwnProp("when") && !(it.when)()) || !dm_ClaimStart(name, early))
 			return 0
 		claimed := 0
 		Loop 2 {
-			dm_updateAction("Collect")
-			it.HasOwnProp("near") ? dm_TripReset(it.way) : dm_Reset()
+			near := it.HasOwnProp("near") && TripFrom && Machines.Places.Has(TripFrom "-" it.way) ? TripFrom "-" : "", TripFrom := ""
+			if !near
+				dm_Reset()
 			dm_VisitNote(dm_Claims()[name][1], A_Index)
-			dm_gotoCollect(it.HasOwnProp("near") ? dm_TripPath(it.way) : it.way)
+			dm_gotoCollect(near it.way)
 			Loop (early ? 30 : 0)
 				if dm_OnCooldown(0, 1)
 					Sleep 1000

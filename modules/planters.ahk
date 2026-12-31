@@ -388,7 +388,7 @@ dm_PlacePlanter(name, field, slot, there := 0) {
 dm_PlaceHere(name, field, slot, there) {
 	global
 	local found, asked := 0, picture, meaning, result := "placed"
-	dm_updateAction("Planters"), dm_setShiftLock(0)
+	dm_setShiftLock(0)
 	if !there {
 		dm_Reset(1, 0), dm_OpenMenu("itemmenu")
 		dm_setStatus("Traveling", name " (" field ")")
@@ -444,7 +444,7 @@ dm_FetchPlanter(i) {
 	global
 	local name := PlanterName%i%, field := PlanterField%i%, cycles := PlanterMode = 1, loot := cycles ? MGatherPlanterLoot : GatherPlanterLoot
 		, hold := cycles && MPuffModeA = 1 && MPuffMode%i% = 1 && !PlanterHarvestNow%i%, grown := cycles ? PlanterHarvestFull%i% == "Full" : HarvestFullGrown = 1
-	dm_updateAction("Planters"), dm_setShiftLock(0)
+	dm_setShiftLock(0)
 	dm_Reset(1, 0)
 	dm_setStatus("Traveling", name " (" field ")")
 	dm_gotoPlanter(field)

@@ -255,7 +255,7 @@ dm_toAnyBooster() {
 	if (nowUnix() - Max(LastBlueBoost, LastRedBoost, LastMountainBoost, coconut ? LastCoconutDis : 1) <= FieldBoosterMins * 60)
 		return
 	if (coconut && dm_ClaimReady("CoconutDis")) {
-		dm_updateAction("Booster"), dm_toBooster("coconut")
+		dm_toBooster("coconut")
 		return
 	}
 	Add(name) {
@@ -280,7 +280,7 @@ dm_toAnyBooster() {
 		name := list[Mod(at + A_Index - 1, list.Length) + 1]
 		if dm_ClaimReady(name "Boost") {
 			before := name
-			dm_updateAction("Booster"), dm_toBooster(StrLower(name))
+			dm_toBooster(StrLower(name))
 			return
 		}
 	}

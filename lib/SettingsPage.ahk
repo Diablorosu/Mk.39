@@ -11,11 +11,9 @@ class SettingsPage {
 		page.Label("See-through, %", 12, 68, 130), page.Scale("GuiTransparency", this.Steps(14, 5), 150, 68, 66, (*) => this.Look())
 		page.Check("AlwaysOnTop", "Always on top", 12, 94, 200, (*) => this.Look())
 		page.Card("Hive", 0, 136, 276, 126)
-		page.Label("Slot, 6 to 1 from the left", 12, 34, 178), page.Count("HiveSlot", 1, 6, 194, 34, 54)
-		page.Label("Bees", 12, 64, 60), page.Digits("HiveBees", 2, 194, 62, 38, , , 50)
-		page.Help("HiveBeesHelp", "Bees", "How many bees are in your hive. It needn't be exact.`n`nThe macro uses it to know where you can go (the area for 35 bees, the Red Cannon) and how long to wait at the hive: with a lower number it waits longer after converting and before a fight.`n`nIf the bees aren't ready in time, put a lower number here, but at least 35 to keep the whole map open.", 246, 62)
-		page.Label("Claim", 12, 94, 50), page.Turn("ClaimMethod", ["Detect", "To Slot"], 80, 94, 160, (way) => this.ClaimChosen(way))
-		page.Help("ClaimMethodHelp", "Claiming a hive", "To Slot: walks straight to your slot. The surest way, and the best one in a private server.`n`nDetect: looks for the red arrows above free hives. Quicker in a public server, but a large tool such as the Tide Popper can hide the arrows.", 246, 92)
+		page.Label("Slot, 6 to 1 from the left", 12, 42, 178), page.Count("HiveSlot", 1, 6, 194, 42, 54)
+		page.Label("Bees", 12, 82, 60), page.Digits("HiveBees", 2, 194, 80, 38, , , 50)
+		page.Help("HiveBeesHelp", "Bees", "How many bees are in your hive. It needn't be exact.`n`nThe macro uses it to know where you can go (the area for 35 bees, the Red Cannon) and how long to wait at the hive: with a lower number it waits longer after converting and before a fight.`n`nIf the bees aren't ready in time, put a lower number here, but at least 35 to keep the whole map open.", 246, 80)
 		page.Card("Start over", 0, 272, 276, 100)
 		page.Button("ResetFields", "Settings of a field", 12, 34, 252, 26, () => ResetWindow.Open(window), () => Form.Value("AdvancedGather"))
 		page.Idle(page.Button("ResetAll", "All settings", 12, 66, 252, 26, () => this.ResetAll()))
@@ -56,8 +54,6 @@ class SettingsPage {
 		page.Button("ExportButton", "Save these settings", 12, 72, 252, 28, () => macro.Export())
 		for box in [hour, minute]
 			box.OnEvent("LoseFocus", TwoDigits), TwoDigits(box)
-		if (Form.Value("ClaimMethod") = "ToSlot")
-			page.Set("ClaimMethod", "To Slot")
 		this.ShowRoblox(), page.Refresh()
 		TwoDigits(box, *) => (box.Value != "") ? box.Value := Format("{:02}", box.Value) : 0
 	}
@@ -77,10 +73,6 @@ class SettingsPage {
 		this.roblox.Text := found.name, this.roblox.UiInk := found.works ? "Link" : "Red", this.roblox.Redraw()
 	}
 	Sure(question, title) => MsgBox(question, title, 0x1034 " T60 Owner" this.window.Hwnd) = "Yes"
-	ClaimChosen(way) {
-		if (way = "Detect" && !this.Sure("The red arrows above free hives can be hidden, for example by a large tool. The macro then goes to a wrong hive.`n`nUse Detect?", "Claiming a hive"))
-			this.form.Set("ClaimMethod", "To Slot")
-	}
 	JoinChosen(way) {
 		if (way = "Browser" && !this.Sure("Joining by the browser fails more often. If Deeplink gives trouble, it is better to solve that.`n`nUse the browser?", "Joining"))
 			this.form.Set("ReconnectMethod", "Deeplink")

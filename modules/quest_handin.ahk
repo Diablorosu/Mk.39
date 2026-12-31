@@ -21,13 +21,6 @@ dm_QuestFinished(quest) {
 	return 0
 }
 dm_HandInKey(quest) => quest.beesmas "|" (quest.letters || dm_Letters(quest.steps[1].text))
-dm_ReadyFrom(giver) {
-	if IsObject(QuestLog)
-		for quest in QuestLog
-			if (dm_QuestFinished(quest) && dm_HandInTo(quest) = giver)
-				return 1
-	return 0
-}
 dm_CountQuest() {
 	global TotalQuestsComplete, SessionQuestsComplete
 	TotalQuestsComplete++, SessionQuestsComplete++, PostSubmacroMessage("StatMonitor", 0x5555, 5, 1)
@@ -47,7 +40,7 @@ dm_HandInFinished() {
 		for quest in QuestLog
 			if (dm_QuestFinished(quest) && dm_HandInTo(quest) = giver)
 				before[dm_HandInKey(quest)] := quest
-		dm_updateAction("Quest"), dm_VisitGiver(giver), dm_LogScan(), works := []
+		dm_VisitGiver(giver), dm_LogScan(), works := []
 		if !QuestLog.Length { ; nothing could be read: neither handed in nor missed
 			for key in before
 				dm_Until("HandIn", key, 600)

@@ -18,14 +18,7 @@
 			break
 		step := StrSplit(line, "|", " `t"), start := A_TickCount
 		if (step[1] = "loop")
-		{
-			try FileDelete plan
-			try FileDelete sets
-			PutBack()
-			global HiveConfirmed := 0
-			dm_setStatus("End", "Feature test")
-			return
-		}
+			break
 		if (step[1] = "wait")
 		{
 			dm_setStatus("Waiting", "for the next test")
@@ -229,4 +222,3 @@ dm_Global(name, value?) {
 		%name% := value
 	return %name%
 }
-dm_PhotographItems() => ItemList.Photograph()

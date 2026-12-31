@@ -1,7 +1,8 @@
+#Include "%A_LineFile%\..\MachineCode.ahk"
 class dm_Text
 {
 	static Needles := Map(), items := Map(), Last := 0
-	static Best(pHay, bitmaps, names, x1, y1, x2, y2, limit, &foundX := 0, &foundY := 0)
+	static Best(pHay, bitmaps, names, x1, y1, x2, y2, limit)
 	{
 		best := "", Gdip_GetImageDimensions(pHay, &w, &h)
 		if Gdip_LockBits(pHay, 0, 0, w, h, &stride, &scan, &data, 1)
@@ -14,7 +15,7 @@ class dm_Text
 			if Gdip_LockBits(p, 0, 0, nw, nh, &ns, &nscan, &ndata, 1)
 				continue
 			if this.Find({scan: scan, stride: stride, w: w, h: h}, {scan: nscan, stride: ns, w: nw, h: nh}, &x, &y, x1, y1, x2, y2, limit)
-				best := name, limit := this.Last, foundX := x, foundY := y
+				best := name, limit := this.Last
 			Gdip_UnlockBits(p, &ndata)
 		}
 		Gdip_UnlockBits(pHay, &data)
@@ -70,10 +71,6 @@ class dm_Text
 			. "JNwAAAAAAAAQhcDHhCTgAAAAAAAAEA+fwMeEJNgAAAAAAAAAicLHhCTUAAAAAAAAAMeEJNAAAAAAAAAAOXwkbA+NoAQAAITAD4SYBAAAi0QkbIlMJBC/AAAAEItMJGiLXCRwiYQkqAAAAI22AAAAAIuEJKgAAACJjCSIAAAAMfbHhCS0AAAAAAAAEAHIiZwkhAAAAImEJJgAAADrMo12AIuEJLQAAACJvLTkAAAAi7QkuAAAADn4D074ibwktAAAAIuEJLgAAACLvITIAAAAhfZ0FYuEtMQAAAA5xw9P+IP+Bg+EWAEAAI1GAYmEJKwAAACJhCS4AAAAi4S0zAAAADnHD0/4i4QksAAAADnHfZCLhCSoAAAAi4wkkAAAAGYP78mJtCSkAAAAibwkoAAAAIu8JJQAAACNHAGLjCSMAAAAAcGLhCSYAAAAjRQwi7QknAAAADHALo20JgAAAABmkPMPbwLzD28xg8ABAfHzD287AfoB82YP28ZmD/bHZg/+wfMPb8g5hCS8AAAAf9JmD37CZg9z2AiLvCSgAAAAi5wktAAAAGYPfsCLtCSkAAAAAdAB+DnDiYS05AAAAIu0JKwAAAAPTsOJhCS0AAAAg/4HD4Xq/v//i4wkiAAAAIucJIQAAACNdgAxwI22AAAAAIuUhOQAAACJlITIAAAAg8ABg/gHdeqDhCSoAAAAEIu0JLQAAACLvCSoAAAAObQksAAAAA+fwInCOft+Z4TAdGOLvCTIAAAA6TT+//+NdCYAi4QksAAAADnHfC2LhCS0AAAAibwk/AAAAIuMJIgAAACLnCSEAAAAOfgPTviJvCS0AAAA6XD////HhCS4AAAABwAAAMeEJKwAAAAHAAAA6X3+//+LTCQQgHwkCwB0CITSD4WMAAAAi5wktAAAADmcJLAAAAAPjln8//+LfQiJnCSwAAAAx0QkDAEAAACLRwgByIlHMItEJEQDRwyJRzTpMPz//2YPZMJmD9fQ99KJ0CX//wAAD4QW/P//g+IBD4Xa/P//Lo10JgDR+IPBAagBdPeLRCRQi1wkYAHIAdiJRCRo6bf8//+LjCS4AAAA6eH7//+LRQiLfCRwx4QkpAAAAAAAAADHhCSoAAAAAAAAAItYBIuEJJAAAACJTCQQx4QkrAAAAAAAAACNNDiLRQjHhCS4AAAAAAAAAImcJIQAAACJx4tQ"
 			. "CItEJEQDRwwPr8MByjHbjQSQAweLVCRAMf+JhCSgAAAAi0QkaI1EEAGJRCRoi0QkbItMJHA5yH18KciLlCSgAAAAi0wkSImcJIgAAAAB8ImEJJgAAACNVBH4i4QkpAAAAItMJGgBwYuEJJgAAACNtgAAAACAOBl3KIA5P3cjD7Yag4QkqAAAAAEB3w+2WgEBnCS4AAAAD7ZaAgGcJKwAAACDwAGDwgSDwQE5xnXGi5wkiAAAAIuEJJwAAACLjCSEAAAAg8MBAYwkoAAAAIuMJJQAAAABxgGMJKQAAAA5nCS8AAAAD49D////i5wkqAAAAItMJBCD+wcPjpH6//+J+Jn3+w+2lCSAAAAAKdCJwvfaD0nCg/gtD49y+v//i4QkuAAAAIt8JHiZ9/sp+InC99oPScKD+C0Pj1L6//+LhCSsAAAAmff7i1wkfCnYicL32g9JwoP4LQ+Oxf3//+kt+v//x4QktAAAAAAAAADpof3//4mMJLQAAAC4AQAAAOkB9///D7ZUJEiLdCRQi7wkhAAAAItEJGCLXCRM6fnx//+QkJCQkJCQkJCQkJA="
 			)
-		DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", &size := 0, "Ptr", 0, "Ptr", 0)
-		p := DllCall("VirtualAlloc", "Ptr", 0, "UPtr", size, "UInt", 0x3000, "UInt", 0x04, "Ptr")
-		DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", p, "UInt*", &size, "Ptr", 0, "Ptr", 0)
-		DllCall("VirtualProtect", "Ptr", p, "UPtr", size, "UInt", 0x20, "UInt*", &old := 0)
-		return p
+		return dm_MachineCode(code)
 	}
 }

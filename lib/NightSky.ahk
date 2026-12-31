@@ -1,5 +1,4 @@
 ﻿class NightSky {
-	static field := [17, 71, 29], lawn := [24, 72, 32], near := 6
 	static Share(shot) {
 		top := shot.height // 2, bottom := shot.height - 90, seen := onField := onLawn := onSnow := 0
 		y := top

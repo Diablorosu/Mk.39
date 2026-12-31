@@ -617,7 +617,13 @@ TestQuests() {
 	Round("read at the end of a trip, so not at the hive", "", 0)
 	IniWrite 1, "settings\dm_config.ini", "Quests", "BrownQuestCheck"
 	LastBrownQuest := nowUnix(), Round("Brown started less than an hour ago", "", 0)
-	TestSay(dm_ReadyFrom("Honey") && dm_ReadyFrom("Brown"), "quests: Honey Bee's stays, Brown's waits")
+	TestSay(ReadyFrom("Honey") && ReadyFrom("Brown"), "quests: Honey Bee's stays, Brown's waits")
+	ReadyFrom(giver) {
+		for quest in QuestLog
+			if (dm_QuestFinished(quest) && dm_HandInTo(quest) = giver)
+				return 1
+		return 0
+	}
 }
 ; the Sticker Stack against stackgame.ahk
 TestStack() {

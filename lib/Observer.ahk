@@ -26,23 +26,23 @@
 		if this.eyes.Sees("guiding star") {
 			this.star.missed := 0
 			if (++this.star.seen >= 3 && !this.star.on && this.doing = 1) ; Inspire looks like it for a moment when it runs out
-				this.star.on := true, this.star.since := now, this.tell.Event("guiding star", 1), this.tell.Line("Detected: Guiding Star Active")
+				this.star.on := true, this.star.since := now, this.tell.Line("Detected: Guiding Star Active")
 		} else {
 			this.star.seen := 0
 			if (this.star.on && now - this.star.since > 5 && ++this.star.missed >= 5)
-				this.star.on := false, this.star.missed := 0, this.tell.Event("guiding star", 0)
+				this.star.on := false, this.star.missed := 0
 		}
 	}
 	pop := {owned: false, works: false}
 	PopStar(now) {
 		counts := this.eyes.Sees("pop star")
 		if (counts && !this.pop.owned)
-			this.pop.owned := true, this.tell.Event("pop star ready", 1)
+			this.pop.owned := true
 		if !this.pop.owned
 			return
 		works := !counts && (this.pop.works || this.doing = 1)
 		if (works != this.pop.works)
-			this.pop.works := works, this.tell.Event("pop star", works), this.tell.Report("pop star", works)
+			this.pop.works := works, this.tell.Report("pop star", works)
 	}
 	shownNight := 0
 	Night_(now) {

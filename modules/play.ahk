@@ -6,7 +6,7 @@
 	guard.done := 1
 }
 dm_StartMacro() {
-	global priorityList, MacroState, MacroStartTime, PausedRuntime, CurrentField, BugDeathCheckLockout, RecentFBoost, QuestGatherField
+	global priorityList, MacroState, MacroStartTime, CurrentField, BugDeathCheckLockout, RecentFBoost, QuestGatherField
 	global AFBrollingDice, AFBuseGlitter, AFBuseBooster, GatherFieldBoosted, GatherFieldBoostedStart, ConvertGatherFlag
 	global QuestLadybugs, QuestRhinoBeetles, QuestSpider, QuestMantis, QuestScorpions, QuestWerewolf, BuckoRhinoBeetles, BuckoMantis
 	global RileyLadybugs, RileyScorpions, RileyAll
@@ -30,7 +30,7 @@ dm_StartMacro() {
 	MouseMove windowX + 350, windowY + offset + 100
 	try OrderWindow.Close()
 	dm_MacroState(2)
-	MacroStartTime := nowUnix(), PausedRuntime := 0
+	MacroStartTime := nowUnix()
 	dm_ResetSessionStats()
 	RecentFBoost := QuestGatherField := "None", GatherFieldBoostedStart := nowUnix() - 3600
 	BugDeathCheckLockout := AFBrollingDice := AFBuseGlitter := AFBuseBooster := GatherFieldBoosted := ConvertGatherFlag := 0
@@ -105,7 +105,7 @@ dm_MacroState(now) {
 		Signals.Post(script, Signals.setting, Signals.settings["MacroState"], now)
 }
 dm_CountTime() {
-	global MacroStartTime, GatherStartTime, ConvertStartTime, PausedRuntime
+	global MacroStartTime, GatherStartTime, ConvertStartTime
 	now := nowUnix(), passed := now - MacroStartTime
 	for what, spent in Map("Runtime", passed, "GatherTime", GatherStartTime ? now - GatherStartTime : 0, "ConvertTime", ConvertStartTime ? now - ConvertStartTime : 0)
 		dm_KeepSetting("Total" what, Total%what% + spent), dm_KeepSetting("Session" what, Session%what% + spent)
@@ -144,7 +144,7 @@ class HeldKeys {
 	}
 }
 dm_Pause(*) {
-	global youDied, PauseState, PauseObjective, MacroStartTime, GatherStartTime, PausedRuntime
+	global youDied, PauseState, PauseObjective, MacroStartTime, GatherStartTime
 	if (state = "Startup" || !MacroState)
 		return
 	if (MacroState = 1 && !A_IsPaused)
@@ -161,7 +161,7 @@ dm_Pause(*) {
 			WinActivate "ahk_id " Desk.main.window.Hwnd
 		HeldKeys.Release()
 		dm_MacroState(1), PauseState := state, PauseObjective := objective
-		PausedRuntime += dm_CountTime()
+		dm_CountTime()
 		dm_setStatus("Paused", "Press " PauseHotkey " to Continue")
 		Desk.Playing(0, 1)
 	}

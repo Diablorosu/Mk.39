@@ -1,4 +1,5 @@
-﻿FindPicture(big, small, &x := 0, &y := 0, options := {}) {
+﻿#Include "%A_LineFile%\..\MachineCode.ahk"
+FindPicture(big, small, &x := 0, &y := 0, options := {}) {
 	static orders := Map("top left", 1, "bottom left", 2, "bottom right", 3, "top right", 4, "left top", 5, "left bottom", 6, "right bottom", 7, "right top", 8)
 	near := options.HasOwnProp("near") ? options.near : 0
 	order := orders[options.HasOwnProp("order") ? options.order : "top left"]
@@ -78,9 +79,5 @@ PictureEngine() {
 		KcY58nxRKdg5wnxLifgPttyLRCQYid4PtsQpxjnyfDcp2DnCfDGJ+MHoEA+28ItEJBiJ88HoEA+2wCnDOdp8FynwOcJ8EbgBAAAA0+AJhCSgAAAAjXYAg8EBOYwk0AAAAA+PEv///4u8JNAAAACLlCSAAAAAi3Uo6dj4//8xyekY+///i3QkEPMPb/qJ0PMPb9CLvCTAAAAAi1QkIPMPb8eJdCQM
 		Zg9uXCRkibwk0AAAAOk59f//Mcnpcf3//4uEJNAAAACLTCQ4AciJRCQ8i0UIi0wkPIkIi0UMi0wkDIkIjWX0McBbXl9dw5CQkJCQkJCQkJCQkA==
 	)"
-	DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", 0, "UInt*", &size := 0, "Ptr", 0, "Ptr", 0)
-	place := DllCall("VirtualAlloc", "Ptr", 0, "UPtr", size, "UInt", 0x3000, "UInt", 0x04, "Ptr")
-	DllCall("crypt32\CryptStringToBinary", "Str", code, "UInt", 0, "UInt", 1, "Ptr", place, "UInt*", &size, "Ptr", 0, "Ptr", 0)
-	DllCall("VirtualProtect", "Ptr", place, "UPtr", size, "UInt", 0x20, "UInt*", &was := 0)
-	return start := place
+	return start := dm_MachineCode(code)
 }

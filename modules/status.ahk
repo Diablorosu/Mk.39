@@ -24,11 +24,6 @@
 			unsent.RemoveAt(1)
 	sending := -5000
 }
-dm_updateAction(action) {
-	global CurrentAction, PreviousAction
-	if (CurrentAction != action)
-		PreviousAction := CurrentAction, CurrentAction := action
-}
 dm_setStats() {
 	now := nowUnix(), running := {}
 	if (MacroState = 2)

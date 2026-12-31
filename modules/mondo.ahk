@@ -2,7 +2,6 @@
 	if (dm_NightInterrupt() || !dm_MondoInterrupt())
 		return
 	if !dm_Buff("mondo") {
-		dm_updateAction("Mondo")
 		while (A_Index = 1 || FormatTime(A_NowUTC, "m") < 15) {
 			dm_Reset(0, 2000, 0)
 			dm_setStatus("Traveling", "Mondo (" MondoAction ")")
@@ -44,24 +43,6 @@ dm_MondoBuff() {
 			break
 		Sleep 1000
 	}
-	return 0
-}
-dm_MondoTag() {
-	dm_WalkAll(Legs("l9 b9 l4.5 f16"), 40)
-	Loop 25 {
-		if youDied
-			break
-		Sleep 1000
-	}
-	return 0
-}
-dm_MondoGuid() {
-	global PMondoGuidComplete
-	if (!PMondoGuid || PMondoGuidComplete)
-		return 0
-	PMondoGuidComplete := 1
-	while (nowUnix() - LastGuid <= 210 && FormatTime(A_NowUTC, "m") < 15 && !youDied && !dm_MondoGone())
-		Sleep 1000
 	return 0
 }
 dm_MondoKill() {

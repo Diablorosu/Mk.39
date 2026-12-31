@@ -17,16 +17,7 @@ dm_MondoInterrupt() {
 	if (MondoBuffCheck != 1)
 		return 0
 	minute := Integer(FormatTime(A_NowUTC, "m")), rested := nowUnix() - LastMondoBuff > 960
-	if (MondoAction = "Kill")
-		return minute < 14 && rested
-	if dm_GatherBoostInterrupt()
-		return 0
-	switch MondoAction {
-		case "Buff": return minute < 14 && rested
-		case "Guid": return minute < 12 && PMondoGuid && nowUnix() - LastGuid < 60
-		case "Tag": return minute <= 8 && PMondoGuid && rested
-	}
-	return 0
+	return minute < 14 && rested && (MondoAction = "Kill" || !dm_GatherBoostInterrupt())
 }
 dm_BeesmasInterrupt() {
 	if (beesmasActive != 1 || BeesmasGatherInterruptCheck != 1)

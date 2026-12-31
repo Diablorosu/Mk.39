@@ -35,11 +35,6 @@ dm_ConvertStop(since, &still) {
 	}
 	if DisconnectCheck()
 		return 1
-	boosted := nowUnix() - GatherFieldBoostedStart
-	if (PFieldBoosted && boosted > 780 && boosted < 900 && nowUnix() - LastGlitter > 900 && GlitterKey != "none") {
-		dm_setStatus("Interrupted", "Field Boosted")
-		return 1
-	}
 	still := (dm_activeHoney() = 0) ? still + 1 : 0
 	if (still > 30 && nowUnix() - since > 60) {
 		dm_setStatus("Interrupted", "Inactive Honey"), GameFrozenCounter++
@@ -82,7 +77,7 @@ dm_EmptyBalloon() {
 	while (nowUnix() - since < 600) {
 		if dm_ConvertStop(since, &still)
 			return
-		if (!still && EnzymesKey != "none" && nowUnix() - LastEnzymes > 600 && (!PFieldBoosted || GatherFieldBoosted)) {
+		if (!still && EnzymesKey != "none" && nowUnix() - LastEnzymes > 600) {
 			Send "{" EnzymesKey "}"
 			dm_Used("LastEnzymes")
 		}

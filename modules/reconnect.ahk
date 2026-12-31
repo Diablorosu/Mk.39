@@ -42,7 +42,6 @@ DisconnectCheck(testing := 0) {
 	Click "Up"
 	dm_endWalk()
 	began := nowUnix()
-	dm_updateAction("Reconnect")
 	if ReconnectDelay {
 		dm_setStatus("Waiting", ReconnectDelay " seconds before Reconnect")
 		seconds := ReconnectDelay, ReconnectDelay := 0

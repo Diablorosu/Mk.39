@@ -13,7 +13,6 @@
 			here := 0
 			continue
 		}
-		dm_updateAction("Bugrun")
 		if !BugRun.Visit(stop, here)
 			return
 		here := 0
@@ -28,7 +27,7 @@
 		if dm_NightInterrupt()
 			return
 		if Bosses.Due(name)
-			dm_updateAction("Bugrun"), Bosses.Fight(name)
+			Bosses.Fight(name)
 	}
 }
 dm_RespawnShare() => 1 - (MonsterRespawnTime ? MonsterRespawnTime : 0) * 0.01
