@@ -1,5 +1,11 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXX.VI (1.30.6):**
+  - Coconut Crab: a flower's green bar is no longer taken for the crab's health bar, which made the AI misjudge where the crab stood, most of all at night.
+  - Coconut Crab: the AI keeps out of the front right corner, where a block hides the field and it got stuck.
+  - Coconut Crab: it keeps a little further from red spots and leaves them earlier. Two coconuts hit it at the rim.
+  - Coconut Crab: when the cannon drops the character somewhere else, such as at the petal shop, the macro resets after a few seconds instead of walking about there.
+  - Coconut Crab: trained again to care more about staying alive than about tokens. Winning takes about 5 minutes in the field.
 - **Mark XXX.V (1.30.5):**
   - Coconut Crab: the AI keeps out of the crab's reach. The first real fights showed that coming within about 9 tiles of its wall near it costs 72% of the health at once, a coconut 60% and a claw 16%; the AI was trained again with that, and leaves tokens that lie in the crab's reach.
   - Coconut Crab: a death is always noticed, by the empty health bar.

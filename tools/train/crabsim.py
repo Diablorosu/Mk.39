@@ -39,7 +39,7 @@ class Fight:
     def u(self, a, b, *size): return a + (b - a)*torch.rand(self.n, *size, generator=self.g)
     def draw(self, m):
         new = dict(X=self.u(14.5, 15.5), Y=self.u(10, 11), gap=self.u(-.5, 1.5), body=self.u(6.5, 9), line=self.u(-.3, 1.2), spare=self.u(3, 8), cspeed=self.u(7, 12), pause=self.u(1.5, 2.2), every=self.u(.21, .28), half=self.u(1.8, 2.8), slant=self.u(.5, 1.2),
-            other=(self.u(0, 1) < .25).float(), chase=(self.u(0, 1) < .25)*self.u(0, 5), jump=self.u(1, 1.12), fall=self.u(2, 2.3), big=self.u(4.8, 5.4), first=self.u(1.9, 2.9), rest=self.u(1.5, 2.6), speed=self.u(5.5, 12),
+            other=(self.u(0, 1) < .25).float(), chase=(self.u(0, 1) < .25)*self.u(0, 5), jump=self.u(1, 1.12), fall=self.u(1.65, 2.25), big=self.u(5, 6.1), first=self.u(1.9, 2.9), rest=self.u(1.5, 2.6), speed=self.u(5.5, 12),
             late=self.u(1, 3).long().clamp(max=2).float(), notice=self.u(.25, .6), miss=self.u(0, .3), blur=self.u(0, 1), rate=self.u(.4, 1.6), stay=self.u(4, 10), soak=self.u(.95, 1.05), health=self.u(235, 260), wall=self.u(0, 1.))
         for k, (a, b) in self.real.items(): new[k] = self.u(a, b)
         for k, v in new.items(): self.P[k] = torch.where(m, v, self.P[k]) if k in self.P else v
@@ -66,6 +66,8 @@ class Fight:
         do = self.old[i, P['late'].long()]; self.me = self.me + WAYS[do]*(P['speed']*DT)[:,None]
         for x, y, r in ROCKS:                       # the two big coconuts stand in the way, on the left in front and on the right in the middle
             off = self.me - torch.tensor([x, y]); far = off.norm(dim=1, keepdim=True); self.me = torch.where(far < r, torch.tensor([x, y]) + off/(far + 1e-6)*r, self.me)
+        x, y = self.me.unbind(1); corner = (x > 7) & (y < -4); up = (y + 4).abs() < (x - 7).abs()   # the macro keeps out of the front right corner: a block hides the field there
+        self.me = torch.stack([torch.where(corner & ~up, torch.tensor(7.), x), torch.where(corner & up, torch.tensor(-4.), y)], 1)
         wallY = P['Y'] + P['gap']; out = (self.me[:,0].abs() > P['X'] + 1) | (self.me[:,1].abs() > P['Y'] + 1)
         # the crab
         ph = self.phase; go = ph % 2 == 0; goal = torch.maximum(torch.minimum(self.me[:,0], P['X'] - 1), 1 - P['X']); goal = torch.where(ph == 6, self.cx, goal)
@@ -105,7 +107,7 @@ class Fight:
         self.v = torch.where(see, .7*self.v + .3*(self.cobs[:,0] - last)/DT, self.v)
         self.drift = self.drift*.995 + .04*P['blur'][:,None]*2*torch.randn(n, 2, generator=self.g)
         harm = (40*clawed + 150*nut + 180*body)*P['soak']; self.hp = torch.minimum(self.hp - harm + 2.4*DT, P['health']); dead = self.hp <= 0; late = self.t >= STEPS*DT - .05
-        reward = .25*got - harm/50 - 3*dead - 5*out - .05*(((self.me[:,0].abs() > P['X']) | (self.me[:,1].abs() > P['Y'])).float())
+        reward = .08*got - harm/40 - 5*dead - 5*out - .05*(((self.me[:,0].abs() > P['X']) | (self.me[:,1].abs() > P['Y'])).float())
         info = dict(claw=clawed, nut=nut, body=body, tok=got, dead=dead, out=out, late=late & ~dead & ~out)
         over = dead | out | late
         if over.any(): self.draw(over)
