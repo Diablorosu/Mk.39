@@ -20,6 +20,7 @@ class BuffBar {
 			if one.ink.Length
 				one.tone /= one.ink.Length, all[SubStr(A_LoopFileName, 1, -4)] := one
 		}
+		all["guiding"] := all["inspire"]
 		return all
 	}
 	static Read(shot, top) {
@@ -39,6 +40,8 @@ class BuffBar {
 			if ((share := this.Share(shot, left, top, one, most)) > most)
 				if (!one.around.Length || (this.Around(shot, left, top, one) < 0.25 && this.Bright(shot.Color(left + 4, top + 36)) > 140))
 					best := name, most := share
+		if (best = "guiding" || best = "inspire") ; the same white star: Inspire on strong yellow, Guiding Star on pale yellow
+			color := shot.Color(left + 4, top + 36), blue := color & 255, best := ((color >> 16 & 255) > 220 && (color >> 8 & 255) > 200 && blue > 100 && blue < 190) ? "guiding" : "inspire"
 		return best
 	}
 	static Share(shot, left, top, one, least) {
