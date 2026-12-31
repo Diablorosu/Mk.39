@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XV (1.31.15):**
+  - "You Died" at the Gingerbread House was false: "You reach inside..." looked enough like "You died!". It has to fit more closely now.
+  - "Guiding Star Active" came every minute, for the Inspire buff, which has the same white star. They are told apart by the colour behind the star now, and the hourly report gets its Inspire line back.
 - **Mark XXXI.XIV (1.31.14):**
   - Walking home from Pine Tree, Pumpkin and Cactus: behind gate 15 the character now keeps to the wall on the right, past Sunflower to the gap in the last fence. Before, it sometimes came down in Strawberry and got stuck behind a fence, or beside the big cactus, and full bags were lost.
   - Walking home: when the hive isn't found, the character goes to the wall right of the hives and tries again from there, twice with more than 30% in the bag. Before, it reset at once.

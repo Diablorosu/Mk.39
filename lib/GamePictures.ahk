@@ -22,7 +22,7 @@
 			return 0
 		return (OwnPictures.Files[made] := name, made)
 	}
-	static Limit(name) => (SubStr(name, 1, 5) = "item ") ? 420 : (name ~= "^(yes|no|keep|feed|cancel|claimhive)$") ? 450 : 530
+	static Limit(name) => (SubStr(name, 1, 5) = "item ") ? 420 : (name ~= "^(yes|no|keep|feed|cancel|claimhive)$") ? 450 : (name = "died") ? 500 : 530
 	static All() {
 		all := Map(), all.CaseSense := false, all.Default := 0
 		all["vbfield"] := places := Map(), places.CaseSense := false
