@@ -36,6 +36,8 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 | green | green dots that land after 4 seconds, and tokens, fall in a pretend field: the AI has to stand in enough of them |
 | crab | Coconut Crab: field, red spots, claws and bar drawn as the camera shows them, and the AI (vision, net, keys) has to dodge and fetch tokens for 45 seconds; then the macro's part before a pretend game |
 
+Before changing a walk home: `python3 tools/test/waysim.py [field ["way"]]` tries it on a flat map with walls. Where a gap is narrow, feel for it (`b1 l3 f5` repeated) instead of one counted walk; steps come out up to 30% too long with Haste.
+
 After a way was changed on purpose: `ACCEPT=1 tools/test/run.sh code` and commit `ways.txt`.
 
 Not covered: whether a way ends at the right place in the real game, night and the other bosses (they need saved pictures of the game), Discord, reading text by Windows (Wine can't). Under Wine a walk goes by a file instead of a pipe (`test/wine_walk.py`), in the test copy only.
