@@ -152,7 +152,7 @@ class Form {
 		this.rules.Push({ctrl: button, when: when})
 		return button
 	}
-	Help(name, title, text, x, y) => this.Button(name, "?", x, y, 20, 20, () => MsgBox(text, title, 0x40000 " Owner" this.window.Hwnd))
+	Help(name, title, text, x, y) => this.Always(this.Button(name, "?", x, y, 20, 20, () => MsgBox(text, title, 0x40000 " Owner" this.window.Hwnd)))
 	Put(type, x, y, w, h, look := "", value := "") {
 		ui := this.window.ui, before := [ui.S, ui.OX, ui.OY, ui.Y0]
 		ui.S := 1, ui.OX := this.left, ui.OY := this.top, ui.Y0 := 0
@@ -181,8 +181,8 @@ class Form {
 	Refresh() {
 		for rule in this.rules {
 			on := (this.free || !Form.Locked || rule.HasOwnProp("always")) && (!rule.when || rule.when.Call())
-			if (rule.ctrl.Enabled != on)
-				rule.ctrl.Enabled := on
+			if (!rule.ctrl.HasOwnProp("UiOn") || rule.ctrl.UiOn != on) ; .Enabled reads 0 on every page that isn't open
+				rule.ctrl.Enabled := rule.ctrl.UiOn := on
 		}
 		for ctrl, when in this.limits
 			if (ctrl.Visible != (on := this.visible && !!when.Call()))

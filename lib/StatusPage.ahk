@@ -26,7 +26,7 @@ class StatusPage {
 		}
 		page.Button("ResetTotals", "Total from 0", 292, 232, 116, 24, () => this.StartOver("Total"))
 		page.Card("Discord", 430, 272, 420, 100)
-		page.Always(page.Check("DiscordHideSmall", "Leave out the small messages", 12, 34, 260))
+		page.Check("DiscordHideSmall", "Leave out the small messages", 12, 34, 260)
 		page.Button("DiscordSettings", "Discord settings", 12, 62, 396, 28, () => DiscordWindow.Open(window))
 		this.ShowCounts(), page.Refresh()
 	}

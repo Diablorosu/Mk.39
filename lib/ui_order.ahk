@@ -37,7 +37,7 @@
 			DllCall("SetCapture", "Ptr", this.c.Hwnd), this.BarTo(y)
 			return
 		}
-		if !(i := this.At(y))
+		if (!(i := this.At(y)) || (this.HasOwnProp("Shut") && this.Shut()))
 			return
 		if (this.Ticked && x >= UiOrder.Box - 3 && x < UiOrder.Box + 18)
 		{

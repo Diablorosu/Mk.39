@@ -18,7 +18,7 @@ class PlantersPage {
 			page.rules.Push({ctrl: tab, when: ((mode) => () => Form.Value("PlanterMode") != mode)(at - 1)})
 		}
 		page.views["PlanterMode"] := (mode) => this.Turn(mode)
-		page.Button("TimersButton", "Times (" Form.Value("TimersHotkey") ")", 710, 0, 140, 28, () => timers(), () => Form.Value("PlanterMode"))
+		page.Always(page.Button("TimersButton", "Times (" Form.Value("TimersHotkey") ")", 710, 0, 140, 28, () => timers(), () => Form.Value("PlanterMode")))
 		window.ui.part := "none", this.none := Form(window, left, top + 36), this.none.Card("Planters", 0, 0, 850, 76), this.none.Label("The macro leaves planters alone.", 12, 38, 400)
 		window.ui.part := "manual", this.BuildManual(left, top + 36)
 		window.ui.part := "plus", this.BuildAuto(left, top + 36)
@@ -81,7 +81,7 @@ class PlantersPage {
 			fields.Push(field)
 		planters.Push(PlantersPage.Planters*)
 		page.Card("Slots", 0, 0, 620, 356)
-		page.Button("MPageLeft", "<", 8, 30, 22, 22, () => this.Sheet_(-1), () => this.sheet > 1), page.Button("MPageRight", ">", 44, 30, 22, 22, () => this.Sheet_(1), () => this.sheet < 3)
+		page.Always(page.Button("MPageLeft", "<", 8, 30, 22, 22, () => this.Sheet_(-1), () => this.sheet > 1)), page.Always(page.Button("MPageRight", ">", 44, 30, 22, 22, () => this.Sheet_(1), () => this.sheet < 3))
 		Loop 3
 			page.Only(Seen.Bind(at := A_Index), () => (Loop3((column) => page.Head("Cycle " (at - 1) * 3 + column, 76 + (column - 1) * 181, 32, 172))))
 		Loop 3 {

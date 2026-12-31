@@ -54,7 +54,27 @@ dm_ShowAppearance()
 	MainGui["ImageName"].Text := text
 	for name in ["ImageStrength", "PanelOpacity"]
 		MainGui[name].Enabled := !!UiTheme.pImage, MainGui[name "Text"].Text := UiTheme.%name% "%"
-	MainGui["RemoveImage"].Enabled := (UiTheme.ImagePath != "")
+	MainGui["RemoveImage"].Enabled := (UiTheme.ImagePath != ""), dm_LockLook()
+}
+dm_LockLook()
+{
+	static locked := 0
+	if Form.Locked
+	{
+		for part, names in Map("Theme", UiTheme.Presets, "Hex", UiTheme.Choices, "Reset", UiTheme.Choices, "Swatch", UiTheme.Choices)
+			for name in names
+				MainGui[part name].Enabled := 0
+		for name in ["ResetLook", "ChooseImage", "RemoveImage", "ImageStrength", "PanelOpacity"]
+			MainGui[name].Enabled := 0
+	}
+	else if locked
+	{
+		for name in UiTheme.Choices
+			MainGui["Hex" name].Enabled := MainGui["Swatch" name].Enabled := 1
+		MainGui["ResetLook"].Enabled := MainGui["ChooseImage"].Enabled := 1, locked := 0
+		return dm_ShowAppearance()
+	}
+	locked := Form.Locked
 }
 dm_ApplyTheme()
 {
