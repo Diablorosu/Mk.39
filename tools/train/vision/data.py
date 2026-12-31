@@ -1,8 +1,9 @@
 import json,numpy as np,cv2,glob,os
 from disc import ground
-L=json.load(open('labels2.json')); PIC=os.environ.get('PIC','/tmp/ai/pic/')
+L=json.load(open('labels3.json')); PIC='/tmp/ai/pic/'
 import re
-HELD=[k for k in L if re.search('-1416|133012|132958|002744|003818-78|005048|001327|005540|005125|225416|230548|152438|-00375|-003800|-011029|-01103|-011041|-011139|-01114[012]',k)]
+PART=set(json.load(open('part.json')))  # only petals, green dots and blooms are marked there
+HELD=[k for k in L if re.search('-1416|133012|132958|002744|003818-78|005048|001327|005540|005125|225416|230548|152438|-00375|-003800|-011029|-01103|-011041|-011139|-01114[012]|-0408|-0409|-0359',k)]
 TR=[k for k in L if k not in HELD]
 FREE=[f for f in sorted(os.listdir(PIC)) if f not in L]
 IM={}
@@ -71,7 +72,7 @@ def sample(R,f=None):
     if f is None: f=(TR if R.random()<.75 or not FREE else FREE); f=f[R.integers(len(f))]
     lab=f in L; s=img(f); o=[tuple(t) for t in L.get(f,[])]
     if lab:
-        for _ in range(R.integers(0,4)): s=paste(s,o,R,TOK)
+        for _ in range(0 if f in PART else R.integers(0,4)): s=paste(s,o,R,TOK)
     for _ in range(R.integers(1,5) if R.random()<.55 else 0): s=paste(s,o,R,PET) if R.random()<.35 else leaf(s,o,R)
     if lab or 1:
         for _ in range(R.integers(1,4) if R.random()<.45 else 0): s=disc(s,o,R)
@@ -86,7 +87,7 @@ def sample(R,f=None):
     if R.random()<.3: a+=R.normal(0,R.uniform(1,6),a.shape)
     a=np.clip(a,0,255).astype(np.uint8)
     if R.random()<.3: a=cv2.imdecode(cv2.imencode('.jpg',a,[1,int(R.integers(45,90))])[1],1)
-    return a,o,lab
+    return a,o,(.5 if f in PART else 1)*lab
 def target(o,lab):
     hm=np.zeros((7,64,120),np.float32); box=np.zeros((4,64,120),np.float32); bm=np.zeros((64,120),np.float32); ig=np.zeros((64,120),np.float32); yy,xx=np.mgrid[:64,:120]
     for k,x,y,w,h in o:
