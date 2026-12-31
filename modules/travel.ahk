@@ -55,7 +55,7 @@ dm_walkFrom(field, path := "") {
 	dm_createWalk(path, , dm_PathVars() '#Include "WalkWatch.ahk"`nBlockedCheck := ' (act ? 1 : 0) ', BagLow := ' (bag <= AutoResetPack ? 1 : 0) (NewWalk ? ', WatchStep := WatchedWalk' : ''))
 	KeyWait "F14", "D T5 L"
 	dm_setStatus("Traveling", "Hive")
-	KeyWait "F14", "T120 L"
+	KeyWait "F14", "T200 L"
 	note := dm_WalkTitle(), dm_endWalk(), dm_KeepPicture("way home " field)
 	if (note = "blocked reset") {
 		dm_setStatus("Detected", "Walk is blocked - Return: Reset, bag " Round(bag) "%")
