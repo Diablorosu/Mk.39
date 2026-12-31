@@ -83,7 +83,7 @@ dm_findHiveSlot() {
 	dm_GamePlace(dm_Game())
 	MouseMove windowX + 350, windowY + dm_GameTop() + 100
 	if dm_HiveWords("Open Shop")
-		dm_WalkCode(Machines.Steps("b5 r22 f45 b5 r45 b2 l25 f45 b5 r45"))
+		dm_WalkCode(Machines.Steps("b3 r20 l11 f60 b5 r60"))
 	past := 280000 / MoveSpeedNum
 	Look()
 	for way in ["r60 b2 l25 f60 b5 r45", "r60 b2 l9 f60 b5 r45"] {
@@ -92,24 +92,26 @@ dm_findHiveSlot() {
 		dm_setStatus("Searching", "Hive not found - trying again, bag " Round(dm_BagPercent()) "%")
 		dm_WalkCode(Machines.Steps(way)), Look()
 	}
-	if HiveConfirmed {
-		HiveConfirmed := 0
-		Loop 9 {
-			Sleep 500
-			if (HiveConfirmed := dm_ConfirmAtHive())
-				break
-			if (A_Index > 1)
-				dm_WalkCode(dm_Walk(1.5, back))
-			else if Along(back, 1500)
-				back := (back = LeftKey) ? RightKey : LeftKey
-		}
-	}
 	if HiveConfirmed
 		dm_convert()
 	else
 		dm_setStatus("Failed", "Hive not found, bag " Round(dm_BagPercent()) "%")
 	return HiveConfirmed
 	Look() {
+		if (Find(), !HiveConfirmed)
+			return
+		HiveConfirmed := 0
+		Loop 14 { ; it runs on past the hive, further with Haste, and comes back in steps
+			Sleep 500
+			if (HiveConfirmed := dm_ConfirmAtHive())
+				break
+			if (A_Index > 1)
+				dm_WalkCode(dm_Walk(2.5, back))
+			else if Along(back, 1500)
+				back := (back = LeftKey) ? RightKey : LeftKey
+		}
+	}
+	Find() {
 		if (HiveConfirmed := dm_ConfirmAtHive())
 			back := RightKey
 		else if (HiveConfirmed := Along(LeftKey, past))
