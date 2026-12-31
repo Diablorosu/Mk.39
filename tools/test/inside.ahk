@@ -14,7 +14,7 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround()
 }
 TestNames() {
 	; every name the loader has never seen a value for has to have one by now: a setting. The rest are slips of the pen
@@ -197,6 +197,58 @@ class PretendField extends Sprinklers {
 		x := windowWidth / 2 + right / far * 0.714 * windowHeight, y := windowHeight / 2 + low / far * 0.714 * windowHeight
 		return x > 0 && x < windowWidth && y > 75 && y < windowHeight * 0.95
 	}
+}
+; A drawn field, 22 tiles wide and 16 deep with its middle at 0, 0, and plain ground around it: does the character know where it is, and get back?
+class PretendGround extends Ground {
+	static sheet := 0
+	static Begin(x, y, plain, bees := 0) => (this.x := x, this.y := y, this.plain := plain, this.bees := bees, this.view := 0, this.jumps := 0)
+	static Turn(steps) => this.view := Mod(this.view + steps + 8, 8)
+	static Look(times := 1, view := 0) {
+		if !this.sheet
+			this.sheet := Picture(1920, 1017), this.Lay(1920, 1017)
+		this.sheet.Clear(this.plain), turn := this.view * 0.785398
+		for place in this.places {
+			x := this.x + place.right * Cos(turn) + place.ahead * Sin(turn), y := this.y + place.ahead * Cos(turn) - place.right * Sin(turn), s := place.size
+			if (Abs(x) <= 11 && Abs(y) <= 8)
+				this.sheet.Box(0xFF2F8A45, place.x - s / 2, place.y - s / 4, s, s / 2), this.sheet.Box(0xFF3050D0, place.x - s / 4, place.y - s / 8, s / 2, s / 4)
+			if (this.bees && Mod(A_Index, 3) = 0)
+				this.sheet.Box(0xFF20B0A8, place.x - s / 4, place.y - s / 4, s / 2, s / 2)
+		}
+		return super.Look(1, this.sheet)
+	}
+	static Share(&field, &bare, times) => super.Share(&field, &bare, 1)
+	static Target(times, &right, &ahead) => super.Target(1, &right, &ahead)
+	static Go(way) {
+		key := ""
+		Loop Parse way, "`n" {
+			if RegExMatch(A_LoopField, 'Send "\{(\w+) down\}', &m)
+				key := m[1]
+			else if InStr(A_LoopField, SC_Space)
+				this.jumps++
+			else if RegExMatch(A_LoopField, "Walk\(([\d.]+)\)", &m)
+				right := ((key = RightKey) - (key = LeftKey)) * m[1], ahead := ((key = FwdKey) - (key = BackKey)) * m[1], turn := this.view * 0.785398
+					, this.x += right * Cos(turn) + ahead * Sin(turn), this.y += ahead * Cos(turn) - right * Sin(turn)
+		}
+	}
+}
+TestGround() {
+	wrong := "", count := 0
+	for plain in [0xFFFFFFFF, 0xFF50A050, 0xFF8A6A48]
+		for bees in [0, 1] {
+			for spot in [[0, 0], [8, 0], [-9, 5], [0, -6]]
+				if (count++, PretendGround.Begin(spot[1], spot[2], plain, bees), PretendGround.Outside())
+					wrong .= " in the field at " spot[1] "," spot[2] " taken for outside;"
+			for spot in [[-15, 0], [15, 3], [0, -12], [2, 13], [-14, -11], [18, 6]] {
+				count++, PretendGround.Begin(spot[1], spot[2], plain, bees)
+				if !PretendGround.Outside()
+					wrong .= " beside it at " spot[1] "," spot[2] " not noticed (" Format("{:X}", plain) " " bees ");"
+				else if (!PretendGround.Back() || Abs(PretendGround.x) > 11 || Abs(PretendGround.y) > 8 || PretendGround.view || !PretendGround.jumps)
+					wrong .= " from " spot[1] "," spot[2] " came to " Round(PretendGround.x, 1) "," Round(PretendGround.y, 1) ";"
+			}
+		}
+	TestSay(wrong = "", "notices when it is beside the field and walks back: " count " places", wrong)
+	PretendGround.Begin(60, 60, 0xFFFFFFFF)
+	TestSay(!PretendGround.Back() && !PretendGround.view, "no field in sight: looks around once and gives up")
 }
 TestReturn() {
 	global DisableToolUse

@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XIII (1.31.13):**
+  - Gathering: the character notices when it has left the field and walks back. After every round of the pattern the macro looks at the ground around the character: flowers are field, plain ground is not. Before, it only looked for its sprinkler, and when something hid that, it went on beside the field until the time was up.
+  - Gathering: when it can't get back within 45 seconds, the trip ends and it goes home as usual. Stump is left out, as the snail's shell looks like plain ground.
 - **Mark XXXI.XII (1.31.12):**
   - A pause unlocks the settings on every page, and what is changed counts as soon as the macro goes on, without a new start. Going on locks them again. Only what uses the game itself or starts the macro again, such as the bee tools, "Try it" and "All settings", still needs a stop.
   - The trip under way takes the new settings over too: pattern, size, minutes, bag, speed, hotbar and the AI at once or after the round it is in. For another field, start in the field or camera, or when its quest is switched off or the quest order changes, it goes home and begins again with the new settings. Other work, such as bosses, planters and machines, follows them from its next turn. Settings changed from Discord while the macro runs work the same way.
