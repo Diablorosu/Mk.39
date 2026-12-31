@@ -5,8 +5,8 @@
 	Loop 2 {
 		if (game = "Night" && A_Index = 2 && !dm_confirmNight())
 			return
-		dm_TripReset(game "mm", game = "Night" ? 0 : 1, 0, 0), dm_VisitNote(game " Memory Match", A_Index)
-		if dm_WalkedAlive(dm_TripPath(game "mm")) {
+		dm_Reset(game = "Night" ? 0 : 1, 0, 0), dm_VisitNote(game " Memory Match", A_Index)
+		if dm_WalkedAlive(game "mm") {
 			found := dm_StepCloser(game = "Extreme" ? [[3, RightKey], [2, FwdKey], [3, RightKey]] : [])[1] = 0
 			if (found && !dm_WrongSign()) {
 				dm_setStatus("Found", game " Memory Match"), dm_PressE(), dm_ClaimDone(name)

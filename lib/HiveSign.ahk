@@ -9,8 +9,6 @@
 	Start() {
 		if !(this.view.Find(bitmaps["makehoney"], this.x, this.y, 400, 120, 2, 2) || (this.e && dm_HiveWords("Make Honey")))
 			return
-		dm_SendInput "{" SC_E " down}"
-		Sleep 100
-		dm_SendInput "{" SC_E " up}"
+		dm_PressE()
 	}
 }

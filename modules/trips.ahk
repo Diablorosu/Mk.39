@@ -48,7 +48,6 @@ dm_SomethingDue()
 {
 	static machines := ["Clock", "HoneyDis", "TreatDis", "BlueberryDis", "StrawberryDis", "CoconutDis", "GlueDis", "RoyalJellyDis", "RoboPass", "AntPass"
 		, "NormalMemoryMatch", "MegaMemoryMatch", "ExtremeMemoryMatch"]
-		, bugs := ["Ladybugs", 330, "RhinoBeetles", 330, "Spider", 1830, "Mantis", 1230, "Scorpions", 1230, "Werewolf", 3630]
 		, boosters := ["Blue", "Red", "Mountain"]
 	now := nowUnix()
 	if (dm_NightInterrupt() || dm_MondoInterrupt() || dm_BugrunInterrupt() || dm_BeesmasInterrupt())
@@ -56,9 +55,9 @@ dm_SomethingDue()
 	Loop machines.Length
 		if dm_ClaimDue(machines[A_Index])
 			return machines[A_Index]
-	Loop bugs.Length//2
-		if (Bugrun%bugs[2*A_Index-1]%Check && now-LastBugrun%bugs[2*A_Index-1]% > bugs[2*A_Index]*(1-(MonsterRespawnTime ? MonsterRespawnTime : 0)*0.01))
-			return bugs[2*A_Index-1]
+	for bug in BugRun.Bugs
+		if (Bugrun%bug%Check && BugRun.Ready(bug))
+			return bug
 	if ((QuestBoostCheck || !QuestGatherField || QuestGatherField = "None") && now-Max(LastBlueBoost, LastRedBoost, LastMountainBoost) > FieldBoosterMins*60)
 		for colour in boosters
 			Loop 3
@@ -83,13 +82,7 @@ dm_PetalStep()
 		return "Blue"
 	return (steps.Has(quest) && steps[quest].Has(QuestGatherFieldSlot)) ? steps[quest][QuestGatherFieldSlot] : 0
 }
-dm_QuestAside(quest, seconds?)
-{
-	static skipUntil := Map()
-	if IsSet(seconds)
-		skipUntil[quest] := nowUnix()+seconds
-	return (skipUntil.Has(quest) && nowUnix() < skipUntil[quest]) ? skipUntil[quest] : 0
-}
+dm_QuestAside(quest, seconds?) => dm_Until("QuestAside", quest, seconds?)
 dm_QuestNow()
 {
 	if (RotateQuest = "Beesmas" || RotateQuest = "Log")
@@ -169,21 +162,9 @@ dm_QuestTrip(field, slot, from, to, seconds)
 		return dm_QuestStuck(0)
 	if (dm_QuestStuck(seconds) >= QuestStuckMins*60 && QuestStuckMins)
 	{
-		shown := dm_QuestShown(), dm_QuestStuck(0), dm_QuestAside(dm_QuestNow(), 3600)
-		dm_setStatus("Skipping", shown " for an hour`nNo progress in " field " for " seconds//60 " minutes, the next quest in the list has its turn")
+		shown := dm_QuestShown(), dm_QuestStuck(0), dm_QuestAside(dm_QuestNow(), 10800)
+		dm_setStatus("Skipping", shown " for 3 hours`nNo progress in " field " for " seconds//60 " minutes, the next quest in the list has its turn")
 	}
-}
-dm_TripNext(here)
-{
-	global TripFrom
-	if (!JoinTrips || youDied || dm_NightInterrupt() || dm_MondoInterrupt())
-		return
-	TripFrom := here
-	switch here
-	{
-		case "clock": dm_BlueberryDis()
-	}
-	TripFrom := ""
 }
 dm_TripReset(name, reset*)
 {

@@ -4,7 +4,6 @@
 		, "Bucko", {quests: "Bucko Bee", bugs: "Bucko", shown: "Bucko", boost: "BlueBoost", kinds: ["RhinoBeetles", "Mantis"]}
 		, "Black", {quests: "Black Bear", shown: "Black Bear", rest: 3600}
 		, "Brown", {shown: "Brown Bear", rest: 3600})
-	static Respawn := Map("Ladybugs", 330, "RhinoBeetles", 330, "Spider", 1830, "Mantis", 1230, "Scorpions", 1230, "Werewolf", 3630)
 	static Fields := Map("dandelion", ["Dandelion", "Dand"], "sunflower", ["Sunflower", "Sunf"], "mushroom", ["Mushroom", "Mush"], "blueflower", ["Blue Flower", "Bluf"]
 		, "clover", ["Clover", "Clove"], "strawberry", ["Strawberry", "Straw"], "spider", ["Spider", "Spide"], "bamboo", ["Bamboo", "Bamb"], "pineapple", ["Pineapple", "Pinap"]
 		, "stump", ["Stump", "Stump"], "cactus", ["Cactus", "Cact"], "pumpkin", ["Pumpkin", "Pump"], "pinetree", ["Pine Tree", "Pine"], "rose", ["Rose", "Rose"]
@@ -19,7 +18,7 @@
 					return choice[2]
 		return where
 	}
-	static BugReady(kind) => this.Respawn.Has(kind) && nowUnix() - LastBugrun%kind% > this.Respawn[kind] * (1 - (MonsterRespawnTime ? MonsterRespawnTime : 0) * 0.01)
+	static BugReady(kind) => BugRun.Bugs.Has(kind) && BugRun.Ready(kind)
 	static Doing(giver) {
 		some := []
 		if this.About[giver].HasOwnProp("kinds")
@@ -39,13 +38,10 @@
 				%(about.bugs kind)% := 0
 		known := about.HasOwnProp("quests") ? QuestTasks(about.quests) : ""
 		quest := dm_LogQuest(giver, known, !fresh)
-		if (quest = "") {
-			%giver%QuestComplete := 0
-			return
-		}
-		%giver%QuestComplete := 1
+		; complete: 1 ready to hand in, 2 no quest or nothing to do for it now
+		%giver%QuestComplete := (quest = "") ? 0 : 2
 		if !IsObject(quest)
-			return
+			return 0
 		steps := known ? this.KnownSteps(known[quest.name]) : this.ReadSteps(quest)
 		title := %giver%Quest := known ? quest.name : this.NameOf(steps), text := title
 		for step in steps {
@@ -72,15 +68,19 @@
 		}
 		IniWrite text, "settings\dm_config.ini", "Quests", giver "QuestProgress"
 		%giver%QuestProgress := text, Desk.Show(giver "QuestProgress")
-		if !left
-			return
+		if !left {
+			if (dm_BeesmasReady(quest) && quest.steps.Length >= steps.Length)
+				%giver%QuestComplete := 1
+			return quest
+		}
 		%giver%QuestComplete := 0
 		if about.HasOwnProp("boost") {
 			for kind in this.Doing(giver)
-				waiting := waiting || (this.Respawn.Has(kind) && !this.BugReady(kind))
+				waiting := waiting || (BugRun.Bugs.Has(kind) && !this.BugReady(kind))
 			if !(QuestGatherField != "None" || (QuestAnt && nowUnix() - LastAntPass < 7200) || waiting)
 				%giver%QuestComplete := 2
 		}
+		return quest
 	}
 	static KnownSteps(list) {
 		steps := []
@@ -102,32 +102,34 @@
 			name .= (name = "" ? "" : "-") step.short
 		return name
 	}
-	static Visit(giver) {
+	static Rested(giver) => !(giver ~= "^(Black|Brown)$" && %giver%QuestCheck && nowUnix() - Last%giver%Quest <= 3600)
+	; only with a quest that is ready to hand in; the same visit gets the next one
+	static Visit(giver, quest) {
 		global
-		local had := dm_ReadyFrom(giver)
-		dm_updateAction("Quest"), dm_VisitGiver(giver), this.Read(giver, 1)
-		if (%giver%QuestComplete != 1) {
-			dm_setStatus("Starting", this.About[giver].shown " Quest: " %giver%Quest)
-			if had
-				dm_CountQuest()
+		local key := dm_HandInKey(quest)
+		if (dm_Until("HandIn", key) || !this.Rested(giver))
+			return quest
+		dm_updateAction("Quest"), dm_VisitGiver(giver), quest := this.Read(giver, 1)
+		if (%giver%QuestComplete = 1 && dm_HandInKey(quest) = key)
+			dm_Until("HandIn", key, 3600)
+		else if (quest || %giver%QuestComplete = 2) {
+			dm_CountQuest()
+			if this.About[giver].HasOwnProp("rest")
+				IniWrite Last%giver%Quest := nowUnix(), "settings\dm_config.ini", "Quests", "Last" giver "Quest"
+			if quest
+				dm_setStatus("Starting", this.About[giver].shown " Quest: " %giver%Quest)
 		}
+		return quest
 	}
 	static Turn(giver) {
 		global
-		local about := this.About[giver], kind, busy := 0, went
+		local about := this.About[giver], kind, busy := 0, went, quest
 		if !%giver%QuestCheck
 			return
-		dm_setShiftLock(0), RotateQuest := giver, this.Read(giver)
-		if about.HasOwnProp("rest") {
-			if (%giver%QuestComplete = 1 && nowUnix() - Last%giver%Quest > about.rest) {
-				this.Visit(giver), Last%giver%Quest := nowUnix()
-				IniWrite Last%giver%Quest, "settings\dm_config.ini", "Quests", "Last" giver "Quest"
-			}
-			return
-		}
+		dm_setShiftLock(0), RotateQuest := giver, quest := this.Read(giver)
 		if (%giver%QuestComplete = 1)
-			this.Visit(giver)
-		if (%giver%QuestComplete = 1)
+			quest := this.Visit(giver, quest)
+		if (!quest || %giver%QuestComplete = 1 || about.HasOwnProp("rest"))
 			return
 		went := Outings
 		if (about.HasOwnProp("boost") && QuestFeed != "None")
@@ -143,9 +145,8 @@
 			}
 		if (!busy || Outings = went || dm_NightInterrupt())
 			return
-		QuestLogRead := 0
-		this.Read(giver, 1)
+		dm_LogRenew([quest]), quest := this.Read(giver)
 		if (%giver%QuestComplete = 1)
-			this.Visit(giver)
+			this.Visit(giver, quest)
 	}
 }

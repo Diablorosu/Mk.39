@@ -14,7 +14,7 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside(), TestTimes(), TestAgain()
 }
 TestAside() {
 	; what is left out for an hour stands in the file, so the next start knows it. TestAsideAgain is that next start
@@ -28,7 +28,50 @@ TestAside() {
 	IniWrite now + 99999, file, "Aside", "PetalPlanter"
 	PlanterMode := kept[1], PlanterName1 := kept[2], PlanterField1 := kept[3]
 }
+TestTimes() {
+	TestSay(Bosses.Time("King Beetle 21:04:33", 86400) = 75873 && !Bosses.Time("25:04:33", 86400) && !Bosses.Time("4:33", 86400) && Bosses.Time("0:59:01", 86400) = 3541, "boss: reads when it is back")
+	TestSay(Bosses.Rest("KingBeetle") = Floor(86400 * dm_RespawnShare()) && Bosses.Rest("Commando") = Floor(1800 * dm_RespawnShare()) && dm_Claims()["Clock"][2] = 3600 && dm_Claims()["GlueDis"][3] = 3600 && Countdown.Of("BugrunWerewolf") = 3630, "times: from one list")
+	IniWrite now := nowUnix(), "settings\dm_config.ini", "Collect", "LastBugrunSpider"
+	global LastBugrunSpider := now - 1700
+	was := BugRun.Ready("Spider"), LastBugrunSpider := now - 1900
+	TestSay(was = (MonsterRespawnTime > 7) && BugRun.Ready("Spider"), "times: a bug is ready when its time is over")
+	names := ""
+	for task in dm_QueueTasks()
+		names .= task[2] ","
+	TestSay(!ClockCheck || InStr(names, "Wealth Clock,"), "times: the queue of tasks", names)
+	dm_QuestAside("Bucko", 10800), dm_Until("HandIn", "0|poiarbear", 3600), dm_Kept("HandInMisses", "0|poiarbear", 2), dm_Until("Machine", "x|Clock", 3600), dm_Until("Machine", "y|Clock", 3600), dm_Until("Machine", "y|Clock", 0)
+	TestSay(Abs(dm_QuestAside("Bucko") - nowUnix() - 10800) < 5 && !dm_QuestAside("Polar"), "aside: a quest without progress for 3 hours")
+}
+TestPlant(name, field, slot, there) => (TestPlanted.Push(name " " field " " there), "placed")
+TestPlanted := []
+TestAgain() { ; the next planter goes into the same field at once, and only when it belongs there
+	global
+	local field, kept := [PlanterMode, AutomaticHarvestInterval, MaxAllowedPlanters, n1priority], name, now := nowUnix(), nectar, plan, one, i
+	Loop 3
+		dm_PlanterEmpty(A_Index)
+	PlanterMode := 1, MSlot1Cycle1Planter := "Candy", MSlot1Cycle1Field := "Rose", MSlot1Cycle2Planter := "Paper", MSlot1Cycle2Field := "Rose", MSlot1Cycle3Planter := "Plastic", MSlot1Cycle3Field := "Clover", MSlot1Cycle4Field := "", PlanterManualCycle1 := 1
+	dm_PlanterFill(1, "CandyPlanter", "Rose", "", now), dm_SlotDone(1, "CandyPlanter", "Rose"), dm_PlantAgain(1, "Rose")
+	TestSay(TestPlanted.Length = 1 && TestPlanted[1] = "PaperPlanter Rose 1" && PlanterName1 = "PaperPlanter" && PlanterField1 = "Rose", "planters: the next in the same field at once (own order)", TestPlanted.Length ? TestPlanted[1] : "nothing")
+	dm_SlotDone(1, "PaperPlanter", "Rose"), dm_PlantAgain(1, "Rose")
+	TestSay(TestPlanted.Length = 1 && PlanterName1 = "None" && dm_CycleStep(1).field = "Clover", "planters: the next in another field waits for its own trip (own order)")
+	PlanterMode := 2, MaxAllowedPlanters := 3
+	for name in PlanterHours()
+		%name%Check := 1
+	for field, nectar in FieldNectar()
+		%StrReplace(field, " ")%FieldCheck := field != "Coconut"
+	n1priority := "Comforting", GatherFieldSipping := 0
+	for i in [0, 1] {
+		AutomaticHarvestInterval := i, TestPlanted := [], dm_PlanterEmpty(1), dm_PlanterEmpty(2), dm_PlanterEmpty(3)
+		plan := PlanterPlan(dm_PlanterState()), one := i ? plan.Best(Map()) : PlanterRound(plan).Next()
+		dm_PlantAgain(1, one.field = "Rose" ? "Clover" : "Rose"), wrong := TestPlanted.Length, dm_PlantAgain(1, one.field)
+		TestSay(!wrong && TestPlanted.Length = 1 && TestPlanted[1] = one.planter.name " " one.field " 1" && PlanterField1 = one.field, "planters: the same by nectar" (i ? ", automatic" : ""), wrong " " TestPlanted.Length)
+	}
+	Loop 3
+		dm_PlanterEmpty(A_Index)
+	PlanterMode := kept[1], AutomaticHarvestInterval := kept[2], MaxAllowedPlanters := kept[3], n1priority := kept[4]
+}
 TestAsideAgain() {
+	TestSay(dm_QuestAside("Bucko") && dm_Until("HandIn", "0|poiarbear") && dm_Kept("HandInMisses", "0|poiarbear") = 2 && dm_Until("Machine", "x|Clock") && !dm_Until("Machine", "y|Clock"), "aside: quests, hand-ins and machines remembered after a restart")
 	TestSay(dm_Aside("TackyPlanter") && dm_Aside("Blue Flower"), "aside: remembered after a restart")
 	TestSay(!dm_Aside("CandyPlanter") && !dm_Aside("PlasticPlanter") && !dm_Aside("PetalPlanter") && !dm_Aside("Clover"), "aside: nothing else is left out")
 }
@@ -526,7 +569,7 @@ QuestLines(owner, view, *) {
 }
 TestQuests() {
 	global
-	local kind, name, before, been, start, used
+	local kind, name, before, been, start, used, quest
 	dm_Ocr.DefineProp("Ready", {call: (*) => 1}), dm_Ocr.DefineProp("Lines", {call: QuestLines})
 	HiveConfirmed := 1, GatherFieldBoostedStart := nowUnix() - 3600, dm_GamePlace(dm_Game()), dm_GameTop(dm_Game()), QuestPinCheck := 0
 	for kind in ["Ladybugs", "RhinoBeetles", "Spider", "Mantis", "Scorpions", "Werewolf"]
@@ -555,11 +598,21 @@ TestQuests() {
 	Round("nothing ticked: not even looked at again", "", 0)
 	QuestOrderSend("finish Bucko"), QuestLogRead := 0, Round("nothing ticked: a finished one is handed in", "Bucko", 4)
 	IniWrite 1, "settings\dm_config.ini", "Quests", "PolarQuestCheck"
+	Round("Polar ticked, but not taken an hour ago", "", 0)
+	for quest in QuestLog
+		dm_Until("HandIn", dm_HandInKey(quest), InStr(quest.letters, "poiar") ? 0 : 3600)
 	Round("Polar ticked: hands in and starts the next", "Polar", 2)
 	TestSay(QuestGatherField = "Pineapple", "quests: gathers for it", "field " QuestGatherField)
 	Round("next round goes by what was read", "", 0)
 	TestSay(QuestGatherField = "Pineapple", "quests: still gathers for it", "field " QuestGatherField)
-	QuestLogOld := 1, Round("after another trip it looks once", "", 2)
+	QuestLogOld := 1, Round("after another trip nothing to look at for a quest that only gathers", "", 0)
+	IniWrite 1, "settings\dm_config.ini", "Quests", "BlackQuestCheck"
+	Round("no visit to a giver without a quest in the log", "", 0)
+	IniWrite 0, "settings\dm_config.ini", "Quests", "BlackQuestCheck"
+	IniWrite 1, "settings\dm_config.ini", "Quests", "RileyQuestCheck"
+	QuestLogOld := 1, wasRead := QuestLogRead, Round("after another trip it looks at the quest with mobs", "", 2)
+	TestSay(QuestLogRead = wasRead, "quests: without reading the whole log")
+	IniWrite 0, "settings\dm_config.ini", "Quests", "RileyQuestCheck"
 	dm_OpenMenu("questlog"), QuestLogRead := A_TickCount - 400000, fieldOverrideReason := "Quest", dm_LogAfterTrip(""), dm_OpenMenu()
 	Round("read at the end of a trip, so not at the hive", "", 0)
 	IniWrite 1, "settings\dm_config.ini", "Quests", "BrownQuestCheck"

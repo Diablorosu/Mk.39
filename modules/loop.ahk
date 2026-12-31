@@ -46,15 +46,13 @@ dm_MemoryMatchInterrupt() {
 }
 dm_GatherBoostInterrupt() => nowUnix() - GatherFieldBoostedStart < 900 || nowUnix() - LastGlitter < 900
 dm_BugrunInterrupt(ahead := 0) {
-	static kinds := [["Ladybugs", 330], ["RhinoBeetles", 330], ["Spider", 1830], ["Mantis", 1230], ["Scorpions", 1230], ["Werewolf", 3630]]
 	polar := PolarQuestCheck && PolarQuestGatherInterruptCheck, bucko := BuckoQuestCheck && BuckoQuestGatherInterruptCheck
 	riley := RileyQuestCheck && RileyQuestGatherInterruptCheck
-	for kind in kinds {
-		name := kind[1]
+	for name in BugRun.Bugs {
 		wanted := (BugrunInterruptCheck && Bugrun%name%Check) || (polar && Quest%name%) || (riley && RileyAll)
 			|| (bucko && ((name = "RhinoBeetles" && BuckoRhinoBeetles) || (name = "Mantis" && BuckoMantis)))
 			|| (riley && ((name = "Ladybugs" && RileyLadybugs) || (name = "Scorpions" && RileyScorpions)))
-		if (wanted && nowUnix() + ahead - LastBugrun%name% > Floor(kind[2] * (1 - (MonsterRespawnTime || 0) * 0.01)))
+		if (wanted && BugRun.Ready(name, ahead))
 			return 1
 	}
 	return 0

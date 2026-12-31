@@ -1,11 +1,11 @@
 ﻿class BugRun {
 	static Bugs := Map(
-		"Ladybugs", {minutes: 5, name: "Ladybug", shown: "Ladybugs", wish: ["Riley"]},
-		"RhinoBeetles", {minutes: 5, name: "Rhino Beetle", shown: "Rhino Beetles", wish: ["Bucko"]},
-		"Spider", {minutes: 30, name: "Spider", shown: "Spider", wish: []},
-		"Mantis", {minutes: 20, name: "Mantis", shown: "Mantis", wish: ["Bucko"]},
-		"Scorpions", {minutes: 20, name: "Scorpion", shown: "Scorpions", wish: ["Riley"]},
-		"Werewolf", {minutes: 60, name: "Werewolf", shown: "Werewolf", wish: []})
+		"Ladybugs", {name: "Ladybug", shown: "Ladybugs", wish: ["Riley"]},
+		"RhinoBeetles", {name: "Rhino Beetle", shown: "Rhino Beetles", wish: ["Bucko"]},
+		"Spider", {name: "Spider", shown: "Spider", wish: []},
+		"Mantis", {name: "Mantis", shown: "Mantis", wish: ["Bucko"]},
+		"Scorpions", {name: "Scorpion", shown: "Scorpions", wish: ["Riley"]},
+		"Werewolf", {name: "Werewolf", shown: "Werewolf", wish: []})
 	static Stops := [
 		{field: "Spider", kinds: ["Spider"], bees: 5, rest: 20, seconds: 40, count: 1, loot: [6, 3, 0, 9], done: Map("Spider", 0)},
 		{field: "Strawberry", kinds: ["Ladybugs"], bees: 5, rest: 5, seconds: 20, count: 2, loot: [3, 8, 9, 5], on: 1, sure: 1, done: Map()},
@@ -25,8 +25,9 @@
 				return 1
 		return 0
 	}
-	static Rest(kind) => Round(this.Bugs[kind].minutes * 60 * dm_RespawnShare())
-	static Due(kind) => this.Wanted(kind) && nowUnix() - LastBugrun%kind% > Floor((this.Bugs[kind].minutes * 60 + 30) * dm_RespawnShare())
+	static Rest(kind) => Round((Countdown.Of("Bugrun" kind) - 30) * dm_RespawnShare())
+	static Ready(kind, ahead := 0) => nowUnix() + ahead - LastBugrun%kind% > Floor(Countdown.Of("Bugrun" kind) * dm_RespawnShare())
+	static Due(kind) => this.Wanted(kind) && this.Ready(kind)
 	static Note(kind, when := nowUnix()) {
 		global LastBugrunLadybugs, LastBugrunRhinoBeetles, LastBugrunSpider, LastBugrunMantis, LastBugrunScorpions, LastBugrunWerewolf
 		IniWrite LastBugrun%kind% := when, "settings\dm_config.ini", "Collect", "LastBugrun" kind
@@ -64,7 +65,7 @@
 				left := dm_MobBack(names, longest)
 				if (left >= longest - 20 && left)
 					won := 1
-				else if (left && stop.kinds.Length = 1 && this.Bugs[stop.kinds[1]].minutes > 5) {
+				else if (left && stop.kinds.Length = 1 && Countdown.Of("Bugrun" stop.kinds[1]) > 330) {
 					this.Note(stop.kinds[1], nowUnix() + left - longest)
 					return !dm_NightInterrupt()
 				}

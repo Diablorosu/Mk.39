@@ -55,9 +55,7 @@ dm_Collect() {
 		dm_MemoryMatch(game)
 	dm_Honeystorm(), dm_HoneyLB(), dm_StickerPrinter()
 }
-dm_Clock() => Visits.Go("Clock")
 dm_BlueberryDis() => Visits.Go("BlueberryDis")
-dm_StrawberryDis() => Visits.Go("StrawberryDis")
 dm_Feast() => Visits.Go("Feast")
 dm_GingerbreadHouse() => Visits.Go("Gingerbread")
 dm_Candles() => Visits.Go("Candles")
@@ -66,10 +64,11 @@ dm_LidArt() => Visits.Go("LidArt")
 dm_GummyBeacon() => Visits.Go("GummyBeacon")
 dm_RBPDelevel() => Visits.Go("RBPDelevel")
 dm_AfterClock() {
+	global TripFrom
 	if (beesmasActive && dm_ClaimResult("Clock") != "" && dm_ClaimDue("Stockings", 20))
 		dm_Stockings(1)
-	else if (dm_ClaimResult("Clock") = "claimed")
-		dm_TripNext("clock")
+	else if (dm_ClaimResult("Clock") = "claimed" && JoinTrips && !youDied && !dm_NightInterrupt() && !dm_MondoInterrupt())
+		TripFrom := "clock", dm_BlueberryDis(), TripFrom := ""
 }
 dm_AlongTheHives() {
 	for keys in [[LeftKey], [FwdKey, RightKey]] {

@@ -331,9 +331,7 @@ dm_NoteOver(x, y, w, h) {
 }
 dm_HiveTake(nr) {
 	global
-	dm_SendInput "{" SC_E " down}"
-	Sleep 100
-	dm_SendInput "{" SC_E " up}"
+	dm_PressE()
 	HiveConfirmed := 1, dm_KeepSetting("HiveSlot", nr)
 	dm_setStatus("Claimed", "Hive Slot " nr)
 	dm_HiveView()

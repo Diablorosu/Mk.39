@@ -55,7 +55,7 @@
 			dm_setStatus("Waiting", left " Seconds")
 		Sleep left * 1000
 	}
-	if slept
+	if (slept && wait)
 		dm_WaitForBees()
 }
 dm_Respawn(settle) {

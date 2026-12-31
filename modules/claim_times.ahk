@@ -1,19 +1,38 @@
-﻿dm_Claims()
+﻿; numbers that outlast a restart, in settings\claim_times.ini; 0 takes one away, and a time that is over goes at the next start
+dm_Kept(part, name, value?)
 {
-	static list := Map("Clock", ["Wealth Clock", 3600], "AntPass", ["Ant Pass", 7200], "RoboPass", ["Robo Pass", 79200]
-		, "HoneyDis", ["Honey Dispenser", 3600], "TreatDis", ["Treat Dispenser", 3600]
-		, "BlueberryDis", ["Blueberry Dispenser", 14400], "StrawberryDis", ["Strawberry Dispenser", 14400]
-		, "CoconutDis", ["Coconut Dispenser", 14400, 7200], "GlueDis", ["Glue Dispenser", 79200, 3600]
-		, "RoyalJellyDis", ["Royal Jelly Dispenser", 79200]
-		, "Wreath", ["Honey Wreath", 1800], "Stockings", ["Stockings", 3600], "Feast", ["Beesmas Feast", 5400]
-		, "Gingerbread", ["Gingerbread House", 7200], "SnowMachine", ["Snow Machine", 7200], "Candles", ["Candles", 14400]
-		, "Samovar", ["Samovar", 21600], "LidArt", ["Lid Art", 28800], "GummyBeacon", ["Gummy Beacon", 28800]
-		, "RBPDelevel", ["Robo Bear Party De-level", 10800]
-		, "NormalMemoryMatch", ["Normal Memory Match", 7200], "MegaMemoryMatch", ["Mega Memory Match", 14400]
-		, "ExtremeMemoryMatch", ["Extreme Memory Match", 28800], "NightMemoryMatch", ["Night Memory Match", 28800]
-		, "WinterMemoryMatch", ["Winter Memory Match", 14400]
-		, "Honeystorm", ["Honeystorm", 14400], "StickerPrinter", ["Sticker Printer", 3600]
-		, "BlueBoost", ["Blue Field Booster", 2700], "RedBoost", ["Red Field Booster", 2700], "MountainBoost", ["Mountain Top Booster", 2700])
+	static file := "settings\claim_times.ini", parts := Map()
+	if !parts.Has(part)
+	{
+		parts[part] := known := Map()
+		try Loop Parse IniRead(file, part), "`n", "`r"
+			if RegExMatch(A_LoopField, "^(.+)=(\d+)$", &m)
+				(m[2] > 1000000000 && m[2] < nowUnix()) ? IniDelete(file, part, m[1]) : known[m[1]] := Integer(m[2])
+	}
+	if IsSet(value)
+	{
+		parts[part][name] := value
+		try value ? IniWrite(value, file, part, name) : IniDelete(file, part, name)
+	}
+	return parts[part].Get(name, 0)
+}
+; until when something rests, 12 hours at most, or 0
+dm_Until(part, name, seconds?)
+{
+	at := IsSet(seconds) ? dm_Kept(part, name, seconds ? nowUnix() + seconds : 0) : dm_Kept(part, name)
+	return (at > nowUnix() && at <= nowUnix() + 43200) ? at : 0
+}
+dm_Claims()
+{
+	static list := 0
+	if !list
+	{
+		list := Map("RBPDelevel", ["Robo Bear Party De-level", 10800], "BlueBoost", ["Blue Field Booster", 2700], "RedBoost", ["Red Field Booster", 2700], "MountainBoost", ["Mountain Top Booster", 2700])
+		for row in Countdown.list
+			if (row[1] != "Mobs")
+				list[row[2]] := [row[3], row[4]]
+		list["CoconutDis"].Push(7200), list["GlueDis"].Push(3600) ; again after so long when it wasn't reached
+	}
 	return list
 }
 dm_ClaimWaits()
@@ -66,9 +85,6 @@ dm_ClaimAfter(name)
 	switch name
 	{
 		case "Stockings": first := ["Clock", 1800]
-		case "NormalMemoryMatch": first := ["TreatDis", 900]
-		case "StrawberryDis": first := ["BlueberryDis", 1800]
-		case "AntPass": first := (AntPassAction = "challenge" || QuestAnt) ? 0 : ["HoneyDis", 900]
 		case "BlueberryDis": first := (beesmasActive && StockingsCheck) ? 0 : ["Clock", 900]
 		default: return 0
 	}
@@ -99,9 +115,7 @@ dm_ClaimPress(name)
 	{
 		if dm_WrongSign()
 			return 0
-		dm_SendInput "{" SC_E " down}"
-		Sleep 100
-		dm_SendInput "{" SC_E " up}"
+		dm_PressE()
 		start := A_TickCount
 		while (A_TickCount - start < 2500)
 		{

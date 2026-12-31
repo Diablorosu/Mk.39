@@ -1,16 +1,6 @@
 ﻿dm_QueueTasks()
 {
-	static machines := ["Clock", "Wealth Clock", 3600, "AntPass", "Ant Pass", 7200, "RoboPass", "Robo Pass", 79200, "HoneyDis", "Honey Dispenser", 3600
-			, "TreatDis", "Treat Dispenser", 3600, "BlueberryDis", "Blueberry Dispenser", 14400, "StrawberryDis", "Strawberry Dispenser", 14400
-			, "CoconutDis", "Coconut Dispenser", 14400, "GlueDis", "Glue Dispenser", 79200, "RoyalJellyDis", "Royal Jelly Dispenser", 79200]
-		, beesmas := ["Stockings", "Stockings", 3600, "Feast", "Beesmas Feast", 5400, "Gingerbread", "Gingerbread House", 7200, "SnowMachine", "Snow Machine", 7200
-			, "Candles", "Candles", 14400, "Samovar", "Samovar", 21600, "LidArt", "Lid Art", 28800, "GummyBeacon", "Gummy Beacon", 28800
-			, "RBPDelevel", "Robo Bear Party De-level", 10800, "WinterMemoryMatch", "Winter Memory Match", 14400]
-		, others := ["NormalMemoryMatch", "Normal Memory Match", 7200, "MegaMemoryMatch", "Mega Memory Match", 14400, "ExtremeMemoryMatch", "Extreme Memory Match", 28800
-			, "Honeystorm", "Honeystorm", 14400, "StickerPrinter", "Sticker Printer", 3600]
-		, bugs := ["Spider", "Spider", 1830, "Ladybugs", "Ladybugs", 330, "RhinoBeetles", "Rhino Beetles", 330, "Mantis", "Mantis", 1230, "Werewolf", "Werewolf", 3630, "Scorpions", "Scorpions", 1230]
-		, bosses := ["TunnelBear", "Tunnel Bear", 172800, "KingBeetle", "King Beetle", 86400, "StumpSnail", "Stump Snail", 345600, "CoconutCrab", "Coconut Crab", 129600]
-	tasks := [], faster := 1 - (MonsterRespawnTime ? MonsterRespawnTime : 0)*0.01
+	tasks := [], faster := dm_RespawnShare()
 	if (CheckNight = 1)
 		tasks.Push(["Night", "Night: Vicious Bee", 0, 86400])
 	if MondoBuffCheck
@@ -22,16 +12,16 @@
 		Loop 3
 			if (PlanterName%A_Index% != "None")
 				tasks.Push(["Planter", PlanterName%A_Index% " (" PlanterField%A_Index% ")", PlanterHarvestTime%A_Index%, 86400])
-	Loop bugs.Length//3
-		if (Bugrun%(b := bugs[3*A_Index-2])%Check || dm_QuestKill(b))
-			tasks.Push(["Bugrun", bugs[3*A_Index-1], LastBugrun%b% + Floor(bugs[3*A_Index]*faster), bugs[3*A_Index]*faster])
-	Loop bosses.Length//3
-		if %(b := bosses[3*A_Index-2])%Check
-			tasks.Push(["Bugrun", bosses[3*A_Index-1], Last%b% + Floor(bosses[3*A_Index]*faster), bosses[3*A_Index]*faster])
-	Machine(machines)
+	for b in ["Spider", "Ladybugs", "RhinoBeetles", "Mantis", "Werewolf", "Scorpions"]
+		if (Bugrun%b%Check || dm_QuestKill(b))
+			tasks.Push(["Bugrun", BugRun.Bugs[b].shown, LastBugrun%b% + Floor(Countdown.Of("Bugrun" b)*faster), Countdown.Of("Bugrun" b)*faster])
+	for b in ["TunnelBear", "KingBeetle", "StumpSnail", "CoconutCrab"]
+		if %b%Check
+			tasks.Push(["Bugrun", Bosses.List[b].shown, Last%b% + Bosses.Rest(b), Bosses.Rest(b)])
+	Machine("Clock,RoboPass,HoneyDis,AntPass,TreatDis,BlueberryDis,StrawberryDis,CoconutDis,GlueDis,RoyalJellyDis")
 	if beesmasActive
-		Machine(beesmas)
-	Machine(others)
+		Machine("Stockings,Feast,Gingerbread,SnowMachine,Candles,Samovar,LidArt,GummyBeacon,RBPDelevel,WinterMemoryMatch")
+	Machine("NormalMemoryMatch,MegaMemoryMatch,ExtremeMemoryMatch,Honeystorm,StickerPrinter")
 	if (BeesmasQuestCheck || LogQuestCheck)
 		for task in dm_BeesmasQueue()
 			tasks.Push(["QuestRotate", task, 0, 86400])
@@ -44,15 +34,11 @@
 			if (FieldBooster1 = colour || FieldBooster2 = colour || FieldBooster3 = colour)
 				tasks.Push(["Boost", colour " Booster", Max(dm_ClaimAt(colour "Boost"), Max(LastBlueBoost, LastRedBoost, LastMountainBoost)+FieldBoosterMins*60), 2700])
 	return tasks
-	Machine(list)
+	Machine(names)
 	{
-		Loop list.Length//3
-		{
-			name := list[3*A_Index-2]
-			if !%name%Check
-				continue
-			tasks.Push(["Collect", list[3*A_Index-1], dm_ClaimAt(name), list[3*A_Index]])
-		}
+		Loop Parse names, ","
+			if %A_LoopField%Check
+				tasks.Push(["Collect", dm_Claims()[A_LoopField][1], dm_ClaimAt(A_LoopField), dm_Claims()[A_LoopField][2]])
 	}
 }
 dm_QuestKill(bug)

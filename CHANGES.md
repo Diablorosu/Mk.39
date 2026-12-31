@@ -1,5 +1,15 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXIII (1.31.23):**
+  - Planters: when the next planter in the order belongs in the field that was just harvested, it is placed at once instead of on a second trip. Planter trips no longer wait for the bees.
+  - Quests: givers are only visited with a quest that is ready to hand in; the same visit gets the next one. Black Bear and Brown Bear have a new one an hour after the last, so their quest is handed in then. The rounds past every giver are gone. A giver whose quest isn't in the log gets no visit, so his first quest has to be taken by hand.
+  - Quest log: read as a whole only after a hand-in or once an hour (before: about every 10 minutes). In between the macro only looks at the quests that something has moved on.
+  - A quest without progress is set aside for 3 hours instead of one.
+  - Remembered over a restart: quests set aside, failed hand-ins, machines that didn't help a quest.
+  - King Beetle and other bosses: when one isn't there, the macro reads the time until it is back. If it can't, it looks for King Beetle again after 6 hours instead of 2.
+  - Quests that ask for the Honey, Treat or Royal Jelly Dispenser: the macro didn't go there at all.
+  - Blender in use: tried again after 15 minutes instead of every round. Werewolf: the timers said 30 minutes instead of an hour.
+  - Less code: respawn and waiting times in one list, no more waiting for a neighbour without a joint way.
 - **Mark XXXI.XXII (1.31.22):**
   - King Beetle, Tunnel Bear: a win counts at once, not only after looting. When the macro restarted while looting, the character walked to the dead King Beetle every two hours for a day.
   - "Guiding Star Active" still came about twice an hour for the Inspire buff, in the moment it runs out. The star now has to be there 3 seconds in a row.
