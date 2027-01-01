@@ -24,6 +24,7 @@ dm_gotoBooster(place) {
 	return note
 }
 dm_LookAround(place) => (dm_WrongSign(1), dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser((place = "stickerstack") ? [[1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [3, BackKey]]
+	: (place = "WindShrine") ? [[5, LeftKey], [5, RightKey], "hop b4 w0.6 hop b12", [3, RightKey], [3, BackKey], [4, LeftKey], [4, LeftKey], [3, FwdKey], [9, RightKey]]
 	: [[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
 dm_gotoPlanter(field, arrive := 1) => dm_GoTo("gtp", field, arrive)
 dm_gotoField(field, way := "") {
@@ -74,7 +75,7 @@ dm_StepCloser(steps) {
 	for step in steps {
 		if ((found[1] = 0 && !dm_WrongSign()) || dm_SignRed())
 			break
-		dm_WalkAll(dm_Walk(step*), 20), dm_WrongSign(1)
+		dm_WalkAll(IsObject(step) ? dm_Walk(step*) : Machines.Steps(step), 20), dm_WrongSign(1)
 		Sleep 300
 		found := dm_imgSearch("e_button.png", 30, "high")
 	}

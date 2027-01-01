@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXVI (1.31.26):**
+  - Wind Shrine: the last ledge takes two jumps. The character now lands between them, and jumps again when it is still below. Before, the second jump could come while it was still in the air, and it stayed at the foot of the ledge.
 - **Mark XXXI.XXV (1.31.25):**
   - Clean-up: code, settings and pictures that nothing used are gone, and pieces that were there twice are there once. The macro plays as before.
   - Settings page: the choice "Claim" (Detect or To Slot) is gone, because it had no effect.
