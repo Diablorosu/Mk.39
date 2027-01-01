@@ -145,6 +145,8 @@
 		return "Inactive Honey"
 	}
 	Ended() {
+		if Sprouts.field
+			return Sprouts.Over()
 		if (fieldOverrideReason = "Boost" && this.Boosted > 900 && this.Glitter > 900)
 			return "Boost Over"
 		return dm_MondoInterrupt() ? "Mondo" : ""
@@ -172,12 +174,17 @@
 		return (this.changed >= 3) ? "Next Quest Step" : ""
 	}
 	Errands() {
+		if Sprouts.field
+			return ""
 		if (BloomMode != "Never" && dm_BloomHunt()) {
 			this.noHoney := 0, this.again := 1
 			return ""
 		}
 		if dm_GatherBoostInterrupt()
 			return ""
+		Sprouts.Watch()
+		if Sprouts.Waiting()
+			return "Sprout"
 		if (fieldOverrideReason = "Manual Planter" && PlanterMode = 1 && MPlanterGatherA) {
 			if (nowUnix() - this.planterSeen > 120)
 				dm_PlanterTimeUpdate(FieldName, 0), this.planterSeen := nowUnix()

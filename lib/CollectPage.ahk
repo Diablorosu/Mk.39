@@ -12,7 +12,7 @@ class CollectPage {
 	static SnailHealth := 30000000
 	static Winter := [["Stockings", "Stockings"], ["Wreath", "Honey Wreath"], ["Feast", "Feast"], ["Gingerbread", "Gingerbread"], ["SnowMachine", "Snow Machine"], ["Candles", "Candles"]
 		, ["Samovar", "Samovar"], ["LidArt", "Lid Art"], ["GummyBeacon", "Gummy Beacon"], ["WinterMemoryMatch", "Winter Memory Match"], ["RBPDelevel", "Robo Party De-level"]]
-	__New(window, left, top, icon := (*) => 0, beesmas := (*) => 0) {
+	__New(window, left, top, icon := (*) => 0, beesmas := (*) => 0, sprouts := (*) => 0) {
 		this.window := window, this.beesmasOn := false, this.side := 1
 		this.collect := Form(window, left, top + 34), this.kill := Form(window, left, top + 34), this.tabs := []
 		for at, name in ["Collect", "Kill"] {
@@ -22,7 +22,7 @@ class CollectPage {
 			tab.OnEvent("Click", ((side, *) => this.Turn(side)).Bind(at)), this.tabs.Push(tab)
 		}
 		part := window.ui.part
-		window.ui.part := "Collect", this.BuildCollect(icon, beesmas)
+		window.ui.part := "Collect", this.BuildCollect(icon, beesmas, sprouts)
 		window.ui.part := "Kill", this.BuildKill()
 		window.ui.part := part
 		this.Turn(1)
@@ -32,7 +32,7 @@ class CollectPage {
 		this.tabs[1].Enabled := side = 2, this.tabs[2].Enabled := side = 1
 		Form.Swap(this.window, [this.collect, this.kill], (side = 1) ? this.collect : this.kill)
 	}
-	BuildCollect(icon, beesmas) {
+	BuildCollect(icon, beesmas, sprouts) {
 		page := this.collect
 		page.Card("Machines", 0, 0, 276, 186)
 		page.Check("ClockCheck", "Wealth Clock (tickets)", 12, 34, 230)
@@ -47,6 +47,7 @@ class CollectPage {
 		page.Card("Dispensers", 286, 0, 276, 186)
 		for at, one in [["HoneyDis", "Honey"], ["TreatDis", "Treat"], ["BlueberryDis", "Blueberry"], ["StrawberryDis", "Strawberry"], ["CoconutDis", "Coconut"], ["RoyalJellyDis", "Royal Jelly"], ["GlueDis", "Glue"], ["RoboPass", "Robo Pass"]]
 			page.Check(one[1] "Check", one[2], (at < 6) ? 12 : 144, 34 + Mod(at - 1, 5) * 29, 120)
+		page.Check("SproutCheck", "Sprouts", 144, 121, 120), page.Always(page.Button("SproutsOpen", "Types", 144, 148, 110, 26, () => sprouts(), , "primary"))
 		page.Card("Blender", 572, 0, 278, 186)
 		this.blender := ItemSlots(page, "Blender", 3, 278, CollectPage.BlenderItems, icon, (slot) => Form.Keep("BlenderTime" slot, 0))
 		page.Card("Memory Match", 0, 196, 276, 176)
@@ -145,4 +146,22 @@ class MemoryOptions extends SideWindow {
 			rows.Push({key: key, text: MemoryWishes.Name(key), note: (key = "Other" || GamePictures.HasPrize(key)) ? "" : "not recognised yet", on: !off.Has(key), tick: !off.Has(key)})
 		this.list.Set(rows)
 	}
+}
+class SproutsPage {
+	__New(window, left, top, do) {
+		page := this.form := Form(window, left, top)
+		page.Card("Sprout types", 0, 0, 530, 372), page.Always(page.Button("SproutsBack", "Back to Collect", 364, 3, 160, 23, () => do.Back(), , "primary"))
+		this.list := UiOrder(page.Put("Text", 10, 38, 510, 324, "vSproutList"), (key, after) => this.Keep("SproutOrder", Sprouts.Moved("", 0, key, after)), (key, on) => this.Keep("SproutOff", Sprouts.Ticked("", 0, key, on)))
+		this.list.Shut := (*) => Form.Locked
+		page.Card("Order", 540, 0, 310, 172)
+		page.Label("Tick the sprouts to collect and drag them into order. When there is more than one, the macro goes to the highest first.", 12, 34, 286, "h84 cMuted")
+		page.Button("SproutOrderReset", "Reset order", 12, 126, 138, 30, () => this.Keep("SproutOrder", ""))
+		page.Card("Where they come from", 540, 182, 310, 190)
+		page.Label("The macro uses the sprout summoner near the Red HQ when it is ready, every 16 hours. The game allows that with all eight legendary bee types.", 12, 34, 286, "h84 cMuted")
+		page.Check("SproutWildCheck", "Also other sprouts on the map", 12, 122, 286)
+		page.Label("The game announces them in its chat. Then the macro leaves its field.", 12, 146, 286, "h40 cMuted")
+		page.Refresh()
+	}
+	Keep(name, value) => (Form.Keep(name, value), this.Show())
+	Show() => this.list.Set(Sprouts.Rows())
 }

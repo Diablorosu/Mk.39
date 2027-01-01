@@ -1,4 +1,4 @@
-; Runs inside a test copy of the macro (as its settings\personal.ahk). Asks and answers through files in settings\test
+﻿; Runs inside a test copy of the macro (as its settings\personal.ahk). Asks and answers through files in settings\test
 SetTimer TestWhenReady, 300
 TestWhenReady() {
 	if !(Desk.main && Desk.main.buttons["Start"].Enabled)
@@ -14,7 +14,7 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside(), TestTimes(), TestAgain()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts()
 }
 TestAside() {
 	; what is left out for an hour stands in the file, so the next start knows it. TestAsideAgain is that next start
@@ -386,7 +386,7 @@ TestPages() {
 	TestSay(!fixed && MainGui["FieldPattern1"].Visible && MainGui["PasteGather1"].Visible, "fields: settings only shown when advanced")
 	Desk.main.Open("Settings"), Sleep(300), Shoot("Settings advanced"), Desk.main.Open("Gather"), Form.SetAnywhere("AdvancedGather", 0), Sleep(300)
 	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
-	TestAmulets(Shoot), TestPriority(Shoot), TestLock(), TestThemes()
+	TestAmulets(Shoot), TestPriority(Shoot), TestSproutPage(Shoot), TestLock(), TestThemes()
 }
 TestAmulets(shoot) { ; Keep old (1) and Do nothing (0): one of them or neither (2)
 	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(150))
@@ -405,7 +405,7 @@ TestAmulets(shoot) { ; Keep old (1) and Do nothing (0): one of them or neither (
 	TestSay(SettingRules.Check("ShellAmuletMode", 2).value = 2, "amulet: neither can be imported too")
 }
 TestLock() { ; Start locks what can be set on every page, whichever is open, a pause opens it but for what uses the game, and afterwards all is as before
-	free := "^(PriorityOpen|PriorityBack|QuestStepsShow|BeesmasQuestList|TimersButton|MPage(Left|Right)|StartButton|PauseButton|StopButton|Try(Use|Times|Endless|Reset|Ask)\w*|.*Help\d?|\w*SubTab|Notices|What is new|)$", all := []
+	free := "^(SproutsOpen|SproutsBack|PriorityOpen|PriorityBack|QuestStepsShow|BeesmasQuestList|TimersButton|MPage(Left|Right)|StartButton|PauseButton|StopButton|Try(Use|Times|Endless|Reset|Ask)\w*|.*Help\d?|\w*SubTab|Notices|What is new|)$", all := []
 	for hwnd, ctrl in MainGui
 		if (ctrl.Type ~= "^(Button|CheckBox|Edit|DDL|UpDown|Slider)$" && !(ctrl.HasOwnProp("UiLook") && ctrl.UiLook ~= "nav|menu"))
 			all.Push(ctrl)
@@ -452,7 +452,7 @@ TestPriority(shoot) { ; the way from the Quests page to the priority and back, a
 	Mouse(msg, x, y) => (SendMessage(msg, 1, y << 16 | x, QuestList.c), Sleep(60))
 	Kept(name) => IniRead("settings\dm_config.ini", "Quests", name, "")
 	for name, place in Desk.main.pages
-		if (place != "side" && place != "top" && name != "Priority")
+		if (place != "side" && place != "top" && name != "Priority" && name != "Sprouts")
 			TestSay(0, "page " name, "nothing is known to open it")
 	for running in [1, 0] {
 		Desk.main.Open("Priority"), Desk.Playing(running), locked := !MainGui["QuestPriorityCheck"].Enabled && !MainGui["QuestPinCheck"].Enabled, Desk.main.Open("Quests"), Sleep(300), Press("PriorityOpen"), there := Desk.main.window.ui.page
@@ -470,6 +470,57 @@ TestPriority(shoot) { ; the way from the Quests page to the priority and back, a
 	dm_QuestPriorityAsk("enable"), Sleep(100), TestSay(MainGui["QuestPriorityCheck"].Value && Kept("QuestPriorityCheck") = "1", "priority: switched on from Discord")
 	Press("QuestOrderReset"), TestSay(QuestList.rows[1].key = first && !InStr(Kept("QuestOrder"), "Black") = 0 && InStr(Kept("QuestOrder"), "Beesmas") = 1, "priority: order reset", Kept("QuestOrder"))
 	Form.SetAnywhere("PolarQuestCheck", 0), Form.SetAnywhere("BlackQuestCheck", 0), dm_QuestOrderShow()
+}
+TestSproutPage(shoot) { ; the types of sprouts: there and back, a tick, an order, and back to the usual one
+	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(400))
+	Mouse(msg, x, y) => (SendMessage(msg, 1, y << 16 | x, list.c), Sleep(60))
+	Kept(name) => IniRead("settings\dm_config.ini", "Collect", name, "")
+	Desk.main.Open("Collect"), Sleep(200), Press("SproutsOpen"), list := Desk.sprouts.list, Sleep(500), names := ""
+	for row in list.rows
+		names .= row.key (row.tick ? " " : "- ")
+	TestSay(Desk.main.window.ui.page = "Sprouts" && names = "Supreme Legendary Epic Gummy Rare Moon Common- ", "sprouts: seven types, all ticked but the common one", names), shoot("Sprouts")
+	Mouse(0x201, 32, 195), Mouse(0x202, 32, 195), Mouse(0x201, 32, 15), Mouse(0x202, 32, 15), Sleep(300)
+	TestSay(Kept("SproutOff") = "Supreme" && !list.rows[1].on && list.rows[7].on, "sprouts: a tick is kept", Kept("SproutOff"))
+	Mouse(0x201, 200, 75), Mouse(0x200, 200, 40)
+	Loop 6
+		Mouse(0x200, 200, 40 - A_Index * 6)
+	Sleep(300), Mouse(0x202, 200, 4), Sleep(700), TestSay(InStr(Kept("SproutOrder"), "Epic,Supreme,Legendary,Gummy") = 1, "sprouts: dragged to the top", Kept("SproutOrder"))
+	Press("SproutOrderReset"), TestSay(list.rows[1].key = "Supreme" && Kept("SproutOrder") = "", "sprouts: order reset")
+	Press("SproutsBack"), TestSay(Desk.main.window.ui.page = "Collect", "sprouts: back to Collect"), Form.SetAnywhere("SproutOff", "Common")
+}
+TestSprouts() { ; chat lines as Windows reads them, which one comes first, and a beam of light over a drawn sky
+	global SproutOrder := "Rare,Epic", SproutOff := "Common", SproutCheck := 1
+	text := ""
+	for line in ["[e 7P0INT has planted a pare Sprout... e]", "[A Sprout has appeared... ]", "[An Epic Sprout has appeared...]", "A Supreme Sprout has appeared", "[+25 Treats (from Sprout)]", "A Festive Sprout has appeared", "A Rune has appeared near the Sunflower Field", "a Legendary Sprout has appeared", "A Moon Sprout has appeared", "a Gummy Sprout has appeared"]
+		text .= ((one := Sprouts.Type(line)) ? one.type (one.planted ? "+" : "") : "-") " "
+	TestSay(text = "Rare+ Common Epic Supreme - - - Legendary Moon Gummy ", "sprouts: the type stands in the chat", text)
+	Said(type, y) => {type: type, planted: 0, y: y}
+	counts := ""
+	for lines in [[Said("Common", 300)], [Said("Common", 260)], [Said("Common", 200), Said("Epic", 300)], [Said("Epic", 120), Said("Epic", 290)], [Said("Epic", 250)]]
+		counts .= Sprouts.Fresh(lines).Length
+	TestSay(counts = "10110", "sprouts: an old line of the chat isn't a new sprout", counts)
+	now := nowUnix(), Sprouts.live := [{type: "Common", at: now}, {type: "Supreme", at: now}, {type: "Epic", at: now}, {type: "Rare", at: now - 400}]
+	TestSay(Sprouts.Waiting().type = "Epic" && Sprouts.live.Length = 2, "sprouts: the highest ticked one that is still there"), Sprouts.live := [], Sprouts.known := [], SproutOrder := "", SproutCheck := 0
+	TestSay(Sprouts.Near(28, -55)[1] = "Rose" && Sprouts.Near(-4, -125)[1] = "Pumpkin" && Sprouts.Near(-4, -125)[2] = "Cactus", "sprouts: the field of a place")
+	view := Gdip_CreateBitmap(1920, 1017), pen := Gdip_GraphicsFromImage(view), unit := 1017 / 1.400415
+	for part in [[0, 300, 0xFF63A8D1], [300, 717, 0xFF2F6B35]]
+		brush := Gdip_BrushCreateSolid(part[3]), Gdip_FillRectangle(pen, brush, 0, part[1], 1920, part[2]), Gdip_DeleteBrush(brush)
+	nothing := Sprouts.Beams(view).Length
+	for at in [20, -30] { ; a camera tilted 23 degrees down sees upright lines lean
+		for part in [[0, 300, 0xA2, 0xDC, 0xE0], [300, 1017, 0x75, 0xA8, 0x72]] {
+			points := ""
+			for corner in [[at - 2.5, part[1]], [at + 2.5, part[1]], [at + 2.5, part[2]], [at - 2.5, part[2]]]
+				points .= (A_Index > 1 ? "|" : "") Round(960 + unit * Tan(corner[1] * 0.0174533) * (Cos(0.401426) + (508.5 - corner[2]) / unit * Sin(0.401426)), 1) "," corner[2]
+			brush := Gdip_BrushCreateSolid(0xFF000000 | part[3] << 16 | part[4] << 8 | part[5]), spots := StrSplit(points, ["|", ","]), room := Buffer(32)
+			for value in spots
+				NumPut("Float", value, room, (A_Index - 1) * 4)
+			DllCall("gdiplus\GdipFillPolygon", "Ptr", pen, "Ptr", brush, "Ptr", room, "Int", 4, "Int", 0), Gdip_DeleteBrush(brush)
+		}
+	}
+	found := Sprouts.Beams(view), Gdip_DeleteGraphics(pen), Gdip_DisposeImage(view), text := nothing " "
+	for beam in found
+		text .= Round(beam.at, 1) "/" Round(beam.wide, 1) "/" Round(beam.far) " "
+	TestSay(!nothing && found.Length = 2 && Abs(found[1].at + 30) < 0.5 && Abs(found[2].at - 20) < 0.5 && Abs(found[1].wide - 5) < 0.5 && Abs(found[2].wide - 5) < 0.5, "sprouts: beams of light in a picture", text)
 }
 TestThemes() { ; the colours menu belongs to Mk.39, the other themes can't be changed, also not by colours kept by an older Mark
 	Shown() {

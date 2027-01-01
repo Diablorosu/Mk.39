@@ -38,6 +38,17 @@
 		MsgBox(why, "Mk.39 Macro", "Iconx")
 		ExitApp()
 	}
+	static CloseElsewhere() { ; this folder's macro, left running in another Windows session (an earlier remote desktop window), joins the game again and again and throws the account out here
+		SplitPath(A_AhkPath, , &folder), closed := 0, mine := Session(ProcessExist())
+		try {
+			for process in ComObjGet("winmgmts:").ExecQuery("SELECT ProcessId, ExecutablePath FROM Win32_Process WHERE Name LIKE 'AutoHotkey%'")
+				if ((there := Session(process.ProcessId)) != mine && there >= 0 && InStr(process.ExecutablePath "", folder "\") = 1)
+					ProcessClose(process.ProcessId), closed++
+		} catch as e
+			dm_NoteError(e)
+		return closed
+		Session(process) => DllCall("ProcessIdToSessionId", "UInt", process, "UInt*", &id := 0) ? id : -1
+	}
 	static CloseLeftovers(spare*) {
 		hidden := A_DetectHiddenWindows
 		DetectHiddenWindows(true)

@@ -16,6 +16,7 @@
 		"onett", {fly: [-60, -175, 0, 1.2], then: "b26 hop b30 r16 b5"},
 		"crib", {fly: [-60, -175, 0, 1.2], then: "b26 hop b34 r5 hop b5"},
 		"candles", {fly: [80, 15, 0, 0.8], then: "l4 b5"},
+		"sproutsummoner", {fly: [18.3, -20, 0, 0.8], then: "hop f6 b2"},
 		"robo", {fly: [62, -60, 0, 0.8], then: ""},
 		"black", {from: "ramp", then: "b14 r15"},
 		"riley", {fly: [40, -38, 0, 0.8], then: "hop f5 r3"},

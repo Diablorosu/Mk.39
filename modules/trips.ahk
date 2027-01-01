@@ -47,7 +47,7 @@ dm_StayLonger(&limit, seconds, start, quest, &questRound, drift := 0)
 dm_SomethingDue()
 {
 	static machines := ["Clock", "HoneyDis", "TreatDis", "BlueberryDis", "StrawberryDis", "CoconutDis", "GlueDis", "RoyalJellyDis", "RoboPass", "AntPass"
-		, "NormalMemoryMatch", "MegaMemoryMatch", "ExtremeMemoryMatch"]
+		, "NormalMemoryMatch", "MegaMemoryMatch", "ExtremeMemoryMatch", "Sprout"]
 		, boosters := ["Blue", "Red", "Mountain"]
 	now := nowUnix()
 	if (dm_NightInterrupt() || dm_MondoInterrupt() || dm_BugrunInterrupt() || dm_BeesmasInterrupt())

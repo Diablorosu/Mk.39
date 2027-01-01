@@ -1,5 +1,5 @@
 ﻿class Desk {
-	static main := 0, status := 0, tools := 0
+	static sprouts := 0, main := 0, status := 0, tools := 0
 	static Open() {
 		global MainGui, QuestList
 		dm_LoadTheme()
@@ -9,7 +9,7 @@
 		icon := (item) => ItemIcons.Of(item)
 		frame.Add("Gather", "GATHER", "side", (x, y) => GatherPage(w, x, y, patternlist, (name) => Desk.FieldChosen(name)))
 		frame.Loading(15)
-		frame.Add("Collect", "COLLECT", "side", (x, y) => Desk.collect := CollectPage(w, x, y, icon, () => Beesmas.Ask()))
+		frame.Add("Collect", "COLLECT", "side", (x, y) => Desk.collect := CollectPage(w, x, y, icon, () => Beesmas.Ask(), () => Desk.main.Open("Sprouts")))
 		frame.Loading(35)
 		frame.Add("Boost", "BOOST", "side", (x, y) => Desk.boost := BoostPage(w, x, y, icon, () => beesmasActive, () => CurrentField))
 		frame.Loading(50)
@@ -26,6 +26,8 @@
 		frame.Add("Priority", "", "Quests", (x, y) => QuestList := PriorityPage(w, x, y, {Back: (*) => Desk.main.Open("Quests"), Changed: (*) => dm_QuestOrderShow(), Moved: (self, key, after) => dm_QuestMoved(key, after)
 			, Ticked: (self, key, on) => dm_QuestTicked(key, on), Reset: (*) => dm_QuestOrderReset(), Steps: (*) => dm_BeesmasList()}).list)
 		frame.refresh["Priority"] := dm_QuestOrderShow
+		frame.Add("Sprouts", "", "Collect", (x, y) => Desk.sprouts := SproutsPage(w, x, y, {Back: (*) => Desk.main.Open("Collect")}))
+		frame.refresh["Sprouts"] := () => Desk.sprouts.Show()
 		frame.advanced := () => Desk.Advanced(true)
 		if BuffDetectReset
 			this.Advanced()

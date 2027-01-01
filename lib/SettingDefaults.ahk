@@ -29,7 +29,7 @@
 	LastBugrunMantis=1 | LastBugrunRhinoBeetles=1 | LastBugrunScorpions=1 | LastBugrunSpider=1 | LastBugrunWerewolf=1 | LastCandles=1 | LastClock=1 | LastCoconutCrab=1 | LastCoconutDis=1
 	LastCommando=1 | LastExtremeMemoryMatch=1 | LastFeast=1 | LastGingerbread=1 | LastGlueDis=1 | LastGummyBeacon=1 | LastHoneyDis=1 | LastHoneystorm=1
 	LastKingBeetle=1 | LastLidArt=1 | LastMegaMemoryMatch=1 | LastMondoBuff=1 | LastMountainBoost=1 | LastNightMemoryMatch=1 | LastNormalMemoryMatch=1
-	LastRBPDelevel=1 | LastRedBoost=1 | LastRoboPass=1 | LastRoyalJellyDis=1 | LastSamovar=1 | LastSnowMachine=1 | LastStickerPrinter=1 | LastStockings=1
+	LastRBPDelevel=1 | LastRedBoost=1 | LastRoboPass=1 | LastRoyalJellyDis=1 | LastSamovar=1 | LastSnowMachine=1 | LastSprout=1 | LastStickerPrinter=1 | LastStockings=1
 	LastStrawberryDis=1 | LastStumpSnail=1 | LastTreatDis=1 | LastTunnelBear=1 | LastWinterMemoryMatch=1 | LastWreath=1 | LidArtCheck=0 | MagicBeanMatchIgnore=0
 	MemoryOffNormal=* | MemoryOffMega=* | MemoryOffNight=* | MemoryOffExtreme=* | MemoryOffWinter=*
 	MemoryOrderNormal= | MemoryOrderMega= | MemoryOrderNight= | MemoryOrderExtreme= | MemoryOrderWinter=
@@ -37,7 +37,8 @@
 	MegaMemoryMatchCheck=0 | MemoryMatchInterruptCheck=0 | MicroConverterMatchIgnore=0 | MondoAction=Buff | MondoBuffCheck=0 | MondoLootDirection=Random | MondoSecs=120
 	MonsterRespawnTime=0 | MoonCharmMatchIgnore=0 | NeonberryMatchIgnore=0 | NightBellMatchIgnore=0 | NightMemoryMatchCheck=0 | NormalMemoryMatchCheck=0
 	OilMatchIgnore=0 | PineappleMatchIgnore=0 | RBPDelevelCheck=0 | RedExtractMatchIgnore=0 | RoboPassCheck=0 | RoyalJellyDisCheck=0 | RoyalJellyMatchIgnore=0
-	SamovarCheck=0 | ShellAmuletMode=1 | SilverEggMatchIgnore=0 | SmoothDiceMatchIgnore=0 | SnailTime=15 | SnowMachineCheck=0 | SoftWaxMatchIgnore=0
+	SamovarCheck=0 | ShellAmuletMode=1 | SilverEggMatchIgnore=0 | SmoothDiceMatchIgnore=0 | SnailTime=15 | SnowMachineCheck=0 | SoftWaxMatchIgnore=0 | SproutCheck=0 | SproutOff=Common
+	SproutOrder= | SproutWildCheck=1
 	StarJellyMatchIgnore=0 | StickerPrinterCheck=0 | StickerPrinterEgg=Basic | StingerCactusCheck=1 | StingerCheck=0 | StingerCloverCheck=1 | StingerDailyBonusCheck=0
 	StingerMatchIgnore=0 | StingerMountainTopCheck=1 | StingerPepperCheck=1 | StingerRoseCheck=1 | StingerSpiderCheck=1 | StockingsCheck=0 | StrawberryDisCheck=0
 	StrawberryMatchIgnore=0 | StumpSnailCheck=0 | SunflowerSeedMatchIgnore=0 | SuperSmoothieMatchIgnore=0 | SwirledWaxMatchIgnore=0 | TicketMatchIgnore=0

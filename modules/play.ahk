@@ -15,6 +15,8 @@ dm_StartMacro() {
 	SetKeyDelay 100 + KeyDelay
 	Desk.Playing(1)
 	dm_setStatus("Begin", "Macro")
+	if Startup.CloseElsewhere()
+		dm_setStatus("Startup", "Closed this macro in another Windows session")
 	priorityList := []
 	for digit in StrSplit(priorityListNumeric)
 		priorityList.Push(defaultPriorityList[digit])

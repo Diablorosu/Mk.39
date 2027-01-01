@@ -7,6 +7,7 @@
 		"StrawberryDis", {way: "strawberrydis", still: 500},
 		"CoconutDis", {way: "coconutdis", still: 500, when: () => !(CoconutBoosterCheck && BoostChaserCheck), deadly: "the Coconut Crab is there"},
 		"RoyalJellyDis", {way: "royaljellydis", still: 10500},
+		"Sprout", {way: "sproutsummoner", still: 1500, then: (claimed) => claimed ? Sprouts.Planted() : 0},
 		"Feast", {way: "feast", still: 3000, turn: -1, loot: [3, 3, 3, 2]},
 		"Gingerbread", {way: "gingerbread", still: 3000, steps: () => [[4, FwdKey], [3, FwdKey]]},
 		"Candles", {way: "candles", still: 4000, loot: [4, 6, -4, 4]},

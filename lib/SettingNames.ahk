@@ -34,7 +34,7 @@
 	global LastFeast, LastGingerbread, LastGlitter, LastGlueDis, LastGummyBeacon, LastHoneyDis, LastHoneystorm, LastHotkey2, LastHotkey3, LastHotkey4
 	global LastHotkey5, LastHotkey6, LastHotkey7, LastInvigoratingField, LastKingBeetle, LastLidArt, LastMegaMemoryMatch, LastMicroConverter, LastMondoBuff
 	global LastMotivatingField, LastMountainBoost, LastNightMemoryMatch, LastNormalMemoryMatch, LastPlanterGatherSlot, LastRBPDelevel, LastRedBoost
-	global LastRefreshingField, LastRoboPass, LastRoyalJellyDis, LastSamovar, LastSatisfyingField, LastShrine, LastSnowMachine, LastStickerPrinter
+	global LastRefreshingField, LastRoboPass, LastRoyalJellyDis, LastSamovar, LastSatisfyingField, LastShrine, LastSnowMachine, LastSprout, LastStickerPrinter
 	global LastStickerStack, LastStockings, LastStrawberryDis, LastStumpSnail, LastTreatDis, LastTunnelBear, LastWhirligig, LastWinterMemoryMatch, LastWreath
 	global LidArtCheck, LogQuestCheck, LogQuestProgress, MachineSSCheck, MagicBeanMatchIgnore, MainChannelCheck, MainChannelID, MaxAllowedPlanters
 	global MConvertFullBagHarvest, MegaMemoryMatchCheck, MemoryMatchInterruptCheck, MGatherPlanterLoot, MHarvestInterval, MicroConverterMatchIgnore, MondoAction
@@ -68,6 +68,7 @@
 	global PlanterName3, PlanterNectar1, PlanterNectar2, PlanterNectar3, PlanterOfPlentyCheck, PlanterSS1, PlanterSS2, PlanterSS3, PlanterSSCheck
 	global PlasticPlanterCheck, PolarQuestCheck, PolarQuestGatherInterruptCheck, PolarQuestProgress, priorityListNumeric, PrivServer
 	global PublicFallback, PumpkinBoosterCheck, PumpkinFieldCheck, QuestBlendCount, QuestBlendUntil, QuestBoostCheck, QuestGatherMins, QuestGatherReturnBy
+	global SproutCheck, SproutOff, SproutOrder, SproutWildCheck
 	global QuestOff, QuestOrder, QuestPinCheck, QuestPriorityCheck, QuestShare, QuestStuckMins, QuestTries, QueueDiscord, RBPDelevelCheck, ReconnectHour
 	global ReconnectInterval, ReconnectMethod, ReconnectMin, RecordScreens, RedClayPlanterCheck, RedExtractMatchIgnore, ReportChannelCheck, ReportChannelID
 	global RileyQuestCheck, RileyQuestGatherInterruptCheck, RileyQuestProgress, RoboPassCheck, RoseBoosterCheck, RoseFieldCheck, RoyalJellyDisCheck
