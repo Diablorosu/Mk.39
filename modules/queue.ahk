@@ -21,7 +21,7 @@
 	Machine("Clock,RoboPass,HoneyDis,AntPass,TreatDis,BlueberryDis,StrawberryDis,CoconutDis,GlueDis,RoyalJellyDis")
 	if beesmasActive
 		Machine("Stockings,Feast,Gingerbread,SnowMachine,Candles,Samovar,LidArt,GummyBeacon,RBPDelevel,WinterMemoryMatch")
-	Machine("NormalMemoryMatch,MegaMemoryMatch,ExtremeMemoryMatch,Honeystorm,StickerPrinter")
+	Machine("NormalMemoryMatch,MegaMemoryMatch,ExtremeMemoryMatch,Honeystorm,StickerPrinter,Sprout")
 	if (BeesmasQuestCheck || LogQuestCheck)
 		for task in dm_BeesmasQueue()
 			tasks.Push(["QuestRotate", task, 0, 86400])

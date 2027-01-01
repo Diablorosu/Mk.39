@@ -53,7 +53,7 @@ dm_Collect() {
 	}
 	for game in ["Normal", "Mega", "Extreme"]
 		dm_MemoryMatch(game)
-	dm_Honeystorm(), dm_HoneyLB(), dm_StickerPrinter()
+	dm_Honeystorm(), dm_HoneyLB(), dm_StickerPrinter(), Visits.Go("Sprout")
 }
 dm_BlueberryDis() => Visits.Go("BlueberryDis")
 dm_Feast() => Visits.Go("Feast")

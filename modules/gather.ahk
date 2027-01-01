@@ -3,7 +3,7 @@
 		, ConvertGatherFlag
 	if (dm_NightInterrupt() || dm_MondoInterrupt())
 		return
-	if (!dm_GatherBoostInterrupt() && (dm_BugrunInterrupt() || dm_BeesmasInterrupt() || dm_MemoryMatchInterrupt()))
+	if (!Sprouts.field && !dm_GatherBoostInterrupt() && (dm_BugrunInterrupt() || dm_BeesmasInterrupt() || dm_MemoryMatchInterrupt()))
 		return
 	dm_AvoidMondo()
 	fieldOverrideReason := LastGatherReason := FieldPlan.Choose()
@@ -14,6 +14,8 @@
 	else if (FieldAt != FieldName)
 		dm_Reset()
 	if (FieldPlan.Renew() = 2 || !dm_GatherTravel() || FieldPlan.Renew() = 2)
+		return
+	if (Sprouts.field && !Sprouts.Here())
 		return
 	dm_autoFieldBoost(FieldName), dm_fieldBoostGlitter(), dm_PlanterTimeUpdate(FieldName)
 	quest := dm_QuestStart(), ConvertGatherFlag := !(fieldOverrideReason = "Quest" && RotateQuest ~= "^(Polar|Black)$")
@@ -46,7 +48,7 @@
 		if !onward
 			dm_GatherHome(trip.reason)
 	}
-	if (trip.reason != "New Settings")
+	if (trip.reason != "New Settings" && !Sprouts.field)
 		dm_currentFieldDown()
 	dm_AvoidMondo()
 }

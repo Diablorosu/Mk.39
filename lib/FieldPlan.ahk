@@ -3,6 +3,10 @@
 		, "PatternInvertLR", "invertLR", "UntilMins", "gathertime", "UntilPack", "percent", "ReturnType", "convert", "SprinklerLoc", "sprinkler"
 		, "SprinklerDist", "distance", "RotateDirection", "camera", "RotateTimes", "turns", "DriftCheck", "drift")
 	static Choose() {
+		if Sprouts.field {
+			this.Take(Sprouts.field), this.Put("UntilMins", 10)
+			return "Sprout"
+		}
 		if (BoostChaserCheck && (field := this.Boosted())) {
 			this.Take(field)
 			if (nowUnix() - GatherFieldBoostedStart > 900 && nowUnix() - LastGlitter > 900)
@@ -63,6 +67,8 @@
 		slot := this.slot, own := slot && AdvancedGather, best := this.Best(FieldName), now := Map()
 		for part, key in this.parts
 			now[part] := own ? Field%part%%slot% : best[key]
+		if (fieldOverrideReason = "Sprout")
+			now["UntilMins"] := 10
 		if (fieldOverrideReason = "Quest") {
 			if !slot
 				now["UntilMins"] := QuestGatherMins
@@ -73,6 +79,7 @@
 	static Dropped() {
 		switch fieldOverrideReason {
 			case "None": return this.slot != CurrentFieldNum || FieldName%CurrentFieldNum% != FieldName
+			case "Sprout": return !SproutCheck
 			case "Boost": return !BoostChaserCheck
 			case "Quest": return this.order != this.Ranking() || RotateQuest && !((RotateQuest = "Beesmas" || RotateQuest = "Log") ? dm_LogOn(dm_QuestNow()) : %RotateQuest%QuestCheck)
 			case "Manual Planter": return !(PlanterMode = 1 && MPlanterGatherA)

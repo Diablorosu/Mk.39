@@ -9,7 +9,7 @@
 	}
 	CheckNight := 0
 }
-dm_NightInterrupt() => CheckNight = 1 && (dm_ClaimDue("NightMemoryMatch") || ViciousBee.Wanted())
+dm_NightInterrupt() => CheckNight = 1 && !Sprouts.busy && (dm_ClaimDue("NightMemoryMatch") || ViciousBee.Wanted())
 dm_confirmNight() {
 	dm_Reset(0, 0, 0)
 	dm_setStatus("Confirming", "Night")

@@ -43,6 +43,7 @@
 #Include "Flight.ahk"
 #Include "Machines.ahk"
 #Include "Visits.ahk"
+#Include "Sprouts.ahk"
 #Include "PlanterPlan.ahk"
 #Include "GroundLook.ahk"
 #Include "FieldCheck.ahk"
@@ -67,7 +68,7 @@
 #Include "AdvancedPage.ahk"
 #Include "DebugReport.ahk"
 #Warn VarUnset, Off
-VersionID := "1.31.29"
+VersionID := "1.32.0"
 RunWith32() {
 	SplitPath A_AhkPath, , &folder
 	if (A_PtrSize = 4)

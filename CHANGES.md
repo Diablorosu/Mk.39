@@ -1,5 +1,11 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.O (1.32.0):**
+  - Collect page: "Sprouts" among the dispensers. The macro uses the sprout summoner near the Red HQ when it is ready (every 16 hours), finds the field the sprout grew in, gathers there until it pops and picks up its loot.
+  - "Types" below it opens a page with the seven types: Common, Rare, Epic, Legendary, Supreme, Moon and Gummy. Tick the ones to collect and drag them into order, as on the Quest priority page. When there is more than one, the macro goes to the highest first. At the start all but the common sprout are ticked, the rarest first.
+  - Sprouts that grow by themselves or that others plant count too, if you like: the macro reads them in the game's chat and stops gathering for them.
+  - The type is read in the chat. The field is found by the sprout's beam of light: the red cannon throws the character over the map, and it looks around on the way.
+  - When the remote desktop opens a new Windows session, the macro of the old session could keep running unseen. It joined the game every few minutes and threw the account out. Now the macro closes that older copy when it starts.
 - **Mark XXXI.XXIX (1.31.29):**
   - Kill page: the King Beetle and the Stump Snail each have two tick boxes for the amulet, "Keep old" and "Do nothing". Only one can be ticked at a time, or neither. With neither ticked the macro does the same as with "Do nothing": the question about the new amulet stays open for you. Your present choice is kept.
 - **Mark XXXI.XXVIII (1.31.28):**

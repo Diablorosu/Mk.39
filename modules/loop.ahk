@@ -8,13 +8,13 @@
 		played := 0
 		for name in priorityList
 			if !dm_GroupRests(name)
-				SetKeyDelay(100 + KeyDelay), dm_FreshStart(), QueueGroup := name, went := Outings, tasks[name](), played := 1, QuestLogOld := QuestLogOld || (Outings != went && !(name ~= "^(GoGather|QuestRotate)$"))
+				SetKeyDelay(100 + KeyDelay), dm_FreshStart(), Sprouts.Tend(), QueueGroup := name, went := Outings, tasks[name](), played := 1, QuestLogOld := QuestLogOld || (Outings != went && !(name ~= "^(GoGather|QuestRotate)$"))
 		if !played
 			Sleep 1000
 	}
 }
 dm_MondoInterrupt() {
-	if (MondoBuffCheck != 1)
+	if (MondoBuffCheck != 1 || Sprouts.busy)
 		return 0
 	minute := Integer(FormatTime(A_NowUTC, "m")), rested := nowUnix() - LastMondoBuff > 960
 	return minute < 14 && rested && (MondoAction = "Kill" || !dm_GatherBoostInterrupt())
