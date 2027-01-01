@@ -19,6 +19,16 @@ Hop() {
 	HyperSleep(100)
 	Send "{" SC_Space " up}"
 }
+Spin(key, eighths) {
+	; one press at a time: of several at once the game can lose some in a field full of effects, and the whole way goes wrong
+	Loop eighths {
+		HyperSleep(100)
+		Send "{" key " down}"
+		HyperSleep(50)
+		Send "{" key " up}"
+	}
+	HyperSleep(150)
+}
 StandStill() {
 	static held := []
 	if A_IsPaused {
