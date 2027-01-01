@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.VIII (1.32.8):**
+  - Walks: the macro asks Windows itself whether a walk is under way. Before, a running macro could stop noticing that, after which it ended every walk after 5 seconds: the character stayed by the hives and every trip failed until the macro was restarted.
+  - Gathering: when the game refuses the sprinkler at every spot, the macro knows at once that this is no field, and goes there again.
+  - Gathering: the yellow hives are no longer taken for flowers. With nothing new in the bag the game itself has to say that the character is back in a field; otherwise it resets and sets off again.
 - **Mark XXXII.VII (1.32.7):**
   - Wind Shrine: at the foot of the last ledge the character jumps until the shrine's sign shows, up to five tries, each a bit further along the ledge. Before, it tried once or twice from the same place, and on some accounts it mostly stayed below.
 - **Mark XXXII.VI (1.32.6):**

@@ -29,7 +29,7 @@
 	Boosted => nowUnix() - GatherFieldBoostedStart
 	Glitter => nowUnix() - LastGlitter
 	Run() {
-		round := beside := early := 0
+		round := beside := early := 0, bag := dm_BagPercent()
 		while this.Goes() {
 			this.Mouse()
 			if !DisableToolUse
@@ -49,15 +49,15 @@
 					break
 				}
 				Sleep 50
-			} until (!GetKeyState("F14") || looks >= 3600)
+			} until (!dm_Walks() || looks >= 3600)
 			Click "Up"
 			if this.reason {
 				if (!GatherTrip.Urgent(this.reason) && InStr(patterns[FieldPattern], ";@NoInterrupt"))
-					KeyWait "F14", "T180 L"
+					dm_WalkWait "T180 L"
 				break
 			}
 			; the snail's shell in Stump looks like plain ground. Four times in a row is a mistake, such as a wall in view
-			if (FieldName != "Stump" && beside < 4 && (back := dm_BackToField()) != 1) {
+			if (FieldName != "Stump" && beside < 4 && (back := dm_BackToField(dm_BagPercent() <= bag)) != 1) {
 				if !back {
 					this.reason := "Left Field"
 					break

@@ -28,8 +28,8 @@ dm_WalkRoute(steps, face, end := "")
 {
 	dm_setShiftLock(0)
 	dm_createPath(dm_Route(steps, face, end))
-	KeyWait "F14", "D T5 L"
-	KeyWait "F14", "T120 L"
+	dm_WalkWait "D T5 L"
+	dm_WalkWait "T120 L"
 	dm_endWalk()
 }
 dm_FieldFace(field)

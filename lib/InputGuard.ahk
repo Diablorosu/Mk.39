@@ -69,3 +69,18 @@ dm_IsGameAt(point)
 	try return WinGetProcessName("ahk_id " DllCall("GetAncestor", "Ptr", DllCall("WindowFromPoint", "Int64", point, "Ptr"), "UInt", 2, "Ptr")) ~= "i)^Roblox"
 	return 0
 }
+; F14 is down while a walk script walks. Asked of Windows itself: what AutoHotkey's GetKeyState and KeyWait go by is a copy of this
+; program's own, which once stayed behind for hours, and every walk was ended after 5 seconds
+dm_Walks() => (DllCall("GetAsyncKeyState", "Int", 0x7D, "Short") & 0x8000) ? 1 : 0
+; the options of KeyWait: D for down instead of up, T for the longest wait in seconds
+dm_WalkWait(options := "")
+{
+	down := InStr(options, "D") ? 1 : 0, limit := RegExMatch(options, "T([\d.]+)", &most) ? most[1] * 1000 : 0, began := A_TickCount
+	while (dm_Walks() != down)
+	{
+		if (limit && A_TickCount - began >= limit)
+			return 0
+		Sleep 10
+	}
+	return 1
+}

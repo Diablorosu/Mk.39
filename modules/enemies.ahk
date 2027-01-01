@@ -42,9 +42,9 @@ dm_searchForE() {
 	sides := "Loop 16 {`n" 'Send "{" FwdKey " down}"' "`nWalk(3 * Ceil(A_Index / 2))`n" 'Send "{" FwdKey " up}{" RotRight " 2}"' "`n}"
 	dm_GamePlace()
 	MouseMove windowX + 350, windowY + dm_GameTop() + 100
-	dm_createWalk(sides), KeyWait("F14", "D T5 L")
+	dm_createWalk(sides), dm_WalkWait("D T5 L")
 	end := A_TickCount + 90000, found := 0
-	while (!(found := dm_SeesE()) && GetKeyState("F14") && A_TickCount < end)
+	while (!(found := dm_SeesE()) && dm_Walks() && A_TickCount < end)
 		Sleep 10
 	dm_endWalk()
 	if !found

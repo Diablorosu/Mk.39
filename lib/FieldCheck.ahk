@@ -2,6 +2,9 @@
 	global SprinklerType, SC_1
 	if (SprinklerType = "None")
 		return 0
+	; the game's message about it can be gone by now
+	if (Sprinklers.refused > 1 && Sprinklers.refused = Sprinklers.square.Length)
+		return 1
 	Loop 4 {
 		if (outside := dm_imgSearch("standing.png", 30, "lowright")[1] = 0)
 			break
@@ -13,6 +16,20 @@
 	dm_SendInput "{" SC_1 "}"
 	Sleep 700
 	return dm_imgSearch("standing.png", 30, "lowright")[1] = 0
+}
+; sets a sprinkler and reads what the game says to that: 1 when it says this is no field
+dm_NoField() {
+	if (SprinklerType = "None")
+		return 0
+	Loop 2 {
+		dm_SendInput "{" SC_1 "}"
+		Loop 4 {
+			Sleep 250
+			if (dm_imgSearch("standing.png", 30, "lowright")[1] = 0)
+				return 1
+		}
+	}
+	return 0
 }
 dm_FieldAgain(field, loc, dist) {
 	dm_setStatus("Failed", "Not in " field ", going there again")
@@ -26,11 +43,12 @@ dm_FieldAgain(field, loc, dist) {
 	return 0
 }
 ; 1: it is in the field, 2: it was beside it and walked back, 0: it didn't get back
-dm_BackToField() {
+dm_BackToField(empty := 0) {
 	if !Ground.Outside()
 		return 1
 	dm_setStatus("Detected", "Beside " FieldName ", walking back"), dm_KeepPicture("left " FieldName), began := A_TickCount
-	if !Ground.Back()
+	; the yellow hives look like flowers too: with nothing new in the bag the game itself has to say that this is a field
+	if (!Ground.Back() || empty && dm_NoField())
 		return 0
 	dm_setStatus("Gathering", "Back in " FieldName " after " Round((A_TickCount - began) / 1000) " s"), Sprinklers.missed := 0
 	return 2

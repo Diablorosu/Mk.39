@@ -22,7 +22,7 @@
 }
 dm_WalkedAlive(way) {
 	dm_gotoCollect(way, 0), stop := A_TickCount + 180000, arrived := 0
-	while (A_TickCount < stop && !youDied && !(arrived := !GetKeyState("F14")))
+	while (A_TickCount < stop && !youDied && !(arrived := !dm_Walks()))
 		Sleep 250
 	dm_endWalk()
 	return arrived

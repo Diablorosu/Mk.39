@@ -109,8 +109,8 @@ dm_BloomHunt()
 	{
 		f := dm_BloomField(), f.front += away[2]*Cos(f.turn) - away[1]*Sin(f.turn), f.side += away[1]*Cos(f.turn) + away[2]*Sin(f.turn)
 		dm_createWalk("dm_Ai.Petals(14000)", , dm_AiVars(f))
-		KeyWait "F14", "D T5 L"
-		KeyWait "F14", "T20 L"
+		dm_WalkWait "D T5 L"
+		dm_WalkWait "T20 L"
 		dm_endWalk()
 	}
 	else if !youDied
@@ -143,8 +143,8 @@ dm_BloomHunt()
 		if (Trim(steps, "`n") = "")
 			return
 		dm_createWalk(steps)
-		KeyWait "F14", "D T5 L"
-		KeyWait "F14", "T20 L"
+		dm_WalkWait "D T5 L"
+		dm_WalkWait "T20 L"
 		dm_endWalk()
 	}
 }

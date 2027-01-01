@@ -321,7 +321,7 @@ dm_TakeItem(name) {
 		return 0
 	dm_GamePlace()
 	MouseMove windowX + spot[1], windowY + spot[2]
-	KeyWait "F14", "T120 L"
+	dm_WalkWait "T120 L"
 	dm_endWalk()
 	if (name != "glitter")
 		dm_setStatus("Placing", name)
@@ -398,7 +398,7 @@ dm_PlaceHere(name, field, slot, there) {
 	found := dm_TakeItem(name)
 	if (!found && slot) {
 		dm_setStatus("Searching", name " in the inventory, second look")
-		KeyWait "F14", "T120 L"
+		dm_WalkWait "T120 L"
 		Loop 5 {
 			dm_SendInput "{" ZoomOut "}"
 			Sleep 100
@@ -493,8 +493,8 @@ dm_FetchPlanter(i) {
 	if (loot = 1) {
 		dm_setStatus("Looting", name " Loot")
 		dm_createWalk(dm_Walk(7, BackKey, RightKey))
-		KeyWait "F14", "D T5 L"
-		KeyWait "F14", "T20 L"
+		dm_WalkWait "D T5 L"
+		dm_WalkWait "T20 L"
 		dm_endWalk()
 		dm_loot(9, 5, "left")
 	}
