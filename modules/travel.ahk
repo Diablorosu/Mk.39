@@ -24,6 +24,7 @@ dm_gotoBooster(place) {
 	return note
 }
 dm_LookAround(place) => (dm_WrongSign(1), dm_imgSearch("e_button.png", 30, "high")[1] = 0 && !dm_WrongSign()) || dm_SignRed() || (dm_KeepPicture("arrived " place), dm_StepCloser((place = "stickerstack") ? [[1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [1, BackKey], [2, LeftKey], [4, FwdKey], [3, BackKey]]
+	: (place = "booster red") ? ["f8 b4 l25 f8 l10", [3, BackKey], [3, RightKey], [3, FwdKey]]
 	: (place = "WindShrine") ? [[5, LeftKey], [5, RightKey], "hop b4 w0.6 hop b12", [3, RightKey], [3, BackKey], [4, LeftKey], [4, LeftKey], [3, FwdKey], [9, RightKey]]
 	: [[3, LeftKey], [3, FwdKey], [3, RightKey], [3, RightKey], [3, BackKey], [3, BackKey], [3, LeftKey], [3, LeftKey], [3, FwdKey]]))
 dm_gotoPlanter(field, arrive := 1) => dm_GoTo("gtp", field, arrive)

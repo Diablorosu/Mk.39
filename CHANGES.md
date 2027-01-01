@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXVII (1.31.27):**
+  - Red Field Booster: inside the Red HQ the character keeps off the back wall while it walks to the booster. Before, it could catch on the scoreboard there.
+  - Walking home from Pine Tree, Pumpkin and Cactus: the character waits for a boost of speed to end before it takes the cannon.
+  - Leaving a field: the camera is turned one key press at a time. Before, all presses came at once, and in a field full of effects the game could lose some. Then the character walked the whole way home in the wrong direction, and lost a full bag.
 - **Mark XXXI.XXVI (1.31.26):**
   - Wind Shrine: the last ledge takes two jumps. The character now lands between them, and jumps again when it is still below. Before, the second jump could come while it was still in the air, and it stayed at the foot of the ledge.
 - **Mark XXXI.XXV (1.31.25):**
