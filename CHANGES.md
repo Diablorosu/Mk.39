@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXIX (1.31.29):**
+  - Kill page: the King Beetle and the Stump Snail each have two tick boxes for the amulet, "Keep old" and "Do nothing". Only one can be ticked at a time, or neither. With neither ticked the macro does the same as with "Do nothing": the question about the new amulet stays open for you. Your present choice is kept.
 - **Mark XXXI.XXVIII (1.31.28):**
   - Walking home from Pine Tree, Pumpkin and Cactus: a new way to the blue cannon that leaves more room at the white fence, and the character looks for the cannon's sign instead of counting its steps. Before, a boost of speed could make the steps too long. Then it passed the fence on the wrong side, ended up in Rose Field and lost a full bag.
   - If the sign doesn't show, the character walks home the way it does from Rose Field.
