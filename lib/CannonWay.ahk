@@ -61,3 +61,30 @@ AtCannon() {
 	Gdip_DisposeImage(view)
 	return found
 }
+ToSign() {
+	; feels along the path for the blue cannon: left, less far back to the right, a bit forward, until its sign shows. Counting alone isn't enough, as Haste makes steps too long
+	static ways := [[LeftKey, 6, RightKey], [RightKey, 4, LeftKey], [FwdKey, 2.5, BackKey]]
+	dm_GamePlace(dm_Game())
+	Loop 13 {
+		turn := A_Index, Hop()
+		for way in ways {
+			seen := 0
+			Send "{" way[1] " down}"
+			Walk(way[2], , Look)
+			Send "{" way[1] " up}"
+			if (seen || AtCannon())
+				Loop 4 {
+					Sleep 300
+					if AtCannon()
+						return Note("found in round " turn)
+					dm_Walk(0.7, way[3])
+				}
+		}
+	}
+	return !Note("not found")
+	Look(done) => seen := AtCannon()
+	Note(what) {
+		try FileAppend(FormatTime(, "HH:mm:ss") " blue cannon " what "`n", "settings\walk_log.txt")
+		return 1
+	}
+}
