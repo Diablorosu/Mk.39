@@ -1,5 +1,5 @@
 ﻿class Desk {
-	static sprouts := 0, main := 0, status := 0, tools := 0
+	static sprouts := 0, quests := 0, main := 0, status := 0, tools := 0
 	static Open() {
 		global MainGui, QuestList
 		dm_LoadTheme()
@@ -13,7 +13,8 @@
 		frame.Loading(35)
 		frame.Add("Boost", "BOOST", "side", (x, y) => Desk.boost := BoostPage(w, x, y, icon, () => beesmasActive, () => CurrentField))
 		frame.Loading(50)
-		frame.Add("Quests", "QUESTS", "side", (x, y) => QuestsPage(w, x, y, dm_BeesmasList, () => Desk.main.Open("Priority")))
+		frame.Add("Quests", "QUESTS", "side", (x, y) => Desk.quests := QuestsPage(w, x, y, dm_BeesmasList, () => Desk.main.Open("Priority")))
+		frame.refresh["Quests"] := () => Desk.quests.ShowAll()
 		frame.Add("Planters", "PLANTERS", "side", (x, y) => PlantersPage(w, x, y, timers, () => 0))
 		frame.Loading(70)
 		frame.Add("Status", "STATUS", "side", (x, y) => Desk.status := StatusPage(w, x, y, () => dm_setStatus("Detected", "The log was turned over")))

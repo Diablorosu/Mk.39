@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.IX (1.32.9):**
+  - Quests page: "Do all quests" is a tick box instead of a button. Unticking it brings back the quests that were ticked before. When there is nothing to go back to, for example after the old button, it unticks every quest.
+  - The box shows whether every quest is ticked: it goes off when you untick one yourself.
 - **Mark XXXII.VIII (1.32.8):**
   - Walks: the macro asks Windows itself whether a walk is under way. Before, a running macro could stop noticing that, after which it ended every walk after 5 seconds: the character stayed by the hives and every trip failed until the macro was restarted.
   - Gathering: when the game refuses the sprinkler at every spot, the macro knows at once that this is no field, and goes there again.
