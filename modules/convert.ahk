@@ -14,7 +14,7 @@
 		if (BackpackPercentFiltered > 0 || dm_BagHasPollen()) && !dm_EmptyBag(&filled)
 			return
 		since := nowUnix() - LastConvertBalloon
-		if !(ConvertBalloon = "Always" || (ConvertBalloon = "Every" && since > ConvertMins * 60) || (ConvertBalloon = "Gather" && (ConvertGatherFlag || since > 2700)))
+		if (Sprouts.Hurry || !(ConvertBalloon = "Always" || (ConvertBalloon = "Every" && since > ConvertMins * 60) || (ConvertBalloon = "Gather" && (ConvertGatherFlag || since > 2700))))
 			return
 		ConvertGatherFlag := 0, BalloonTried := nowUnix()
 		if (filled || dm_BalloonThere(&filled) && filled)

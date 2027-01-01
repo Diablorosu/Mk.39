@@ -79,6 +79,7 @@
 				this.live.Push(one), dm_setStatus("Detected", this.About(one.type)[2] (this.Off().Has(one.type) ? " - not ticked" : ""))
 		this.begun := 1
 	}
+	static Hurry => this.busy || this.Waiting() ; the balloon can wait, a sprout is gone after five minutes
 	static Waiting() { ; the one to go to first. Without anyone it is gone after five minutes
 		off := this.Off(), best := 0, rank := Map()
 		for at, key in this.Order()
@@ -265,9 +266,9 @@
 			while (x < last) {
 				c := NumGet(line + x * 4, "UInt"), r := (c >> 16 & 255), s := (b1 >> 16 & 255), side := 0
 				if (r > s) {
-					if (58 < (d := r - 0.86 * s) && d < 96 && s < 215 && Fits(b1, c))
+					if (s < 215 && Abs(r - 0.86 * s - 77) <= 10 && Fits(b1, c))
 						side := 1
-				} else if (58 < (d := s - 0.86 * r) && d < 96 && r < 215 && Fits(c, b1))
+				} else if (r < 215 && Abs(s - 0.86 * r - 77) <= 10 && Fits(c, b1))
 					side := 2
 				if side {
 					at := ATan(((x - 4 - middle) / unit) / down) * 57.29578, slot := Round(at * 2)
@@ -289,7 +290,7 @@
 					break
 				}
 		return beams
-		Fits(out, seen) => Abs((seen & 255) - Min(255, 0.86 * (out & 255) + 45)) <= 14 && (out & 255) < 215 && (out >> 8 & 255) < 215 && Abs((seen >> 8 & 255) - 0.86 * (out >> 8 & 255) - 76) <= 14
+		Fits(out, seen) => Abs((seen & 255) - Min(255, 0.86 * (out & 255) + 45)) <= 14 && Abs((seen >> 8 & 255) - Min(255, 0.86 * (out >> 8 & 255) + 76)) <= 14 ; before a pale sky green and blue are at their end
 		Straight(slots) { ; where a straight edge runs over eight rows or more
 			found := [], last := ""
 			for slot, one in slots {
