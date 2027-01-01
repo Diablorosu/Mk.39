@@ -224,8 +224,8 @@ dm_ShrineGive() {
 	}
 	Sleep 500
 	dm_createWalk(Legs("fr7 f10 fr10 b9 r2 b1.75 l3  4x(l5 b1.5 r5 b1.5)  2x(l15 f1 r15 f1)  l15  4x(f1.5 r5 f1.5 l5)"))
-	KeyWait "F14", "D T5 L"
-	KeyWait "F14", "T60 L"
+	dm_WalkWait "D T5 L"
+	dm_WalkWait "T60 L"
 	dm_endWalk()
 	dm_setStatus("Collected", "Wind Shrine")
 	if (ShrineIndex%ShrineRot% != "Infinite") {
@@ -308,8 +308,8 @@ dm_toBooster(which) {
 	dm_ClaimDone(claim)
 	Sleep 1000
 	dm_createWalk(Legs((which = "mountain") ? "l8" : (which = "red") ? "b8 fr9" : "r8"))
-	KeyWait "F14", "D T5 L"
-	KeyWait "F14", "T10 L"
+	dm_WalkWait "D T5 L"
+	dm_WalkWait "T10 L"
 	dm_endWalk()
 	Loop 10 {
 		for field, booster in FieldBoosters()

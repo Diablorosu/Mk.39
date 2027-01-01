@@ -5,7 +5,7 @@ dm_GoTo(kind, place, arrive := 1, way := "") {
 	dm_setShiftLock(0)
 	dm_createPath(way || dm_FileWay(kind, place) || dm_OwnWay(kind, place))
 	if !arrive
-		return (KeyWait("F14", "D T5 L"), "")
+		return (dm_WalkWait("D T5 L"), "")
 	dm_WalkDone(), note := dm_WalkTitle(), dm_endWalk()
 	return note
 }
@@ -57,9 +57,9 @@ dm_walkFrom(field, path := "") {
 		return HiveConfirmed := 0
 	dm_setShiftLock(0)
 	dm_createWalk(path, , dm_PathVars() '#Include "WalkWatch.ahk"`nBlockedCheck := ' (act ? 1 : 0) ', BagLow := ' (bag <= AutoResetPack ? 1 : 0) (NewWalk ? ', WatchStep := WatchedWalk' : ''))
-	KeyWait "F14", "D T5 L"
+	dm_WalkWait "D T5 L"
 	dm_setStatus("Traveling", "Hive")
-	KeyWait "F14", "T200 L"
+	dm_WalkWait "T200 L"
 	note := dm_WalkTitle(), dm_endWalk(), dm_KeepPicture("way home " field)
 	if (note = "blocked reset") {
 		dm_setStatus("Detected", "Walk is blocked - Return: Reset, bag " Round(bag) "%")
@@ -88,7 +88,7 @@ dm_GummyLair() {
 		dm_GamePlace()
 		MouseMove windowX + drop[1], windowY + drop[2]
 	}
-	KeyWait "F14", "T120 L"
+	dm_WalkWait "T120 L"
 	dm_endWalk()
 	if (drop && (near := dm_GummyNear()))
 		dm_Drag(windowX + drop[1], windowY + drop[2], windowX + windowWidth // 2, windowY + windowHeight // 2, 5)

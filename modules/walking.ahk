@@ -71,8 +71,8 @@ dm_CloseStrayWalks() {
 		try ProcessClose WinGetPID(window)
 }
 dm_WalkDone(limit := 120) {
-	KeyWait "F14", "D T5 L"
-	KeyWait "F14", "T" limit " L"
+	dm_WalkWait "D T5 L"
+	dm_WalkWait "T" limit " L"
 }
 dm_WalkAll(movement, limit := 120, vars := "") {
 	dm_createWalk(movement, , vars), dm_WalkDone(limit)

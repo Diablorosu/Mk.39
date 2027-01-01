@@ -94,8 +94,8 @@
 				return "sent"
 			case "here":
 				dm_createPath(dm_OwnNames(FileRead("paths\" step[2] ".ahk")))
-				KeyWait "F14", "D T5 L"
-				KeyWait "F14", "T120 L"
+				dm_WalkWait "D T5 L"
+				dm_WalkWait "T120 L"
 				dm_endWalk()
 				Sleep 700
 				return "walked"
@@ -174,8 +174,8 @@
 				return dm_findHiveSlot() ? "FOUND hive" : "NOT FOUND"
 			case "giver", "path":
 				dm_createPath((step[1] = "path") ? dm_OwnNames(FileRead("paths\" step[2] ".ahk")) : (dm_FileWay("gtq", step[2]) || dm_OwnWay("gtq", step[2])))
-				KeyWait "F14", "D T5 L"
-				KeyWait "F14", "T120 L"
+				dm_WalkWait "D T5 L"
+				dm_WalkWait "T120 L"
 				dm_endWalk()
 				if (step[1] = "giver")
 					dm_FindGiver(step[2])

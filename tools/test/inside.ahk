@@ -14,7 +14,7 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts(), TestShrine()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestSignal(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts(), TestShrine()
 }
 TestShrine() {
 	; donations from the Boost page are made while a quest gathers; the field boosters still wait. run.sh puts TestTrip, TestSign and TestGive in the trip's place
@@ -308,6 +308,17 @@ class PretendGround extends Ground {
 					, this.x += right * Cos(turn) + ahead * Sin(turn), this.y += ahead * Cos(turn) - right * Sin(turn)
 		}
 	}
+}
+TestSignal() {
+	global SprinklerType
+	Send "{F14 up}"
+	before := dm_Walks(), SetTimer(() => Send("{F14 down}"), -300), down := dm_WalkWait("D T5 L"), there := dm_Walks()
+	SetTimer(() => Send("{F14 up}"), -300), up := dm_WalkWait("T5 L"), began := A_TickCount, late := dm_WalkWait("D T0.5 L")
+	TestSay(!before && down && there && up && !dm_Walks() && !late && Abs(A_TickCount - began - 500) < 300, "sees when a walk begins and ends, and doesn't wait longer than told")
+	kept := [SprinklerType, Sprinklers.refused, Sprinklers.square], SprinklerType := "Diamond", Sprinklers.square := [0, 0, 0, 0]
+	Sprinklers.refused := 4, began := A_TickCount, all := dm_OutsideField() && A_TickCount - began < 500, Sprinklers.refused := 3
+	some := dm_OutsideField(), SprinklerType := kept[1], Sprinklers.refused := kept[2], Sprinklers.square := kept[3]
+	TestSay(all && !some, "no sprinkler could be set anywhere: knows that this is no field")
 }
 TestGround() {
 	wrong := "", count := 0

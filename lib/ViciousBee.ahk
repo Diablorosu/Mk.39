@@ -124,9 +124,9 @@ class ViciousBee {
 		return ways
 	}
 	static Walk(way, vars := "", fighting := 0) {
-		dm_OpenChat(), dm_createWalk(way, , vars), KeyWait("F14", "D T5 L")
+		dm_OpenChat(), dm_createWalk(way, , vars), dm_WalkWait("D T5 L")
 		end := A_TickCount + 20000, empty := 0, seen := {what: "", field: ""}
-		while (GetKeyState("F14") && A_TickCount < end) {
+		while (dm_Walks() && A_TickCount < end) {
 			news := this.Chat()
 			if (news.what = "defeated" || (news.what = "attacking" && !fighting && !youDied)) {
 				seen := news
@@ -168,7 +168,7 @@ class ViciousBee {
 		static opened := 0
 		dm_GamePlace()
 		if (nowUnix() - opened >= 40) {
-			if GetKeyState("F14")
+			if dm_Walks()
 				this.Hover()
 			else
 				dm_OpenChat()

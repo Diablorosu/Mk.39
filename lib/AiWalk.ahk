@@ -323,7 +323,7 @@ class dm_Ai
 	static Detour()
 	{
 		global LookTime, AwayTime
-		if (this.busy || !GetKeyState("F14") || A_TickCount - this.last < 500)
+		if (this.busy || !dm_Walks() || A_TickCount - this.last < 500)
 			return
 		this.busy := this.bubbles := 1, begin := A_TickCount
 		held := ""

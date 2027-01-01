@@ -276,8 +276,8 @@ dm_HiveView() {
 }
 dm_WalkCode(code) {
 	dm_createWalk(code)
-	KeyWait "F14", "D T5 L"
-	KeyWait "F14", "T60 L"
+	dm_WalkWait "D T5 L"
+	dm_WalkWait "T60 L"
 	dm_endWalk()
 }
 dm_StartOver() {

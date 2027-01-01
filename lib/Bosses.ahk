@@ -169,14 +169,14 @@
 		health := BossHealth("Snail"), result := "", looks := empty := 0
 		way := (ai ? "if dm_Ai.Roam(30000)`n	return`n" : "") Legs("r2.5 f2.5 l2.5 b2.5 l2.5 f2.5 r2.5 b2.5 l2.5 b2.5 r2.5 f2.5 r2.5 b2.5 l2.5 f2.5")
 		Loop {
-			if (paces && !GetKeyState("F14")) {
+			if (paces && !dm_Walks()) {
 				if supreme
 					dm_fieldDriftCompensation()
 				if (currentWalk.name = "snail")
 					Send "{F13}"
 				else
 					dm_createWalk(way, "snail", ai ? dm_AiVars({front: 0, side: 0, frontMax: 4, sideMax: 4, turn: 0, round: supreme ? 1 : 2}) : "")
-				KeyWait "F14", "D T5 L"
+				dm_WalkWait "D T5 L"
 			}
 			Click "Down"
 			Sleep 50
@@ -217,12 +217,12 @@
 			FileDelete fell
 		began := A_TickCount, seen := 0, left := 100, result := "", way := "dm_Crab.Fight(60000)", vars := dm_AiVars({front: 0, side: 0, frontMax: 10, sideMax: 14, turn: 0, loot: 1}) "`n#Include `"CrabMind.ahk`"`n"
 		Loop {
-			if !GetKeyState("F14") {
+			if !dm_Walks() {
 				if (currentWalk.name = "crab")
 					Send "{F13}"
 				else
 					dm_createWalk(way, "crab", vars)
-				KeyWait "F14", "D T5 L"
+				dm_WalkWait "D T5 L"
 			}
 			Click "Down"
 			Sleep 100
@@ -277,12 +277,12 @@
 				dm_SendInput "{" ZoomOut " 4}"
 			way := dm_Walk(16, FwdKey) "`n" dm_Walk(6, BackKey) "`ndm_Ai.x := dm_Ai.y := 0`ndm_Ai.Roam(20000)"
 			Loop {
-				if (ai && !GetKeyState("F14")) {
+				if (ai && !dm_Walks()) {
 					if (currentWalk.name = "chick")
 						Send "{F13}"
 					else
 						dm_createWalk(way, "chick", dm_AiVars({front: 0, side: 0, frontMax: 4, sideMax: 5, turn: 0}))
-					KeyWait "F14", "D T5 L"
+					dm_WalkWait "D T5 L"
 				}
 				Click
 				Sleep 100

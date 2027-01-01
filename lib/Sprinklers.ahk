@@ -1,11 +1,11 @@
 ﻿class Sprinklers {
-	static missed := 0, square := []
+	static missed := 0, square := [], refused := 0 ; refused: how many of the spots the game called outside a field, however high it jumped
 	static sizes := Map("sunflower", [5.625, 9], "dandelion", [11.25, 4.5], "mushroom", [5.625, 7.875], "blue flower", [12.375, 3.375], "clover", [9, 6.75]
 		, "spider", [9, 9], "strawberry", [6.75, 9], "bamboo", [13.5, 5.625], "pineapple", [7.875, 13.5], "stump", [6.75, 6.75], "cactus", [6.75, 11.25]
 		, "pumpkin", [6.75, 11.25], "pine tree", [11.25, 7.875], "rose", [11.25, 6.75], "mountain top", [10.125, 6.75], "pepper", [6.75, 10.125], "coconut", [6.75, 10.125])
 	static others := Map("Silver", [[1, 0]], "Golden", [[1, 0], [1, 1]], "Diamond", [[1, 0], [1, 1], [0, 1]])
 	static Place(field, place, distance) {
-		this.missed := 0, this.square := []
+		this.missed := this.refused := 0, this.square := []
 		if (SprinklerType = "None")
 			return
 		half := this.sizes[StrLower(field)]
@@ -52,6 +52,7 @@
 				return 1
 			wait := Max(100, Min(500, wait + change))
 		}
+		this.refused += (change < 0)
 		return 0
 	}
 	static Nearest(&x := 0, &y := 0) {

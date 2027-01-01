@@ -148,7 +148,7 @@ dm_gather(name, round, size := "M", width := 1, corner := 0) {
 		settings .= dm_CameraCode(!!way) (way ? "`n" dm_AiVars(place) : "")
 		dm_createWalk(dm_AiPattern(patterns[name], way), "pattern", settings)
 	}
-	if !KeyWait("F14", "D T5 L")
+	if !dm_WalkWait("D T5 L")
 		dm_endWalk()
 }
 dm_CameraCode(level) => StrReplace("
