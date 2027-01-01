@@ -42,7 +42,7 @@ class QuestsPage {
 		Form.SetAnywhere("AntPassCheck", 1), Form.SetAnywhere("AntPassAction", "Pass")
 		MsgBox("Ant Passes are now collected too, as you can see on the Collect page. " name " Bee's Picnic quest needs them.", name " Bee", 0x40000 " Owner" this.window.Hwnd)
 	}
-	AboutBlack() => MsgBox("This works for the quests that Black Bear gives again and again. Finish the quests of the main story first.", "Black Bear", 0x40000 " Owner" this.window.Hwnd)
+	AboutBlack() => MsgBox("This works for the quests that Black Bear gives again and again. Finish the quests of the main story first: the macro does those when `"Other quests of the quest log`" is ticked too, under Quest priority.", "Black Bear", 0x40000 " Owner" this.window.Hwnd)
 	AboutPetals() => MsgBox("Quests for petals take long, most of all when you have done many quests for this bee already. The macro gathers in the field of the quest, or in a field with many of those petals.", "Petals", 0x40000 " Owner" this.window.Hwnd)
 }
 class PriorityPage {
