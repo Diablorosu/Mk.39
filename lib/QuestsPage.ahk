@@ -10,7 +10,7 @@ class QuestsPage {
 		this.Giver("Brown", "Brown Bear", 287, 196, 176)
 		this.Giver("Bucko", "Bucko Bee", 574, 0, 186, true, (on) => on ? (this.NeedPasses("Bucko"), petals(on)) : 0)
 		this.Giver("Riley", "Riley Bee", 574, 196, 176, true, (on) => on ? (this.NeedPasses("Riley"), petals(on)) : 0)
-		page.Card("For every quest", 0, 246, 276, 126), page.Always(page.Button("PriorityOpen", "Quest priority", 124, 3, 146, 23, () => priority(), , "primary"))
+		page.Card("", 0, 246, 276, 126), page.Button("DoAllQuests", "Do all quests", 6, 3, 116, 23, () => this.All()), page.Always(page.Button("PriorityOpen", "Quest priority", 124, 3, 146, 23, () => priority(), , "primary"))
 		page.Label("Gather at most", 10, 26, 112), page.Count("QuestGatherMins", 1, 999, 122, 26, 58), page.Label("minutes", 184, 26, 70)
 		page.Label("Go home by", 10, 47, 92), page.Turn("QuestGatherReturnBy", ["Walk", "Reset", "Auto"], 112, 47, 110)
 		page.Check("QuestBoostCheck", "Use the Boost page too", 10, 66, 220)
@@ -27,6 +27,14 @@ class QuestsPage {
 		top := stops ? 76 : 54
 		shown := page.Put("Text", 10, top, 258, h - top - 6, "v" name "QuestProgress")
 		page.Bind(name "QuestProgress", shown, (value) => shown.Text := StrReplace(value, "|", "`n"))
+	}
+	All() { ; ticks every quest, those switched off one by one in the priority too
+		for name in ["Polar", "Honey", "Black", "Brown", "Bucko", "Riley", "Beesmas", "Log"]
+			Form.SetAnywhere(name "QuestCheck", 1)
+		Form.SetAnywhere("QuestOff", "")
+		if (passes := !Form.Value("AntPassCheck"))
+			Form.SetAnywhere("AntPassCheck", 1), Form.SetAnywhere("AntPassAction", "Pass")
+		MsgBox("Every quest is ticked now: all six on this page, the Beesmas quests and the other quests of the quest log.`n`nHoney Bee's quest is handed in too. So is Gummy Bear's, which costs a gumdrop each time. Untick them here or under Quest priority if you don't want that. Some quests use up items, such as gumdrops in the Blender or gifts to the Wind Shrine." (passes ? "`n`nAnt Passes are now collected too, for the Picnic quests." : ""), "All quests", 0x40000 " Owner" this.window.Hwnd)
 	}
 	NeedPasses(name) {
 		if Form.Value("AntPassCheck")
