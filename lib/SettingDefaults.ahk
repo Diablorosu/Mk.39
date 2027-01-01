@@ -66,7 +66,7 @@
 	BeesmasQuestCheck=0 | BeesmasQuestProgress=Unknown | BlackQuestCheck=0 | BlackQuestProgress=Unknown | BrownQuestCheck=0
 	BrownQuestProgress=Unknown | BuckoQuestCheck=0 | BuckoQuestGatherInterruptCheck=1 | BuckoQuestProgress=Unknown | HandInQuestCheck=1 | HoneyQuestCheck=0 | HoneyQuestProgress=Unknown
 	LastBlackQuest=1 | LastBrownQuest=1 | LogQuestCheck=0 | LogQuestProgress=Unknown | PolarQuestCheck=0 | PolarQuestGatherInterruptCheck=1 | PolarQuestProgress=Unknown
-	QuestBlendCount=0 | QuestBlendUntil=0 | QuestBoostCheck=0 | QuestGatherMins=5 | QuestGatherReturnBy=Walk | QuestOff= | QuestOrder= | QuestPinCheck=1
+	QuestBlendCount=0 | QuestBlendUntil=0 | QuestBoostCheck=0 | QuestGatherMins=5 | QuestGatherReturnBy=Walk | QuestOff= | QuestOrder= | QuestPinCheck=1 | QuestsBefore=
 	QuestPriorityCheck=1 | RileyQuestCheck=0 | RileyQuestGatherInterruptCheck=1 | RileyQuestProgress=Unknown
 	[Settings]
 	AlwaysOnTop=0 | AnnounceGuidingStar=0 | AutoClickerHotkey=F4 | BuffDetectReset=0 | ClickCount=1000

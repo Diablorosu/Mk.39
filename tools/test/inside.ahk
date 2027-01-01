@@ -516,14 +516,28 @@ TestPriority(shoot) { ; the way from the Quests page to the priority and back, a
 	all := ["Polar", "Honey", "Black", "Brown", "Bucko", "Riley", "Beesmas", "Log"], was := Map(), missing := "", passes := [Form.Value("AntPassCheck"), Form.Value("AntPassAction")]
 	for name in all
 		was[name] := Form.Value(name "QuestCheck")
-	Press("PriorityBack"), Form.SetAnywhere("AntPassCheck", 0), Form.SetAnywhere("QuestOff", "Log gummybear"), SetTimer(Shut, 200), Press("DoAllQuests"), SetTimer(Shut, 0)
+	Press("PriorityBack"), Form.SetAnywhere("AntPassCheck", 0), Form.SetAnywhere("QuestOff", "Log gummybear"), before := Ticks(), SetTimer(Shut, 200), Press("DoAllQuests"), SetTimer(Shut, 0)
 	for name in all
 		missing .= (Kept(name "QuestCheck") = "1" && Form.Value(name "QuestCheck")) ? "" : name " "
-	TestSay(missing = "" && Kept("QuestOff") = "" && QuestOff = "" && Form.Value("AntPassCheck"), "quests: all ticked with one button", missing QuestOff), shoot("Quests all")
+	TestSay(missing = "" && Kept("QuestOff") = "" && QuestOff = "" && Form.Value("AntPassCheck"), "quests: all ticked with one box", missing QuestOff), shoot("Quests all")
 	Press("PriorityOpen"), Sleep(300), missing := ""
 	for row in QuestList.rows
 		missing .= row.tick ? "" : row.key " "
 	TestSay(missing = "", "quests: all ticked in the priority too", missing)
+	Ticks(text := "") {
+		for name in all
+			text .= Form.Value(name "QuestCheck") ? 1 : 0
+		return text " " QuestOff " " Form.Value("AntPassCheck") " " MainGui["DoAllQuests"].Value
+	}
+	Press("PriorityBack"), said := Ticks() "; ", Press("DoAllQuests"), said .= Ticks()
+	TestSay(said = "11111111  1 1; " before, "quests: unticked brings back what was ticked", said " / " before)
+	Form.SetAnywhere("QuestOff", "")
+	for name in all
+		Form.SetAnywhere(name "QuestCheck", 1)
+	Desk.quests.ShowAll(), said := MainGui["DoAllQuests"].Value, Press("DoAllQuests")
+	TestSay(said && InStr(Ticks(), "00000000 ") = 1 && !MainGui["DoAllQuests"].Value, "quests: nothing known from before, all off", said " " Ticks())
+	SetTimer(Shut, 200), Press("DoAllQuests"), SetTimer(Shut, 0), Press("BrownQuestCheck")
+	TestSay(!MainGui["DoAllQuests"].Value && Kept("QuestsBefore") = "", "quests: one unticked, the box is off too", Kept("QuestsBefore"))
 	for name in all
 		Form.SetAnywhere(name "QuestCheck", was[name])
 	Form.SetAnywhere("AntPassCheck", passes[1]), Form.SetAnywhere("AntPassAction", passes[2])

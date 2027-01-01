@@ -69,7 +69,7 @@
 	global PlasticPlanterCheck, PolarQuestCheck, PolarQuestGatherInterruptCheck, PolarQuestProgress, priorityListNumeric, PrivServer
 	global PublicFallback, PumpkinBoosterCheck, PumpkinFieldCheck, QuestBlendCount, QuestBlendUntil, QuestBoostCheck, QuestGatherMins, QuestGatherReturnBy
 	global SproutCheck, SproutOff, SproutOrder, SproutWildCheck
-	global QuestOff, QuestOrder, QuestPinCheck, QuestPriorityCheck, QuestShare, QuestStuckMins, QuestTries, QueueDiscord, RBPDelevelCheck, ReconnectHour
+	global QuestOff, QuestOrder, QuestPinCheck, QuestPriorityCheck, QuestsBefore, QuestShare, QuestStuckMins, QuestTries, QueueDiscord, RBPDelevelCheck, ReconnectHour
 	global ReconnectInterval, ReconnectMethod, ReconnectMin, RecordScreens, RedClayPlanterCheck, RedExtractMatchIgnore, ReportChannelCheck, ReportChannelID
 	global RileyQuestCheck, RileyQuestGatherInterruptCheck, RileyQuestProgress, RoboPassCheck, RoseBoosterCheck, RoseFieldCheck, RoyalJellyDisCheck
 	global RoyalJellyMatchIgnore, SamovarCheck, SessionBossKills, SessionBugKills, SessionConvertTime, SessionDisconnects, SessionGatherTime

@@ -10,13 +10,13 @@ class QuestsPage {
 		this.Giver("Brown", "Brown Bear", 287, 196, 176)
 		this.Giver("Bucko", "Bucko Bee", 574, 0, 186, true, (on) => on ? (this.NeedPasses("Bucko"), petals(on)) : 0)
 		this.Giver("Riley", "Riley Bee", 574, 196, 176, true, (on) => on ? (this.NeedPasses("Riley"), petals(on)) : 0)
-		page.Card("", 0, 246, 276, 126), page.Button("DoAllQuests", "Do all quests", 6, 3, 116, 23, () => this.All()), page.Always(page.Button("PriorityOpen", "Quest priority", 124, 3, 146, 23, () => priority(), , "primary"))
+		page.Card("", 0, 246, 276, 126), box := this.tick := page.Put("CheckBox", 9, 5, 119, 20, "vDoAllQuests", "Do all quests"), box.OnEvent("Click", (ctrl, *) => this.All(ctrl.Value)), page.rules.Push({ctrl: box, when: 0}), page.Always(page.Button("PriorityOpen", "Quest priority", 128, 3, 145, 23, () => priority(), , "primary"))
 		page.Label("Gather at most", 10, 26, 112), page.Count("QuestGatherMins", 1, 999, 122, 26, 58), page.Label("minutes", 184, 26, 70)
 		page.Label("Go home by", 10, 47, 92), page.Turn("QuestGatherReturnBy", ["Walk", "Reset", "Auto"], 112, 47, 110)
 		page.Check("QuestBoostCheck", "Use the Boost page too", 10, 66, 220)
 		page.Check("HandInQuestCheck", "Hand in all but Honey Bee's", 10, 84, 262)
 		page.Check("BeesmasQuestCheck", "Beesmas quests", 10, 103, 150), page.Always(page.Button("BeesmasQuestList", "List", 200, 101, 64, 24, () => beesmasList()))
-		page.Refresh()
+		page.DefineProp("Refresh", {Call: (it) => (Form.Prototype.Refresh.Call(it), this.ShowAll())}), page.Refresh()
 	}
 	Giver(name, title, x, y, h, stops := false, also := 0) {
 		page := this.form
@@ -28,13 +28,39 @@ class QuestsPage {
 		shown := page.Put("Text", 10, top, 258, h - top - 6, "v" name "QuestProgress")
 		page.Bind(name "QuestProgress", shown, (value) => shown.Text := StrReplace(value, "|", "`n"))
 	}
-	All() { ; ticks every quest, those switched off one by one in the priority too
-		for name in ["Polar", "Honey", "Black", "Brown", "Bucko", "Riley", "Beesmas", "Log"]
+	static Kinds := ["Polar", "Honey", "Black", "Brown", "Bucko", "Riley", "Beesmas", "Log"]
+	IsAll() { ; "+Log ..." in QuestOff is a tick, everything else is off
+		for name in QuestsPage.Kinds
+			if !Form.Value(name "QuestCheck")
+				return 0
+		return !(Form.Value("QuestOff") ~= "(^|,)[^+,]")
+	}
+	ShowAll() { ; what was ticked before counts only as long as every quest is ticked
+		this.tick.Value := on := this.IsAll()
+		if (!on && Form.Value("QuestsBefore") != "")
+			Form.Keep("QuestsBefore", "")
+	}
+	All(on) { ; ticks every quest, those switched off one by one in the priority too; off: back to what was ticked before, or none
+		if !on {
+			part := StrSplit(Form.Value("QuestsBefore") || "00000000|||", "|")
+			for at, name in QuestsPage.Kinds
+				Form.SetAnywhere(name "QuestCheck", Integer(SubStr(part[1], at, 1)))
+			Form.SetAnywhere("QuestOff", part[4])
+			if (part[2] = "0")
+				Form.SetAnywhere("AntPassCheck", 0), Form.SetAnywhere("AntPassAction", part[3])
+			return this.ShowAll()
+		}
+		before := "", passes := !Form.Value("AntPassCheck")
+		for name in QuestsPage.Kinds
+			before .= Form.Value(name "QuestCheck") ? 1 : 0
+		before .= "|" (passes ? 0 : 1) "|" Form.Value("AntPassAction") "|" Form.Value("QuestOff")
+		for name in QuestsPage.Kinds
 			Form.SetAnywhere(name "QuestCheck", 1)
 		Form.SetAnywhere("QuestOff", "")
-		if (passes := !Form.Value("AntPassCheck"))
+		if passes
 			Form.SetAnywhere("AntPassCheck", 1), Form.SetAnywhere("AntPassAction", "Pass")
-		MsgBox("Every quest is ticked now: all six on this page, the Beesmas quests and the other quests of the quest log.`n`nHoney Bee's quest is handed in too. So is Gummy Bear's, which costs a gumdrop each time. Untick them here or under Quest priority if you don't want that. Some quests use up items, such as gumdrops in the Blender or gifts to the Wind Shrine." (passes ? "`n`nAnt Passes are now collected too, for the Picnic quests." : ""), "All quests", 0x40000 " Owner" this.window.Hwnd)
+		Form.Keep("QuestsBefore", before), this.ShowAll()
+		MsgBox("Every quest is ticked now: all six on this page, the Beesmas quests and the other quests of the quest log. Untick the box to go back to the quests you had before.`n`nHoney Bee's quest is handed in too. So is Gummy Bear's, which costs a gumdrop each time. Some quests use up items, such as gumdrops in the Blender or gifts to the Wind Shrine." (passes ? "`n`nAnt Passes are now collected too, for the Picnic quests." : ""), "All quests", 0x40000 " Owner" this.window.Hwnd)
 	}
 	NeedPasses(name) {
 		if Form.Value("AntPassCheck")
