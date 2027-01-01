@@ -494,7 +494,22 @@ TestPriority(shoot) { ; the way from the Quests page to the priority and back, a
 	Press("QuestPriorityCheck"), TestSay(Kept("QuestPriorityCheck") = "0" && !QuestList.rows[1].on, "priority: switched off")
 	dm_QuestPriorityAsk("enable"), Sleep(100), TestSay(MainGui["QuestPriorityCheck"].Value && Kept("QuestPriorityCheck") = "1", "priority: switched on from Discord")
 	Press("QuestOrderReset"), TestSay(QuestList.rows[1].key = first && !InStr(Kept("QuestOrder"), "Black") = 0 && InStr(Kept("QuestOrder"), "Beesmas") = 1, "priority: order reset", Kept("QuestOrder"))
+	all := ["Polar", "Honey", "Black", "Brown", "Bucko", "Riley", "Beesmas", "Log"], was := Map(), missing := "", passes := [Form.Value("AntPassCheck"), Form.Value("AntPassAction")]
+	for name in all
+		was[name] := Form.Value(name "QuestCheck")
+	Press("PriorityBack"), Form.SetAnywhere("AntPassCheck", 0), Form.SetAnywhere("QuestOff", "Log gummybear"), SetTimer(Shut, 200), Press("DoAllQuests"), SetTimer(Shut, 0)
+	for name in all
+		missing .= (Kept(name "QuestCheck") = "1" && Form.Value(name "QuestCheck")) ? "" : name " "
+	TestSay(missing = "" && Kept("QuestOff") = "" && QuestOff = "" && Form.Value("AntPassCheck"), "quests: all ticked with one button", missing QuestOff), shoot("Quests all")
+	Press("PriorityOpen"), Sleep(300), missing := ""
+	for row in QuestList.rows
+		missing .= row.tick ? "" : row.key " "
+	TestSay(missing = "", "quests: all ticked in the priority too", missing)
+	for name in all
+		Form.SetAnywhere(name "QuestCheck", was[name])
+	Form.SetAnywhere("AntPassCheck", passes[1]), Form.SetAnywhere("AntPassAction", passes[2])
 	Form.SetAnywhere("PolarQuestCheck", 0), Form.SetAnywhere("BlackQuestCheck", 0), dm_QuestOrderShow()
+	Shut() => WinExist("All quests ahk_class #32770") ? WinClose() : 0
 }
 TestSproutPage(shoot) { ; the types of sprouts: there and back, a tick, an order, and back to the usual one
 	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(400))

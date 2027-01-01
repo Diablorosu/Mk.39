@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.III (1.32.3):**
+  - Quests page: the button "Do all quests" ticks every quest at once: the six quest givers, the Beesmas quests and the other quests of the quest log, also those that were switched off one by one under "Quest priority". Ant Passes are then collected too.
+  - It includes Honey Bee's quest and Gummy Bear's, which costs a gumdrop at each hand-in. Untick them afterwards to leave them out.
 - **Mark XXXII.II (1.32.2):**
   - Wind Shrine: the donations from the Boost page are made while the macro gathers for a quest too. Before, they waited until no quest needed gathering, which could be never, unless "Use the Boost page too" was ticked on the Quests page. That box now counts for the field boosters only.
   - The log says so when the character couldn't reach the shrine. Before, it said nothing.
