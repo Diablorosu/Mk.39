@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.VII (1.32.7):**
+  - Wind Shrine: at the foot of the last ledge the character jumps until the shrine's sign shows, up to five tries, each a bit further along the ledge. Before, it tried once or twice from the same place, and on some accounts it mostly stayed below.
 - **Mark XXXII.VI (1.32.6):**
   - Sprouts: a line in the chat that was first read as "A Sprout" and then with its type counts as one sprout. Before, the macro could fly off a second time for nothing.
   - Sprouts: one that was announced more than five minutes ago is dropped.
