@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXI.XXVIII (1.31.28):**
+  - Walking home from Pine Tree, Pumpkin and Cactus: a new way to the blue cannon that leaves more room at the white fence, and the character looks for the cannon's sign instead of counting its steps. Before, a boost of speed could make the steps too long. Then it passed the fence on the wrong side, ended up in Rose Field and lost a full bag.
+  - If the sign doesn't show, the character walks home the way it does from Rose Field.
 - **Mark XXXI.XXVII (1.31.27):**
   - Red Field Booster: inside the Red HQ the character keeps off the back wall while it walks to the booster. Before, it could catch on the scoreboard there.
   - Walking home from Pine Tree, Pumpkin and Cactus: the character waits for a boost of speed to end before it takes the cannon.
