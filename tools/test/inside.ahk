@@ -325,6 +325,13 @@ TestGround() {
 	TestSay(wrong = "", "keeps the pattern away from the edge of the field, on the right side", wrong)
 	PretendGround.Begin(60, 60, 0xFFFFFFFF)
 	TestSay(!PretendGround.Back() && !PretendGround.view, "no field in sight: looks around once and gives up")
+	global FieldName
+	before := FieldName, FieldName := "Mountain Top"
+	PretendGround.Begin(14, 0, 0xFFFFFFFF), near := PretendGround.Back()
+	PretendGround.Begin(60, 60, 0xFFFFFFFF), began := A_TickCount, far := PretendGround.Back() || PretendGround.view || A_TickCount - began > 3000
+	PretendGround.Begin(22, 0, 0xFFFFFFFF), other := PretendGround.Back()
+	TestSay(near && !far && !other, "Mountain Top: back from right beside it, no walk to a field further away", near " " far " " other)
+	FieldName := before
 }
 TestReturn() {
 	global DisableToolUse
