@@ -26,6 +26,19 @@ class Form {
 		box.OnEvent("Click", (ctrl, *) => (box.Text := ctrl.Value ? label : off, this.Changed(name, ctrl.Value, also)))
 		return this.Bind(name, box, (value) => (box.Value := !!value, box.Text := value ? label : off), when)
 	}
+	Either(name, choices, none, y) { ; tick boxes side by side for one setting, at most one ticked; choices: [label, value, x, w]
+		boxes := []
+		for at, one in choices {
+			box := this.Put("CheckBox", one[3], y, one[4], 20, "v" name (at = 1 ? "" : at), one[1]), boxes.Push(box)
+			box.OnEvent("Click", Ticked.Bind(one[2])), this.rules.Push({ctrl: box, when: 0})
+		}
+		return this.Bind(name, boxes[1], Show)
+		Ticked(value, ctrl, *) => (Show(value := ctrl.Value ? value : none), this.Changed(name, value))
+		Show(value) {
+			for at, one in choices
+				boxes[at].Value := (one[2] = value)
+		}
+	}
 	Pick(name, list, x, y, w, also := 0, when := 0) {
 		box := this.Put("DropDownList", x, y, w, "", "v" name, list)
 		box.OnEvent("Change", (ctrl, *) => this.Changed(name, ctrl.Text, also))

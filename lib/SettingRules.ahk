@@ -58,7 +58,7 @@ class SettingRules {
 			["ConvertBalloon", "always|never|every|gather"], ["ConvertMins|ConvertDelay", [0, 99]], ["HiveSlot", [1, 6]], ["HiveBees", [1, 50]], ["AutoResetPack", [1, 50]], ["QuestGatherMins", [1, 100]],
 			["MoveSpeedNum", "^[1-9]\d(\.\d{1,3})?$"], ["MoveMethod", "cannon|walk"], ["SprinklerType", "None|Basic|Silver|Golden|Diamond|Supreme"], ["KeyDelay", [0, 999]],
 			["ReconnectInterval", "^(1|2|3|4|6|8|12|24|)$"], ["ReconnectHour", "^([01]?\d|2[0-3]|)$"], ["ReconnectMin", "^([0-5]?\d|)$"], ["PrivServer|FallbackServer[1-3]", link],
-			["PriorityListNumeric", "^(?!.*(.).*\1)[1-8]{8}$"], ["(KingBeetle|Shell)AmuletMode|PublicFallback|AnnounceGuidingStar|DisableToolUse|ShiftLockEnabled|NewWalk|.*InterruptCheck", on],
+			["PriorityListNumeric", "^(?!.*(.).*\1)[1-8]{8}$"], ["(KingBeetle|Shell)AmuletMode", "0|1|2"], ["PublicFallback|AnnounceGuidingStar|DisableToolUse|ShiftLockEnabled|NewWalk|.*InterruptCheck", on],
 			["commandPrefix", "^\S{1,3}$"], ["ReportChannelID", "^\d{17,20}$"], ["discordUID", "^&?\d{17,20}$"], ["NightAnnouncementName", "^[^\\]*$"], ["NightAnnouncementPingID", "^&?\d*$"],
 			["DebugLogEnabled|DiscordHideSmall|QueueDiscord|ssDebugging|ssCheck|criticalCheck|WebhookEasterEgg", on],
 			["Last(?!Shrine|\w*(Field|Slot|Guid)$)\w+|(Blender|PlanterHarvest)Time[1-3]|TimerInterval", time]]

@@ -386,7 +386,23 @@ TestPages() {
 	TestSay(!fixed && MainGui["FieldPattern1"].Visible && MainGui["PasteGather1"].Visible, "fields: settings only shown when advanced")
 	Desk.main.Open("Settings"), Sleep(300), Shoot("Settings advanced"), Desk.main.Open("Gather"), Form.SetAnywhere("AdvancedGather", 0), Sleep(300)
 	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
-	TestPriority(Shoot), TestLock(), TestThemes()
+	TestAmulets(Shoot), TestPriority(Shoot), TestLock(), TestThemes()
+}
+TestAmulets(shoot) { ; Keep old (1) and Do nothing (0): one of them or neither (2)
+	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(150))
+	State(name) => MainGui[name].Value MainGui[name "2"].Value Form.Value(name) " "
+	Desk.main.Open("Collect"), Press("KillSubTab"), Sleep(300)
+	for name in ["KingBeetleAmuletMode", "ShellAmuletMode"] {
+		kept := Form.Value(name), Form.SetAnywhere(name, 0), said := State(name), Form.SetAnywhere(name, 1), said .= State(name)
+		for box in ["2", "2", "", "2", "", ""]
+			Press(name box), said .= State(name)
+		TestSay(said = "010 101 010 002 101 010 101 002 ", "amulet: " name ", one box ticked or none", said)
+		if (A_Index = 1)
+			shoot("Kill neither")
+		Form.SetAnywhere(name, kept)
+	}
+	Press("CollectSubTab")
+	TestSay(SettingRules.Check("ShellAmuletMode", 2).value = 2, "amulet: neither can be imported too")
 }
 TestLock() { ; Start locks what can be set on every page, whichever is open, a pause opens it but for what uses the game, and afterwards all is as before
 	free := "^(PriorityOpen|PriorityBack|QuestStepsShow|BeesmasQuestList|TimersButton|MPage(Left|Right)|StartButton|PauseButton|StopButton|Try(Use|Times|Endless|Reset|Ask)\w*|.*Help\d?|\w*SubTab|Notices|What is new|)$", all := []
