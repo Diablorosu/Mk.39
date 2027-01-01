@@ -54,14 +54,32 @@
 				if (old.type = one.type && old.planted = one.planted && old.y >= one.y - 8 && (!best || old.y < left[best].y))
 					best := at
 			if best
-				left[best].y := one.y, left[best].at := nowUnix(), left.RemoveAt(best)
+				left[best].y := one.y, left[best].seen := nowUnix(), left.RemoveAt(best)
 			else
-				one.at := nowUnix(), this.known.Push(one), new.InsertAt(1, one)
+				one.at := one.seen := nowUnix(), new.InsertAt(1, one)
 		}
+		Loop (spot := new.Length) { ; the same line read as "A Sprout" once and with its type another time: the type counts
+			one := new[spot--]
+			for at, old in left
+				if ((old.type = "Common") != (one.type = "Common") && old.planted = one.planted && old.y >= one.y - 8 && nowUnix() - old.seen <= 300) {
+					left.RemoveAt(at)
+					if (one.type = "Common" || old.HasOwnProp("done"))
+						old.type := (one.type = "Common") ? old.type : one.type, old.y := one.y, old.seen := nowUnix(), new.RemoveAt(spot + 1)
+					else
+						one.at := old.at, Drop(this.known, old), Drop(this.live, old)
+					break
+				}
+		}
+		this.known.Push(new*)
 		Loop (at := this.known.Length)
-			if (nowUnix() - this.known[at--].at > 600)
+			if (nowUnix() - this.known[at--].seen > 600)
 				this.known.RemoveAt(at + 1)
 		return new
+		Drop(list, one) {
+			for at, other in list
+				if (other = one)
+					return list.RemoveAt(at)
+		}
 	}
 	static Read() {
 		dm_GamePlace(), p := ViciousBee.Place(), view := dm_Picture(p.x, p.y, p.w, p.h), lines := []
@@ -124,7 +142,7 @@
 			this.Fetch(one, 1)
 	}
 	static Fetch(one, sure := 0) {
-		name := this.About(one.type)[2], this.busy := 1
+		name := this.About(one.type)[2], this.busy := one.done := 1
 		try {
 			dm_Reset(0), fields := this.Where(name)
 			if (!fields.Length && sure)

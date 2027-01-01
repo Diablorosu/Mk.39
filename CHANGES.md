@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.VI (1.32.6):**
+  - Sprouts: a line in the chat that was first read as "A Sprout" and then with its type counts as one sprout. Before, the macro could fly off a second time for nothing.
+  - Sprouts: one that was announced more than five minutes ago is dropped.
 - **Mark XXXII.V (1.32.5):**
   - Black Bear's story quests, such as "Walk Through The Woods", are only done and pinned when Black Bear is ticked on the Quests page. Before, they counted as "Other quests of the quest log" and were done with Black Bear unticked, and every new one came back ticked.
   - To do a single one of them without the others, tick it under "Quest priority".

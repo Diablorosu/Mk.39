@@ -547,6 +547,13 @@ TestSprouts() { ; chat lines as Windows reads them, which one comes first, and a
 	for lines in [[Said("Common", 300)], [Said("Common", 260)], [Said("Common", 200), Said("Epic", 300)], [Said("Epic", 120), Said("Epic", 290)], [Said("Epic", 250)]]
 		counts .= Sprouts.Fresh(lines).Length
 	TestSay(counts = "10110", "sprouts: an old line of the chat isn't a new sprout", counts)
+	counts := "", Sprouts.known := [], Sprouts.live := []
+	for lines in [[Said("Common", 300)], [Said("Moon", 290)], [Said("Common", 280)], [Said("Moon", 280), Said("Common", 300)]] {
+		for one in Sprouts.Fresh(lines)
+			Sprouts.live.Push(one), counts .= one.type " "
+		counts .= Sprouts.live.Length " "
+	}
+	TestSay(counts = "Common 1 Moon 1 1 Common 2 ", "sprouts: a line read again with its type is the same sprout", counts)
 	now := nowUnix(), Sprouts.live := [{type: "Common", at: now}, {type: "Supreme", at: now}, {type: "Epic", at: now}, {type: "Rare", at: now - 400}]
 	TestSay(Sprouts.Waiting().type = "Epic" && Sprouts.live.Length = 2, "sprouts: the highest ticked one that is still there"), Sprouts.live := [], Sprouts.known := [], SproutOrder := "", SproutCheck := 0
 	TestSay(Sprouts.Near(28, -55)[1] = "Rose" && Sprouts.Near(-4, -125)[1] = "Pumpkin" && Sprouts.Near(-4, -125)[2] = "Cactus", "sprouts: the field of a place")
