@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.I (1.32.1):**
+  - Mountain Top: a character that fell off the edge goes back to the hive instead of walking into the next field it sees. Before, it could gather in Pineapple Patch for the whole trip, and then lose its way home.
+  - Leaving a field by mistake with less than 30% in the bag: the character resets instead of walking home from a place it doesn't know.
 - **Mark XXXII.O (1.32.0):**
   - Collect page: "Sprouts" among the dispensers. The macro uses the sprout summoner near the Red HQ when it is ready (every 16 hours), finds the field the sprout grew in, gathers there until it pops and picks up its loot.
   - "Types" below it opens a page with the seven types: Common, Rare, Epic, Legendary, Supreme, Moon and Gummy. Tick the ones to collect and drag them into order, as on the Quest priority page. When there is more than one, the macro goes to the highest first. At the start all but the common sprout are ticked, the rarest first.

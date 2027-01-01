@@ -188,19 +188,22 @@ class Ground extends GroundLook {
 	static Turn(steps) => Sprinklers.Turn(steps)
 	; walks back into the field; 0 when that fails
 	static Back() {
-		turned := looks := 0, back := 0, began := A_TickCount
-		while (A_Index <= 10 && A_TickCount - began < 45000 && !youDied) {
+		; off the edge of Mountain Top the next flowers in sight are another field's, far below: only what lies right beside it counts there
+		high := FieldName = "Mountain Top", turned := looks := 0, back := 0, began := A_TickCount
+		while (A_Index <= 10 && A_TickCount - began < (high ? 6000 : 45000) && !youDied) {
 			if !this.Look(3)
 				break
 			; Pumpkin Patch lies close behind Pine Tree Forest
 			this.behind := (FieldName = "Pine Tree" && FieldRotateDirection = "Left" && FieldRotateTimes = 2 && !turned) ? -3 : -99
 			if !this.Target(3, &right, &ahead) {
-				if (++looks > 3)
+				if (++looks > (high ? 0 : 3))
 					break
 				this.Turn(2), turned := Mod(turned + 2, 8)
 				Sleep 300
 				continue
 			}
+			if (high && right ** 2 + ahead ** 2 > 100)
+				break
 			this.Go(this.Way(right, ahead))
 			Sleep 300
 			if (back := !this.Outside())

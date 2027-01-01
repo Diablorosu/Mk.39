@@ -33,7 +33,8 @@
 		dm_setShiftLock(1)
 	way := dm_AiWay(1), dm_AiTrip(1, way, FieldName), bag := BackpackPercentFiltered
 	trip.Run()
-	FieldReturnType := dm_WayHome(FieldReturnType)
+	; a way home only fits its own field, and nobody knows where the character stands now: with little in the bag a reset is safer
+	FieldReturnType := (trip.reason = "Left Field" && dm_BagPercent() < 30) ? "Reset" : dm_WayHome(FieldReturnType)
 	dm_QuestResult(trip)
 	seconds := trip.Seconds, dm_AiTrip(0, way, FieldName, seconds, BackpackPercentFiltered - bag)
 	why := trip.reason ? (InStr(trip.reason, "Backpack") ? "Bag Limit" : trip.reason) : "Time Limit" (StayEnded ? " (" StayEnded ")" : "")
