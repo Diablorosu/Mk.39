@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.IV (1.32.4):**
+  - Sprouts: the beam of light is now also found before a pale sky. Before, the character often flew to Mountain Top, saw nothing and reset.
+  - Sprouts: on the way to a sprout the balloon waits, and with less than 30% in the bag the character resets instead of walking home. That saves up to two and a half of the five minutes a sprout stays.
 - **Mark XXXII.III (1.32.3):**
   - Quests page: the button "Do all quests" ticks every quest at once: the six quest givers, the Beesmas quests and the other quests of the quest log, also those that were switched off one by one under "Quest priority". Ant Passes are then collected too.
   - It includes Honey Bee's quest and Gummy Bear's, which costs a gumdrop at each hand-in. Untick them afterwards to leave them out.
