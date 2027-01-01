@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.V (1.32.5):**
+  - Black Bear's story quests, such as "Walk Through The Woods", are only done and pinned when Black Bear is ticked on the Quests page. Before, they counted as "Other quests of the quest log" and were done with Black Bear unticked, and every new one came back ticked.
+  - To do a single one of them without the others, tick it under "Quest priority".
 - **Mark XXXII.IV (1.32.4):**
   - Sprouts: the beam of light is now also found before a pale sky. Before, the character often flew to Mountain Top, saw nothing and reset.
   - Sprouts: on the way to a sprout the balloon waits, and with less than 30% in the bag the character resets instead of walking home. That saves up to two and a half of the five minutes a sprout stays.

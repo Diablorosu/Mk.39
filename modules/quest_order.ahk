@@ -66,9 +66,14 @@ dm_QuestTicked(key, on)
 		}
 		if off.Has(key)
 			off.Delete(key)
+		if ((other := dm_LogOwner(key)) != "" && !%other%QuestCheck)
+			off["+" key] := 1
 	}
-	else
+	else {
 		off[key] := 1
+		if off.Has("+" key)
+			off.Delete("+" key)
+	}
 	for other in off
 		list .= (list = "" ? "" : ",") other
 	QuestOff := list
@@ -80,6 +85,15 @@ dm_LogOn(quest)
 {
 	key := IsObject(quest) ? dm_BeesmasKey(quest) : quest
 	return ((InStr(key, "Beesmas") = 1) ? BeesmasQuestCheck : LogQuestCheck) && !InStr("," QuestOff ",", "," key ",")
+		&& ((owner := dm_LogOwner(key)) = "" || %owner%QuestCheck || InStr("," QuestOff ",", ",+" key ","))
+}
+; a story quest of a giver with an own box is done only when that box is ticked, or the quest itself in the priority: "+key" in QuestOff
+dm_LogOwner(key)
+{
+	if (InStr(key, "Log ") != 1)
+		return ""
+	giver := dm_QuestGiver({letters: SubStr(key, 5), title: "", beesmas: 0, steps: []})
+	return (giver ~= "^(Polar|Black|Bucko|Riley|Brown|Honey)$") ? giver : ""
 }
 dm_QuestPrioritySet(on)
 {

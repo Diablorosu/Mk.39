@@ -493,6 +493,14 @@ TestPriority(shoot) { ; the way from the Quests page to the priority and back, a
 	Sleep(300), Mouse(0x202, 200, 4), Sleep(700), TestSay(InStr(Kept("QuestOrder"), "Black," first) = 1, "priority: dragged to the top", Kept("QuestOrder")), shoot("Priority used")
 	Press("QuestPriorityCheck"), TestSay(Kept("QuestPriorityCheck") = "0" && !QuestList.rows[1].on, "priority: switched off")
 	dm_QuestPriorityAsk("enable"), Sleep(100), TestSay(MainGui["QuestPriorityCheck"].Value && Kept("QuestPriorityCheck") = "1", "priority: switched on from Discord")
+	was := [Form.Value("BlackQuestCheck"), Form.Value("LogQuestCheck"), QuestOff], woods := "Log waikthroughthewoods", said := "" ; Black Bear's story quests follow his box
+	Form.SetAnywhere("LogQuestCheck", 1), Form.SetAnywhere("QuestOff", "")
+	for on in [0, 1]
+		Form.SetAnywhere("BlackQuestCheck", on), said .= Done(woods) Done("Log waikthroughthevoods") Done("Log swayaway") " "
+	Form.SetAnywhere("BlackQuestCheck", 0), dm_QuestTicked(woods, 1), said .= Done(woods) Done("Log whispyandcrispy") " ", dm_QuestTicked(woods, 0), said .= Done(woods) " " QuestOff
+	TestSay(said = "001 111 10 0 " woods, "priority: Black Bear's story quests follow his box, or their own tick", said)
+	Form.SetAnywhere("BlackQuestCheck", was[1]), Form.SetAnywhere("LogQuestCheck", was[2]), Form.SetAnywhere("QuestOff", was[3])
+	Done(key) => dm_LogOn(key) ? "1" : "0"
 	Press("QuestOrderReset"), TestSay(QuestList.rows[1].key = first && !InStr(Kept("QuestOrder"), "Black") = 0 && InStr(Kept("QuestOrder"), "Beesmas") = 1, "priority: order reset", Kept("QuestOrder"))
 	all := ["Polar", "Honey", "Black", "Brown", "Bucko", "Riley", "Beesmas", "Log"], was := Map(), missing := "", passes := [Form.Value("AntPassCheck"), Form.Value("AntPassAction")]
 	for name in all

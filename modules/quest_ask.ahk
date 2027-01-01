@@ -25,6 +25,10 @@
 	for item in names
 		if ((quest.letters = item[1] || (StrLen(item[1]) > 7 && InStr(quest.letters, item[1]))) && StrLen(item[1]) > longest)
 			giver := item[2], longest := StrLen(item[1])
+	if !giver ; one letter misread
+		for item in names
+			if dm_NearlySame(item[1], quest.letters)
+				return item[2]
 	if !giver
 		for step in quest.steps
 			if RegExMatch(step.text, "i)Talk to (\w+)", &m)
