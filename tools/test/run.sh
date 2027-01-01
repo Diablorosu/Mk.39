@@ -28,6 +28,7 @@ pages() { copy inside; cd "$WORK/inside" || exit 2; inside Pages; rm -rf "$RESUL
 code() { # loads, names, ways, mark, memory match
 	copy inside; cd "$WORK/inside" || exit 2
 	sed -i 's/^dm_PlacePlanter(name, field, slot, there := 0) {/dm_PlacePlanter(name, field, slot, there := 0) => TestPlant(name, field, slot, there)\r\ndm_RealPlacePlanter(name, field, slot, there := 0) {/' modules/planters.ahk
+	sed -i '/^dm_shrine() {/,/^}/{s/dm_Reset()/TestTrips++/;s/dm_gotoCollect("WindShrine")/Sleep(1)/;s/dm_imgSearch("e_button.png", 30, "high")\[1\]/TestSign/;s/dm_ShrineGive()/TestGive()/}' modules/boost.ahk
 	cp modules/begin.ahk settings/test/begin; sed -i 's/#Warn VarUnset, Off/#Warn VarUnset, StdOut/' modules/begin.ahk
 	engine 32 /Validate submacros/diablo_macro.ahk > settings/test/names.txt; cp settings/test/begin modules/begin.ahk
 	grep -v 'Warning: This variable\|Specifically:' settings/test/names.txt | grep -q . && { say FAIL "load diablo_macro"; head -5 settings/test/names.txt; }

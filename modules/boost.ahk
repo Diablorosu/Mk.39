@@ -3,9 +3,9 @@
 	if (dm_NightInterrupt() || dm_MondoInterrupt())
 		return
 	dm_StickerStack()
+	dm_shrine()
 	if (!QuestBoostCheck && QuestGatherField && QuestGatherField != "None")
 		return
-	dm_shrine()
 	dm_toAnyBooster()
 }
 dm_PressE() {
@@ -171,6 +171,8 @@ dm_shrine() {
 				dm_setStatus("Failed", "Wind shrine")
 		} else if dm_OnCooldown()
 			break
+		else if (A_Index = 2)
+			dm_setStatus("Failed", "Wind Shrine not reached, trying again in an hour")
 	}
 	dm_BoostNote("LastShrine", nowUnix(), "Shrine"), dm_BoostNote("ShrineRot", ShrineRot, "Shrine")
 }

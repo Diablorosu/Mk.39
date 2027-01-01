@@ -14,7 +14,25 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts(), TestShrine()
+}
+TestShrine() {
+	; donations from the Boost page are made while a quest gathers; the field boosters still wait. run.sh puts TestTrip, TestSign and TestGive in the trip's place
+	global
+	local wrong := ""
+	QuestBoostCheck := 0, QuestGatherField := "Pineapple", StickerStackCheck := 0, MondoBuffCheck := 0, TestTrips := 0, TestSign := 0
+	ShrineItem1 := "RedExtract", ShrineAmount1 := 5, ShrineIndex1 := 1, ShrineItem2 := "BlueExtract", ShrineAmount2 := 5, ShrineIndex2 := 1, ShrineRot := 1, ShrineCheck := 0, LastShrine := 0
+	dm_Boost(), TestSay(TestTrips = 1 && ShrineIndex1 = 0 && ShrineRot = 2 && nowUnix() - LastShrine < 5, "shrine: donates while a quest gathers", TestTrips " " ShrineIndex1 " " ShrineRot)
+	dm_Boost(), TestSay(TestTrips = 1, "shrine: once an hour")
+	LastShrine := nowUnix() - 3601, dm_Boost(), TestSay(TestTrips = 2 && ShrineIndex2 = 0 && !ShrineCheck, "shrine: then the second place, then off", TestTrips " " ShrineIndex2 " " ShrineCheck)
+	ShrineIndex1 := 1, LastShrine := 0, TestSign := 1, dm_Boost()
+	TestSay(TestTrips = 4 && ShrineIndex1 = 1 && InStr(FileRead("settings\debug_log.txt"), "Wind Shrine not reached"), "shrine: not reached is tried twice, logged and kept", TestTrips " " ShrineIndex1)
+	ShrineItem1 := ShrineItem2 := "None", ShrineCheck := 0, QuestGatherField := "None"
+}
+TestGive() {
+	global
+	ShrineIndex%ShrineRot% -= 1, ShrineRot := 3 - ShrineRot, dm_ShrineRotation()
+	return 1
 }
 TestAside() {
 	; what is left out for an hour stands in the file, so the next start knows it. TestAsideAgain is that next start

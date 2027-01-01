@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.II (1.32.2):**
+  - Wind Shrine: the donations from the Boost page are made while the macro gathers for a quest too. Before, they waited until no quest needed gathering, which could be never, unless "Use the Boost page too" was ticked on the Quests page. That box now counts for the field boosters only.
+  - The log says so when the character couldn't reach the shrine. Before, it said nothing.
 - **Mark XXXII.I (1.32.1):**
   - Mountain Top: a character that fell off the edge goes back to the hive instead of walking into the next field it sees. Before, it could gather in Pineapple Patch for the whole trip, and then lose its way home.
   - Leaving a field by mistake with less than 30% in the bag: the character resets instead of walking home from a place it doesn't know.
