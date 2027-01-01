@@ -67,7 +67,7 @@
 #Include "AdvancedPage.ahk"
 #Include "DebugReport.ahk"
 #Warn VarUnset, Off
-VersionID := "1.31.25"
+VersionID := "1.31.26"
 RunWith32() {
 	SplitPath A_AhkPath, , &folder
 	if (A_PtrSize = 4)

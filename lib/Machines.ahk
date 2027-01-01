@@ -28,7 +28,7 @@
 		"megamm", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r15"},
 		"blender", {fly: [38, -112, 0, 1.2], then: "f6 r14 l3 f13 r8 f26 r3"},
 		"extrememm", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 f2"},
-		"windshrine", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 r12 w0.4 hop r10 b30 w1 hop b3 hop b12 r3"},
+		"windshrine", {fly: [50, 25, 0, 0.8], then: "b2 r17 f16 r10 w0.3 hop r5 w0.3 hop f8 r4 l16 f3 w0.3 hop l6 r3 w0.4 hop f6 r9 w0.5 hop f8 w0.5 hop f8 r12 w0.4 hop r10 b30 w1 hop b4 w0.6 hop b12 r3"},
 		"antpass", {fly: [-75, 40, 0, 0.8], then: "f28 l30 b12 r11 b10"},
 		"rbpdelevel", {fly: [62, -60, 0, 0.8], then: "f14 l13 b5 hop l5 w0.3 r3 hop r5 b5 w0.3 hop l7"},
 		"honeystorm", {fly: [-122, -31, 0, 1.2], then: "r13 b4"},
