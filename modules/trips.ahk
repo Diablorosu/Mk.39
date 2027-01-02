@@ -24,6 +24,18 @@ dm_WayHome(returnType)
 dm_StayLonger(&limit, seconds, start, quest, &questRound, drift := 0)
 {
 	global StayEnded := ""
+	if (fieldOverrideReason = "Quest" && dm_QuestStays())
+	{
+		; home once an hour for what is ready there; without a sprinkler to go back to the place has to be found anew
+		if (nowUnix()-start >= 3600)
+			return (StayEnded := "an hour", 0)
+		if (!(SprinklerType ~= "^(Supreme|Diamond)$") && BloomTrips)
+			return (StayEnded := "after " BloomTrips " blooms", 0)
+		if (!drift && FieldName != "Pine Tree" && nowUnix()-start+seconds > 660)
+			return (StayEnded := "long enough without a new start in the field", 0)
+		limit := nowUnix()-start + seconds, questRound := quest
+		return 1
+	}
 	if (!StayCheck || (nowUnix()-start) >= Max(3600, seconds) || !(fieldOverrideReason = "None" || fieldOverrideReason = "Quest"))
 		return 0
 	if (fieldOverrideReason = "None" && (FieldName2 != "None" || dm_QuestReady()))
@@ -75,6 +87,13 @@ dm_SomethingDue()
 dm_PetalStep()
 {
 	static steps := Map("Petal Tabbouleh", ["Green", "Pink"], "Mashed Blooms", ["", "", ""], "Petals", ["", "", ""])
+	if (PetalsUntilDone && RotateQuest ~= "^(Beesmas|Log)$")
+	{
+		for known in BeesmasQuests
+			if (known.letters = BeesmasQuest && known.steps.Has(QuestGatherFieldSlot) && InStr(letters := dm_Letters(known.steps[QuestGatherFieldSlot].text), "petai"))
+				return InStr(letters, "biue") ? "Blue" : InStr(letters, "green") ? "Green" : InStr(letters, "pink") ? "Pink" : ""
+		return 0
+	}
 	try quest := %RotateQuest%Quest
 	catch
 		return 0
@@ -82,6 +101,10 @@ dm_PetalStep()
 		return "Blue"
 	return (steps.Has(quest) && steps[quest].Has(QuestGatherFieldSlot)) ? steps[quest][QuestGatherFieldSlot] : 0
 }
+; "Gather until complete": this step keeps its turn until it is done. A step for petals only with "Collect petals until complete"
+dm_QuestStays() => GatherUntilDone && QuestGatherField && QuestGatherField != "None" && RotateQuest != "" && (PetalsUntilDone || dm_PetalStep() == 0)
+dm_PetalsStay() => GatherUntilDone && PetalsUntilDone && fieldOverrideReason = "Quest" && dm_QuestStays() && dm_PetalStep() !== 0
+dm_StepStays(text) => GatherUntilDone && (PetalsUntilDone || !InStr(text, "Petal"))
 dm_QuestAside(quest, seconds?) => dm_Until("QuestAside", quest, seconds?)
 dm_QuestNow()
 {
@@ -99,7 +122,7 @@ dm_QuestShown()
 				return quest.title
 	return RotateQuest " quest"
 }
-dm_QuestSkipped() => (QuestGatherField && QuestGatherField != "None" && IsSet(RotateQuest)
+dm_QuestSkipped() => (QuestGatherField && QuestGatherField != "None" && IsSet(RotateQuest) && !dm_QuestStays()
 	&& (dm_QuestAside(dm_QuestNow()) || (QuestShare = "Not petals" && dm_PetalStep() !== 0)))
 dm_DropQuest()
 {
@@ -109,7 +132,7 @@ dm_DropQuest()
 	QuestGatherField := "None"
 	return 1
 }
-dm_QuestTurn() => !dm_QuestSkipped() && !(QuestShare = "Every 2nd" && LastGatherReason = "Quest")
+dm_QuestTurn() => dm_QuestStays() || !dm_QuestSkipped() && !(QuestShare = "Every 2nd" && LastGatherReason = "Quest")
 dm_QuestReady() => ((BlackQuestCheck || BrownQuestCheck || BuckoQuestCheck || RileyQuestCheck || PolarQuestCheck || BeesmasQuestCheck || LogQuestCheck) && QuestGatherField && QuestGatherField != "None" && !dm_QuestSkipped())
 dm_QuestFill()
 {
@@ -139,7 +162,7 @@ dm_QuestStuck(seconds?)
 dm_QuestGained(from, to) => Floor(to) > Floor(from) || (to > from && IsFloat(to) && IsFloat(from))
 dm_QuestTrip(field, slot, from, to, seconds)
 {
-	if (from < 0 || to < 0)
+	if (from < 0 || to < 0 || dm_QuestStays())
 		return
 	if (slot != QuestGatherFieldSlot)
 		return dm_QuestStuck(0)

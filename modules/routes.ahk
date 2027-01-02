@@ -60,7 +60,7 @@ dm_StraightTo(field)
 	if (!StraightOn || youDied || dm_NightInterrupt())
 		return 0
 	bag := dm_BagPercent()
-	if (bag < 60 && QuestShare != "Every 2nd" && QuestGatherField && QuestGatherField != "None" && !dm_QuestSkipped()
+	if (bag < 60 && (QuestShare != "Every 2nd" || dm_QuestStays()) && QuestGatherField && QuestGatherField != "None" && !dm_QuestSkipped()
 		&& (way := dm_FieldRoute(field, QuestGatherField)) && !dm_SomethingDue())
 	{
 		global HiveConfirmed := 0

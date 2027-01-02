@@ -269,7 +269,7 @@ dm_QuestRows()
 			continue
 		if (on && pinned.Has(k))
 			note := "Pinned" (note = "" ? "" : ", " note)
-		if (on && (again := dm_QuestAside(k)))
+		if (on && (again := dm_QuestAside(k)) && !(dm_QuestStays() && k = dm_QuestNow()))
 			note := "No progress, again at " FormatTime(DateAdd(A_Now, again-nowUnix(), "S"), "HH:mm")
 		rows.Push({key: k, text: text, note: note, on: on, tick: on})
 	}
@@ -391,8 +391,11 @@ dm_QuestRound()
 }
 dm_QuestUsual()
 {
-	global QuestGatherField := "None"
+	global QuestGatherField
 	static beesmasTurn := 0
+	if dm_QuestStays() ; the kind of quest that is being done keeps its turn
+		beesmasTurn := !(RotateQuest ~= "^(Beesmas|Log)$")
+	QuestGatherField := "None"
 	if ((BeesmasQuestCheck || LogQuestCheck) && (beesmasTurn := !beesmasTurn))
 	{
 		dm_BeesmasQuest()

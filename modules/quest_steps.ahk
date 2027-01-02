@@ -56,6 +56,11 @@
 		fields := dm_ColourFields(m[1]), where := dm_BestField(fields)
 		return {do: "gather", what: where, fields: fields, note: "gathers this colour, now in " where}
 	}
+	if (GatherUntilDone && PetalsUntilDone && RegExMatch(letters, "(coiiect|gather|pick).*petai"))
+	{
+		where := Has("green") ? "Clover" : Has("pink") ? "Strawberry" : Has("biue") ? dm_BestField(dm_ColourFields("biue")) : "Clover"
+		return {do: "gather", what: where, note: "collects petals in " where}
+	}
 	if Has("nectar")
 		return {do: "wait", what: "", from: "nectar", note: "counts with the planters and while gathering"}
 	return {do: "wait", what: "", note: Has("poiien", "goo", "honey", "token", "petai", "snowfiake") ? "counts while gathering" : "counts when it happens"}

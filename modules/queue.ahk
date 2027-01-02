@@ -56,7 +56,7 @@ dm_QuestKill(bug)
 }
 dm_QueueField(round)
 {
-	if (dm_QuestReady() && !(QuestShare = "Every 2nd" && Mod(round, 2) = (LastGatherReason = "Quest")))
+	if (dm_QuestReady() && (dm_QuestStays() || !(QuestShare = "Every 2nd" && Mod(round, 2) = (LastGatherReason = "Quest"))))
 		return ["Gather: " QuestGatherField " (" dm_QuestShown() ")", QuestGatherMins*60]
 	fields := []
 	Loop 3

@@ -43,7 +43,7 @@ class SettingRules {
 			["FieldUntilPack[1-3]", "5|10|15|20|25|30|35|40|45|50|55|60|65|70|75|80|85|90|95|100"], ["FieldReturnType[1-3]|QuestGatherReturnBy", "Walk|Reset|Auto"],
 			["FieldSprinklerLoc[1-3]", "Center|Upper Left|Upper|Upper Right|Right|Lower Right|Lower|Lower Left|Left"], ["FieldSprinklerDist[1-3]", [1, 10]],
 			["FieldRotateDirection[1-3]", "None|Left|Right"], ["FieldRotateTimes[1-3]", [1, 4]],
-			["AdvancedGather", on], ["TokenAI", "With path|Without path|Compare|Off"], ["PetalAI|SpikeAI|StarAI|AiPictures|JoinTrips|StraightOn|StayCheck|BlockedCheck", on], ["BloomMode", "Petal quests|Always|Never"],
+			["AdvancedGather", on], ["TokenAI", "With path|Without path|Compare|Off"], ["PetalAI|SpikeAI|StarAI|AiPictures|JoinTrips|StraightOn|StayCheck|BlockedCheck|GatherUntilDone|PetalsUntilDone", on], ["BloomMode", "Petal quests|Always|Never"],
 			["QuestShare", "Always|Every 2nd|Not petals"], ["QuestStuckMins", [0, 60]], ["StayPack", [1, 95]],
 			["FieldBooster[1-3]", "None|Blue|Red|Mountain"], ["FieldBoosterMins", "0|5|10|15|20|30"], ["HotbarTime[2-7]", [0, 99999]], ["HotbarMax[2-7]", [0, 999]],
 			["HotbarWhile[2-7]", "Never|Always|At Hive|Gathering|Attacking|Microconverter|Whirligig|Enzymes|GatherStart|Snowflake|Glitter"], ["StickerStackItem", "Tickets|Sticker|Sticker+Tickets"],

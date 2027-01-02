@@ -35,7 +35,7 @@ FieldAt := TripFrom := AmuletOpen := "", StayEnded := "", BalloonTried := BloomT
 CurrentField := FieldName%CurrentFieldNum%
 CheckNight := 0, LastCollected := ""
 AFBrollingDice := AFBuseGlitter := AFBuseBooster := 0
-RotateQuest := LastGatherReason := fieldOverrideReason := "", QuestAnt := QuestBlueBoost := QuestRedBoost := 0
+QuestGatherFieldSlot := 0, RotateQuest := LastGatherReason := fieldOverrideReason := "", QuestAnt := QuestBlueBoost := QuestRedBoost := 0
 QuestLog := "", QuestLogRead := 0, QuestLogFor := 45000, QuestLogOld := QuestLogSince := Outings := 0, QuestLogFill := Map()
 BeesmasQuests := [], BeesmasQuest := "", BeesmasQuestComplete := LogQuestComplete := 1, PolarQuestComplete := BlackQuestComplete := BrownQuestComplete := BuckoQuestComplete := RileyQuestComplete := HoneyQuestComplete := 1, BeesmasScanned := 0, beesmasActive := 0
 PolarQuest := BlackQuest := BrownQuest := BuckoQuest := RileyQuest := HoneyQuest := ""

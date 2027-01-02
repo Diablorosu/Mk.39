@@ -161,7 +161,7 @@
 			this.quest.to := filled
 			if (this.best < 0 || dm_QuestGained(this.best, filled))
 				this.still := nowUnix()
-			else if (QuestStuckMins && QuestGatherFieldSlot = this.quest.slot && nowUnix() - this.still >= QuestStuckMins * 60)
+			else if (QuestStuckMins && !dm_QuestStays() && QuestGatherFieldSlot = this.quest.slot && nowUnix() - this.still >= QuestStuckMins * 60)
 				return "No Quest Progress"
 			this.best := filled
 		}
@@ -176,7 +176,7 @@
 	Errands() {
 		if Sprouts.field
 			return ""
-		if (BloomMode != "Never" && dm_BloomHunt()) {
+		if ((BloomMode != "Never" || dm_PetalsStay()) && dm_BloomHunt()) {
 			this.noHoney := 0, this.again := 1
 			return ""
 		}
@@ -191,6 +191,8 @@
 			if FieldPlan.PlanterRipe()
 				return "Planter Harvest"
 		}
+		if (fieldOverrideReason = "Quest" && dm_QuestStays())
+			return ""
 		spent := this.Seconds
 		if (spent < Min(300, this.limit // 2) || (spent < this.limit && spent > this.limit - 150))
 			return ""

@@ -2,7 +2,7 @@
 {
 	if !RegExMatch(text, "\d[\dO.,]*", &m)
 		return 1e12
-	return RegExReplace(StrReplace(m[], "O", "0"), "\D") * (InStr(text, "Pollen") || InStr(text, "Goo") ? 1 : 50000)
+	return RegExReplace(StrReplace(m[], "O", "0"), "\D") * (InStr(text, "Pollen") || InStr(text, "Goo") ? 1 : 50000) + ((GatherUntilDone && !dm_StepStays(text)) ? 1e13 : 0) ; what is gathered until complete comes before petals
 }
 dm_BeesmasPetals()
 {
@@ -109,9 +109,9 @@ dm_BeesmasQuestProg()
 	}
 	BeesmasQuest := "", smallest := 0
 	for quest in dm_LogActive()
-		if !dm_QuestAside(dm_BeesmasKey(quest))
+		if (!(aside := dm_QuestAside(dm_BeesmasKey(quest))) || GatherUntilDone)
 			for i, step in quest.steps
-				if (!step.done && (plan := dm_BeesmasStep(step.text)).do = "gather"
+				if (!step.done && (!aside || dm_StepStays(step.text)) && (plan := dm_BeesmasStep(step.text)).do = "gather"
 					&& (QuestGatherField = "None" || (BeesmasQuest = quest.letters && dm_BeesmasAmount(step.text) < smallest)))
 					smallest := dm_BeesmasAmount(step.text), QuestGatherField := SameField(quest, plan), QuestGatherFieldSlot := i, BeesmasQuest := quest.letters, BeesmasQuestComplete := LogQuestComplete := 0
 	for quest in BeesmasQuests
