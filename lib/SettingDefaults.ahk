@@ -87,7 +87,7 @@
 	TotalQuestsComplete=0 | TotalRuntime=0 | TotalViciousKills=0 | UnexpectedDeathPingCheck=0 | ViciousSSCheck=1 | Webhook= | WebhookEasterEgg=0 | commandPrefix=?
 	criticalCheck=0 | discordUID= | discordUIDCommands= | ssCheck=0 | ssDebugging=0
 	[Trips]
-	AiPictures=1 | AutoResetPack=3 | BlockedCheck=1 | BloomMode=Petal quests | JoinTrips=1 | PetalAI=1 | QuestShare=Always | QuestStuckMins=10 | QuestTries=1
+	AiPictures=1 | AutoResetPack=3 | BlockedCheck=1 | BloomMode=Petal quests | GatherUntilDone=0 | JoinTrips=1 | PetalAI=1 | PetalsUntilDone=0 | QuestShare=Always | QuestStuckMins=10 | QuestTries=1
 	SpikeAI=1 | StarAI=1 | StayCheck=1 | StayPack=10 | StraightOn=1 | TokenAI=Compare
 )"
 ; What gathers best in each field, together with the AI that goes to tokens: pattern, size, width, camera, its turns, start, distance, mirrored.

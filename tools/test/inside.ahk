@@ -14,7 +14,37 @@ TestWhenReady() {
 }
 TestSay(good, name, why := "") => FileAppend((good ? "PASS " : "FAIL ") name (good || why = "" ? "" : ": " why) "`n", "settings\test\result.txt", "UTF-8-RAW")
 TestCode() {
-	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestSignal(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts(), TestShrine()
+	TestNames(), TestFields(), TestWays(), TestMark(), TestMemory(), TestStride(), TestReturn(), TestSignal(), TestGround(), TestAside(), TestTimes(), TestAgain(), TestSprouts(), TestShrine(), TestUntilDone()
+}
+TestUntilDone() {
+	; "Gather until complete": the quest keeps its turn, its trip has no end, nothing puts it aside; petals only with the second box
+	global
+	local kept := Map(), name, was := [], limit, round, got, start := nowUnix() - 400, step
+	for name in ["GatherUntilDone", "PetalsUntilDone", "QuestShare", "QuestStuckMins", "BloomMode", "SprinklerType", "StayCheck", "FieldName", "FieldName2", "PolarQuestCheck", "LogQuestCheck", "QuestGatherField", "QuestGatherFieldSlot", "RotateQuest", "LastGatherReason", "fieldOverrideReason", "BeesmasQuests", "BeesmasQuest", "BloomTrips", "QuestOff", "QuestOrder"]
+		kept[name] := %name%
+	Say(gather, petals) => (GatherUntilDone := gather, PetalsUntilDone := petals, (dm_QuestStays() ? 1 : 0) (dm_QuestTurn() ? 1 : 0) (dm_PetalsStay() ? 1 : 0) (dm_BloomWanted() ? 1 : 0) (dm_QuestSkipped() ? 1 : 0) " ")
+	PolarQuestCheck := 1, RotateQuest := "Polar", QuestGatherField := FieldName := "Pineapple", QuestGatherFieldSlot := 1, FieldName2 := "None", fieldOverrideReason := LastGatherReason := "Quest", BloomMode := "Never", QuestStuckMins := 10, StayCheck := 0, SprinklerType := "Supreme", BloomTrips := 0
+	PolarQuest := "Trail Mix", QuestShare := "Every 2nd", dm_QuestAside("Polar", 0)
+	got := Say(0, 0) Say(1, 0) Say(0, 1)
+	TestSay(got = "00000 11000 00000 ", "until complete: pollen keeps its turn", got)
+	PolarQuest := "Petal Tabbouleh", QuestShare := "Not petals", dm_QuestAside("Polar", 3600)
+	got := Say(0, 0) Say(1, 0) Say(0, 1) Say(1, 1)
+	TestSay(got = "00001 00001 00001 11110 ", "until complete: petals only with their box", got)
+	PolarQuest := "Trail Mix", dm_QuestTrip("Pineapple", 1, 5, 5, 99999), dm_QuestAside("Polar", 0), got := ""
+	for step in [[0, 400, 0], [1, 400, 0], [1, 3700, 0], [1, 400, 1]]
+		GatherUntilDone := step[1], BloomTrips := step[3], SprinklerType := step[3] ? "Basic" : "Supreme", limit := 300, round := 5, got .= dm_StayLonger(&limit, 300, nowUnix() - step[2], 5, &round, 1) (limit >= 700 ? "+" : "") " "
+	TestSay(got = "0 1+ 0 0 ", "until complete: the trip goes on without progress, for an hour", got)
+	GatherUntilDone := 1, dm_QuestTrip("Pineapple", 1, 5, 5, 99999), got := dm_QuestAside("Polar") ? 1 : 0, GatherUntilDone := 0, dm_QuestTrip("Pineapple", 1, 5, 5, 99999), got .= dm_QuestAside("Polar") ? 1 : 0, dm_QuestAside("Polar", 0)
+	TestSay(got = "01", "until complete: never put aside", got)
+	LogQuestCheck := 1, QuestOff := "", RotateQuest := "Log", BeesmasQuest := "testquest", QuestGatherField := "Clover", QuestShare := "Always", BloomTrips := 0
+	BeesmasQuests := [{title: "Test Quest", letters: "testquest", beesmas: 0, page: 1, steps: [{text: "Collect 50 Green Petals.", done: 0, fill: 0}]}], got := ""
+	for step in [[0, 0], [1, 0], [1, 1]]
+		GatherUntilDone := step[1], PetalsUntilDone := step[2], got .= dm_BeesmasStep("Collect 50 Green Petals.").do " " dm_PetalStep() (dm_PetalsStay() ? 1 : 0) ", "
+	TestSay(got = "wait 00, wait 00, gather Green1, ", "until complete: petals of other quests", got)
+	PetalsUntilDone := 0, got := dm_BeesmasAmount("Collect 5 Petals") > dm_BeesmasAmount("Collect 9,000,000,000 Pollen")
+	TestSay(got, "until complete: pollen before petals")
+	for name in kept
+		%name% := kept[name]
 }
 TestShrine() {
 	; donations from the Boost page are made while a quest gathers; the field boosters still wait. run.sh puts TestTrip, TestSign and TestGive in the trip's place
@@ -422,7 +452,16 @@ TestPages() {
 	TestSay(!fixed && MainGui["FieldPattern1"].Visible && MainGui["PasteGather1"].Visible, "fields: settings only shown when advanced")
 	Desk.main.Open("Settings"), Sleep(300), Shoot("Settings advanced"), Desk.main.Open("Gather"), Form.SetAnywhere("AdvancedGather", 0), Sleep(300)
 	TestSay(!MainGui["FieldPattern1"].Visible, "fields: hidden again"), Form.SetAnywhere("FieldName2", "None")
-	TestAmulets(Shoot), TestPriority(Shoot), TestSproutPage(Shoot), TestLock(), TestThemes()
+	TestTripsPage(Shoot), TestAmulets(Shoot), TestPriority(Shoot), TestSproutPage(Shoot), TestLock(), TestThemes()
+}
+TestTripsPage(shoot) { ; the box for petals only shows while "Gather until complete" is ticked
+	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(300))
+	State() => (MainGui["PetalsUntilDone"].Visible ? 1 : 0) Form.Value("GatherUntilDone") Form.Value("PetalsUntilDone") " "
+	Desk.main.Open("Trips"), Sleep(300), said := State(), Press("GatherUntilDone"), said .= State(), Press("PetalsUntilDone"), said .= State(), shoot("Trips until complete")
+	kept := IniRead("settings\dm_config.ini", "Trips", "GatherUntilDone", "") IniRead("settings\dm_config.ini", "Trips", "PetalsUntilDone", "")
+	Desk.main.Open("Quests"), Sleep(200), Desk.main.Open("Trips"), Sleep(200), said .= State(), Press("PetalsUntilDone"), Press("GatherUntilDone"), said .= State()
+	Desk.main.Open("Quests"), Sleep(200), Desk.main.Open("Trips"), Sleep(200), said .= State()
+	TestSay(said = "000 110 111 111 000 000 " && kept = "11", "trips: the box for petals appears and goes", said kept)
 }
 TestAmulets(shoot) { ; Keep old (1) and Do nothing (0): one of them or neither (2)
 	Press(name) => (SendMessage(0xF5, 0, 0, MainGui[name]), Sleep(150))

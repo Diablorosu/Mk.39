@@ -1,4 +1,4 @@
-﻿dm_BloomWanted() => (BloomMode = "Always" || (BloomMode = "Petal quests" && fieldOverrideReason = "Quest" && (dm_PetalStep() !== 0 || (RotateQuest = "Beesmas" && dm_BeesmasPetals()))))
+﻿dm_BloomWanted() => (dm_PetalsStay() || BloomMode = "Always" || (BloomMode = "Petal quests" && fieldOverrideReason = "Quest" && (dm_PetalStep() !== 0 || (RotateQuest = "Beesmas" && dm_BeesmasPetals()))))
 dm_BloomSee(&right, &ahead, any := 0)
 {
 	right := ahead := 0
@@ -24,7 +24,7 @@ dm_BloomSee(&right, &ahead, any := 0)
 }
 dm_BloomMissing(pBM, x, y, r)
 {
-	if (BloomMode != "Petal quests" || !((want := dm_PetalStep()) ~= "^(Blue|Green|Pink)$"))
+	if (BloomMode = "Always" || !((want := dm_PetalStep()) ~= "^(Blue|Green|Pink)$"))
 		return 0
 	n := all := 0
 	Loop 21

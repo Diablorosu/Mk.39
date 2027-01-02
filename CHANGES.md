@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.XI (1.32.11):**
+  - Trips page, under Quests: "Gather until complete". The quest whose turn it is keeps its turn until its gathering is done: no time limit, no putting aside after minutes without progress, no main field in between, and no leaving the field for bugs, Memory Matches or Beesmas machines. The character goes home when the bag is full or an hour has passed; what is ready then is done before it goes back to the same quest. Only the night's Vicious Bee, Mondo Chick, sprouts and boosted fields, if you have them on, still come first.
+  - Ticking it shows a second box, "Collect petals until complete", which does the same for the petals of a quest and goes to the blooms with its petals, whatever "Go to blooms" says. Without it, petals are collected as before.
+  - The text below "Put aside after" says 3 hours now, as it has been since Mark XXXI.XXIII.
 - **Mark XXXII.X (1.32.10):**
   - Planters: when the character wants to place a planter and one of your own still stands there that the macro had lost track of, it is now harvested, or kept until it is ripe. Before, the character searched the inventory for it, said "Missing" and reset while standing on it.
   - Planters: when a planter couldn't be fetched, the macro goes back for it up to three times instead of once.

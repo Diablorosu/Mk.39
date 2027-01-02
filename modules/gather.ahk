@@ -21,7 +21,7 @@
 	quest := dm_QuestStart(), ConvertGatherFlag := !(fieldOverrideReason = "Quest" && RotateQuest ~= "^(Polar|Black)$")
 	what := (fieldOverrideReason = "None") ? FieldName (GatherFieldBoosted ? " - Boosted" : "")
 		: ((fieldOverrideReason = "Quest") ? dm_QuestShown() : fieldOverrideReason) " - " FieldName
-	dm_setStatus("Gathering", what "`nLimit " DurationFromSeconds(FieldUntilMins * 60, "mm:ss") " - " FieldPattern " - " FieldPatternSize " - " FieldSprinklerLoc " " FieldSprinklerDist)
+	dm_setStatus("Gathering", what "`n" ((fieldOverrideReason = "Quest" && dm_QuestStays()) ? "Until complete" : "Limit " DurationFromSeconds(FieldUntilMins * 60, "mm:ss")) " - " FieldPattern " - " FieldPatternSize " - " FieldSprinklerLoc " " FieldSprinklerDist)
 	if !quest.there {
 		dm_setSprinkler(FieldName, FieldSprinklerLoc, FieldSprinklerDist)
 		if (dm_OutsideField() && !dm_FieldAgain(FieldName, FieldSprinklerLoc, FieldSprinklerDist))

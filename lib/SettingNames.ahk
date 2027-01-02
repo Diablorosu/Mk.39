@@ -22,7 +22,7 @@
 	global FieldPatternSize2, FieldPatternSize3, FieldReturnType1, FieldReturnType2, FieldReturnType3, FieldRotateDirection1, FieldRotateDirection2
 	global FieldRotateDirection3, FieldRotateTimes1, FieldRotateTimes2, FieldRotateTimes3, FieldSprinklerDist1, FieldSprinklerDist2, FieldSprinklerDist3
 	global FieldSprinklerLoc1, FieldSprinklerLoc2, FieldSprinklerLoc3, FieldUntilMins1, FieldUntilMins2, FieldUntilMins3, FieldUntilPack1, FieldUntilPack2
-	global FieldUntilPack3, FixRobloxSettings, GameFrozenPingCheck, GatherFieldSipping, GatherPlanterLoot, GingerbreadCheck, GingerbreadMatchIgnore
+	global FieldUntilPack3, FixRobloxSettings, GameFrozenPingCheck, GatherFieldSipping, GatherPlanterLoot, GatherUntilDone, GingerbreadCheck, GingerbreadMatchIgnore
 	global GlitterMatchIgnore, GlueDisCheck, GlueMatchIgnore, GoldEggMatchIgnore, GotoPlanterField, GuiTheme, GuiTransparency, GuiX, GuiY, GumdropMatchIgnore
 	global GummyBeaconCheck, HardWaxMatchIgnore, HarvestFullGrown, HarvestInterval, HeatTreatedPlanterCheck, HideErrors, HiveBees, HiveSlot, HoneyAverage
 	global HandInQuestCheck, HoneyDisCheck, HoneyQuestCheck, HoneyQuestProgress, HoneySSCheck, HoneystormCheck, HoneysuckleMatchIgnore, HoneyUpdateSSCheck, HotbarMax2, HotbarMax3
@@ -60,7 +60,7 @@
 	global MushroomFieldCheck, n1minPercent, n1priority, n2minPercent, n2priority, n3minPercent, n3priority, n4minPercent, n4priority, n5minPercent, n5priority
 	global NeonberryMatchIgnore, NewWalk, NightAnnouncementCheck, NightAnnouncementName, NightAnnouncementPingID, NightAnnouncementWebhook, NightBellMatchIgnore
 	global NightMemoryMatchCheck, NormalMemoryMatchCheck, nPreset, OilMatchIgnore, PaperPlanterCheck, PauseHotkey, PepperBoosterCheck, PepperFieldCheck
-	global PesticidePlanterCheck, PetalAI, PetalPlanterCheck, PhantomPingCheck, PineappleBoosterCheck
+	global PesticidePlanterCheck, PetalAI, PetalPlanterCheck, PetalsUntilDone, PhantomPingCheck, PineappleBoosterCheck
 	global PineappleFieldCheck, PineappleMatchIgnore, PineTreeBoosterCheck, PineTreeFieldCheck, PlanterEstPercent1, PlanterEstPercent2, PlanterEstPercent3
 	global PlanterField1, PlanterField2, PlanterField3, PlanterGlitter1, PlanterGlitter2, PlanterGlitter3, PlanterGlitterC1, PlanterGlitterC2, PlanterGlitterC3
 	global PlanterHarvestFull1, PlanterHarvestFull2, PlanterHarvestFull3, PlanterHarvestNow1, PlanterHarvestNow2, PlanterHarvestNow3, PlanterHarvestTime1
