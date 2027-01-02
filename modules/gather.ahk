@@ -117,7 +117,7 @@ dm_QuestResult(trip) {
 dm_TurnCamera(way) {
 	if (FieldRotateDirection = "None" || !FieldRotateTimes)
 		return
-	dm_SendInput "{" (((FieldRotateDirection = "Left") = (way = 1)) ? RotLeft : RotRight) " " FieldRotateTimes "}"
+	Sprinklers.Turn(((FieldRotateDirection = "Left") = (way = 1)) ? -FieldRotateTimes : FieldRotateTimes)
 }
 dm_PatternKeys() {
 	global TCFBKey := FieldPatternInvertFB ? BackKey : FwdKey, AFCFBKey := FieldPatternInvertFB ? FwdKey : BackKey

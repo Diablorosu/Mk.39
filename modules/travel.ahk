@@ -144,6 +144,8 @@ dm_FindGiver(giver) {
 		steps := [[1.5, LeftKey], [1.5, LeftKey], [1.5, LeftKey], [6.5, RightKey]]
 	else
 		steps := [[3, BackKey], [3, RightKey], [6, FwdKey], [6, LeftKey], [6, BackKey]]
+	if (giver = "Bucko") ; with Haste the way ends behind the platform
+		steps.InsertAt(1, "r4 f12 hop f5")
 	for step in steps {
 		looked := A_TickCount
 		Loop {
@@ -151,7 +153,7 @@ dm_FindGiver(giver) {
 			if (youDied || dm_imgSearch("e_button.png", 30, "high")[1] = 0)
 				return
 		} until (A_TickCount - looked >= 700)
-		dm_WalkAll(dm_Walk(step*), 20)
+		dm_WalkAll(IsObject(step) ? dm_Walk(step*) : Machines.Steps(step), 20)
 	}
 }
 dm_Talk() {

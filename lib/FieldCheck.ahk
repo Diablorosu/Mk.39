@@ -217,7 +217,7 @@ class Ground extends GroundLook {
 				if (++looks > (high ? 0 : 3))
 					break
 				this.Turn(2), turned := Mod(turned + 2, 8)
-				Sleep 300
+				Sleep 100
 				continue
 			}
 			if (high && right ** 2 + ahead ** 2 > 100)

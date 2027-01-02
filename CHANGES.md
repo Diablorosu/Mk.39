@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.XII (1.32.12):**
+  - Gathering: when the camera turns to look for the sprinklers or the field, the macro now checks that the picture really changed, and turns again when it didn't. A turn the game missed left the camera facing the wrong way, and the walk home from Blue Flower Field then ended in the Blue HQ. Each missed turn is noted in `walk_log.txt`.
+  - Questgiver Bucko Bee: when the way ends behind the platform, the character now walks up to its edge and jumps onto it.
 - **Mark XXXII.XI (1.32.11):**
   - Trips page, under Quests: "Gather until complete". The quest whose turn it is keeps its turn until its gathering is done: no time limit, no putting aside after minutes without progress, no main field in between, and no leaving the field for bugs, Memory Matches or Beesmas machines. The character goes home when the bag is full or an hour has passed; what is ready then is done before it goes back to the same quest. Only the night's Vicious Bee, Mondo Chick, sprouts and boosted fields, if you have them on, still come first.
   - Ticking it shows a second box, "Collect petals until complete", which does the same for the petals of a quest and goes to the blooms with its petals, whatever "Go to blooms" says. Without it, petals are collected as before.

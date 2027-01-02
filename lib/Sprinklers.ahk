@@ -87,13 +87,30 @@
 			return 0
 		for turn in [4, 2, 4] {
 			this.Turn(turn), turned := Mod(turned + turn, 8)
-			Sleep 250
+			Sleep 100
 			if this.Seen(200, &x, &y)
 				return 1
 		}
 		return 0
 	}
-	static Turn(steps) => dm_SendInput("{" (steps > 0 ? RotRight : RotLeft) " " Abs(steps) "}")
+	; turns the camera and looks whether it did: a turn the game doesn't take leaves every later way, also the one home, in a wrong direction
+	static Turn(steps) {
+		static view := 0
+		if !steps
+			return
+		view := view || WalkView()
+		Loop 2 {
+			view.Take(), DllCall("RtlMoveMemory", "Ptr", view.first, "Ptr", view.now, "UPtr", view.now.Size)
+			sent := dm_SendInput("{" (steps > 0 ? RotRight : RotLeft) " " Abs(steps) "}"), most := 0
+			Loop 3 {
+				Sleep 200
+				view.Take(), most := Max(most, view.Compare(view.first))
+				if (most >= 35)
+					return
+			}
+			dm_AppendFile("settings\walk_log.txt", FormatTime(, "HH:mm:ss") " turn by " steps (sent ? "" : ", keys held back") ": the picture changed " most "%`n")
+		}
+	}
 	static Posts(view) {
 		static looks := [[0x328F87, 34], [0x1D6B5C, 22]], small := 0
 		size := view.height / 1017, w := Max(3, Round(9 * size)), h := Max(8, Round(24 * size)), high := Round(48 * size), found := [], spots := []
@@ -164,7 +181,7 @@
 		if (!there && this.missed < 2)
 			for turn in [4, 2, 4] {
 				this.Turn(turn), turned := Mod(turned + turn, 8)
-				Sleep 250
+				Sleep 100
 				if (youDied || (there := this.Post(200, turned, &right, &ahead)))
 					break
 			}
