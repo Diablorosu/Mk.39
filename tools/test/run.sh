@@ -82,8 +82,8 @@ pretend() { # <copy> [boss]: a copy of the macro and a pretend game
 	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/game.ahk")" "$(winpath "$WORK/$1")" $2 >/dev/null 2>&1 &
 	sleep 3
 }
-green() { # the AI's walk to green dots and tokens
-	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/green.ahk")" > "$RESULTS/green.txt"; cat "$RESULTS/green.txt"; grep -q ^PASS "$RESULTS/green.txt" || bad=1
+green() { # the AI's walk to green dots and tokens, then along the edge of a field
+	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/green.ahk")" > "$RESULTS/green.txt"; engine 64 "$(winpath "$TOOLS/test/edge.ahk")" >> "$RESULTS/green.txt"; cat "$RESULTS/green.txt"; [ $(grep -c ^PASS "$RESULTS/green.txt") = 2 ] || bad=1
 }
 snail() { # the Stump Snail: the AI's walk with pretend tokens, then the fight itself before a pretend game
 	cd "$SRC"; engine 64 "$(winpath "$TOOLS/test/snail.ahk")" > "$RESULTS/snail.txt"; cat "$RESULTS/snail.txt"; grep -q ^FAIL "$RESULTS/snail.txt" && bad=1; grep -q ^PASS "$RESULTS/snail.txt" || bad=1

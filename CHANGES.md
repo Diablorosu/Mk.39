@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.XIII (1.32.13):**
+  - Gathering: the token AI now also sees where the field ends. Tokens, bubbles and green dots beside the field are left alone, and the pattern moves inward when the edge comes close, so the character no longer drifts out while it fetches tokens. Until now only the colours of the ground told that, and they often couldn't. They still help, and Stump Field keeps its own way.
 - **Mark XXXII.XII (1.32.12):**
   - Gathering: when the camera turns to look for the sprinklers or the field, the macro now checks that the picture really changed, and turns again when it didn't. A turn the game missed left the camera facing the wrong way, and the walk home from Blue Flower Field then ended in the Blue HQ. Each missed turn is noted in `walk_log.txt`.
   - Questgiver Bucko Bee: when the way ends behind the platform, the character now walks up to its edge and jumps onto it.
