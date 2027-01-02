@@ -86,7 +86,8 @@ dm_findHiveSlot() {
 		dm_WalkCode(Machines.Steps("f10 b2 r20 l10 f60 b5 r60"))
 	past := 280000 / MoveSpeedNum
 	Look()
-	for way in ["r60 b2 l25 f60 b5 r45", "r60 b2 l9 f60 b5 r45"] {
+	; the first goes left and back first, to leave the gap beside the last hive, the second starts from the fence of Dandelion Field
+	for way in ["l45 b25 l12 f60 b5 r45", "b4 r60 f10 b2 r20 l10 f60 b5 r60"] {
 		if (HiveConfirmed || A_Index = 2 && dm_BagPercent() < 30)
 			break
 		dm_setStatus("Searching", "Hive not found - trying again, bag " Round(dm_BagPercent()) "%")

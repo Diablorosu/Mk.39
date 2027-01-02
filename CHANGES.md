@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.XVI (1.32.16):**
+  - Walks home from Blue Flower Field, Pineapple Patch and Stump Field: the character pushes less far at the corner beside the bee shop. With long steps it could slip past it and end up in the gap beside the last hive.
+  - Hive not found: the two further searches now start towards the left and from the fence of Dandelion Field. Both used to begin to the right, where they could stay in that gap.
 - **Mark XXXII.XV (1.32.15):**
   - Camera: every turn is now made one key press at a time, as on walks since Mark XXXI.XXVII. Sent together, the game could lose some of them in a field full of effects, and the walk home from Blue Flower Field then ended in the Blue HQ.
   - Gathering: each single step of the camera is checked, not only the whole turn.
