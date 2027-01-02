@@ -77,19 +77,25 @@ class dm_Ai
 		}
 		return (AiField.round || AiField.loot) ? out : this.InField(pBM, out)
 	}
-	; leaves out what lies on plain ground: fetching it leads the character out of the field
+	; leaves out what lies beside the field: fetching it leads the character out of the field
 	static InField(pBM, list)
 	{
 		Gdip_GetImageDimensions(pBM, &w, &h), out := []
 		if Gdip_LockBits(pBM, 0, 0, w, h, &stride, &scan, &data, 1)
 			return list
-		view := {pixels: scan, width: stride//4, height: h}
+		view := {pixels: scan, width: stride//4, height: h}, look := (AiField.edge && dm_Vision.edge) ? EdgeLook : GroundLook, beside := []
 		if (this.busy && AiField.edge)
-			GroundLook.Edge(view, &x, &y), this.inX := x, this.inY := y
+			look.Edge(view, &x, &y), this.inX := x, this.inY := y
 		for s in list
-			if !((s.kind = "token" || s.kind = "bubble" || s.kind = "star") && GroundLook.Beyond(view, s.right, s.ahead))
-				out.Push(s)
+			((s.kind = "token" || s.kind = "bubble" || s.kind = "star") && look.Beyond(view, s.right, s.ahead) ? beside : out).Push(s)
 		Gdip_UnlockBits(pBM, &data)
+		; also when it took the spot for field from further away
+		for s in beside
+		{
+			i := this.spots.Length
+			while i
+				(Sqrt((this.spots[i].x - s.x)**2 + (this.spots[i].y - s.y)**2) < 1.2) && this.spots.RemoveAt(i), i--
+		}
 		return out
 	}
 	static Correct(pBM)

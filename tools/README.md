@@ -21,6 +21,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 ## The AI that sees tokens, petals and green dots
 - `lib/data/vision.bin` is the net, `lib/src/vision.c` runs it, `lib/AiWalk.ahk` walks. Classes: token, petal (leaf shaped; the round blocks are gumdrops), bloom, mark, bubble (round see-through domes), spike (red spots), star (green discs on the ground, 2 to 6 tiles wide, seen about 4 seconds before something lands there).
 - `tools/train/vision`: `model.py` reads and writes `vision.bin` as a torch net, `labels4.json`, `part.json` and `bub.json` (not on GitHub) say what is in which picture, where only petals and dots are marked and where every bubble is; `n5.txt` lists the newest pictures, `crops.py list tag net.bin` shows what a net proposes as numbered cut-outs, the quickest way to mark, `data.py` makes training pictures from them (moved, recoloured, with drawn discs and petals), `train.py from.bin to.bin minutes rate [kept.bin]` trains and keeps what kept.bin knows, `ev.py a.bin b.bin` counts found and wrong on pictures kept apart. The pictures and labels are private: on D's side in `macro-tests/vision-ai`, never on GitHub.
+- The edge of the field: ten small steps before the net's last one make a map of 120 x 64 places, above 0 field, below 0 not (number 7 of the header says where in the workspace; 0: no map). `dm_Vision.Field` reads it, `lib/EdgeLook.ahk` decides with it, and with the colours as before. Training: pictures with hand-drawn edges (private, `macro-tests/field-edge`), `edge_data.py` keeps what the net sees of them in many variants, `edge.py` trains (100 s) or tests on fields left out, `edge_export.py edge.pt vision.bin` puts it in; the steps that find tokens don't change, so their finds stay the same.
 
 ## What the tests cover
 | Part | Checks |
@@ -34,7 +35,7 @@ Only training, in the real game: `settings\test_plan.txt` with `train|CoconutCra
 | trip | a short gathering trip in Sunflower and the walk home, as `trip\|Pine Tree\|60` in `settings\test_plan.txt` does in the real game; `AWAY=1`: the hive is found only on the second try |
 | play | Start before a pretend game: main loop, reset, walk by the cannon to Sunflower, gathering; a pause in which the pattern and then the field are changed; no errors |
 | snail | Stump Snail: the AI fetches pretend tokens and stays off the rim, though it really walks further than it believes; it tells its place by the drawn door behind the field; a whole fight before a pretend game with a health bar |
-| green | green dots that land after 4 seconds, and tokens, fall in a pretend field: the AI has to stand in enough of them |
+| green | green dots that land after 4 seconds, and tokens, fall in a pretend field: the AI has to stand in enough of them; then it fetches tokens along the edge of a field and has to stay in it |
 | crab | Coconut Crab: field, red spots, claws and bar drawn as the camera shows them, and the AI (vision, net, keys) has to dodge and fetch tokens for 45 seconds; then the macro's part before a pretend game |
 
 Before changing a walk home: `python3 tools/test/waysim.py [field ["way"]]` tries it on a flat map with walls. Where a gap is narrow, feel for it (`b1 l3 f5` repeated) instead of one counted walk; steps come out up to 30% too long with Haste.

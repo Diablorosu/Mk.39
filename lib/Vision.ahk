@@ -3,7 +3,7 @@ class dm_Vision
 {
 	static kinds := ["token", "petal", "bloom", "mark", "bubble", "spike", "star"]
 	static height := 6.41, pitch := 0.401426, ahead := 12.4
-	static model := 0, code := 0, work := 0, found := Buffer(200*24), took := 0
+	static model := 0, code := 0, work := 0, found := Buffer(200*24), took := 0, edge := 0
 	static ground := Buffer(180*105), before := Buffer(180*105)
 	static Ready(file := "lib\data\vision.bin")
 	{
@@ -16,7 +16,7 @@ class dm_Vision
 			model := FileRead(file, "RAW")
 			if (model.Size < 1000 || NumGet(model, 0, "UInt") != 0x39334B4D)
 				return 0
-			this.code := this.Load(), this.work := Buffer(NumGet(model, 8, "Int")*4), this.model := model
+			this.code := this.Load(), this.work := Buffer(NumGet(model, 8, "Int")*4), this.model := model, this.edge := NumGet(model, 24, "Int")
 		}
 		catch
 			return 0
@@ -52,6 +52,14 @@ class dm_Vision
 			this.Place(t, w, h)
 		this.took := A_TickCount - start
 		return list
+	}
+	; the AI's map from the last look, 120 x 64 places: is there field round this spot of the picture? 4 surely, -4 surely not
+	static Field(spot, view)
+	{
+		sum := 0, x := spot.x*120/view.width, y := spot.y*64/view.height, wide := spot.size*72/view.width, high := spot.size*22.4/view.height
+		Loop 9
+			sum += Max(-4, Min(4, NumGet(this.work, (this.edge + ((Max(0, Min(63, Floor(y + ((A_Index - 1)//3 - 1)*high))) + 1)*122 + Max(0, Min(119, Floor(x + (Mod(A_Index, 3) - 1)*wide))) + 1)*16)*4, "Float")))
+		return sum/9
 	}
 	static Moved(pBM, &right, &ahead, compare := 1)
 	{
