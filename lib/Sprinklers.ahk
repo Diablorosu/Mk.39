@@ -101,14 +101,16 @@
 		view := view || WalkView()
 		Loop 2 {
 			view.Take(), DllCall("RtlMoveMemory", "Ptr", view.first, "Ptr", view.now, "UPtr", view.now.Size)
-			sent := dm_SendInput("{" (steps > 0 ? RotRight : RotLeft) " " Abs(steps) "}"), most := 0
-			Loop 3 {
+			dm_SendInput("{" (steps > 0 ? RotRight : RotLeft) " " Abs(steps) "}"), most := looks := 0, began := A_TickCount
+			while (looks < 3 && A_TickCount - began < 4000) { ; the game can stand still for seconds: it takes the keys when it goes on
 				Sleep 200
-				view.Take(), most := Max(most, view.Compare(view.first))
+				view.Take(), most := Max(most, view.Compare(view.first)), looks += most > 2
 				if (most >= 35)
 					return
 			}
-			dm_AppendFile("settings\walk_log.txt", FormatTime(, "HH:mm:ss") " turn by " steps (sent ? "" : ", keys held back") ": the picture changed " most "%`n")
+			dm_AppendFile("settings\walk_log.txt", FormatTime(, "HH:mm:ss") " turn by " steps (dm_GameInFront() ? "" : ", the game isn't in front") ": the picture changed " most "%`n")
+			if !looks
+				return
 		}
 	}
 	static Posts(view) {

@@ -1,5 +1,7 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.XIV (1.32.14):**
+  - Gathering: when the game stands still for a few seconds while the camera turns, the macro waits for it instead of turning a second time.
 - **Mark XXXII.XIII (1.32.13):**
   - Gathering: the token AI now also sees where the field ends. Tokens, bubbles and green dots beside the field are left alone, and the pattern moves inward when the edge comes close, so the character no longer drifts out while it fetches tokens. Until now only the colours of the ground told that, and they often couldn't. They still help, and Stump Field keeps its own way.
 - **Mark XXXII.XII (1.32.12):**
