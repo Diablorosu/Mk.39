@@ -1,5 +1,9 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.X (1.32.10):**
+  - Planters: when the character wants to place a planter and one of your own still stands there that the macro had lost track of, it is now harvested, or kept until it is ripe. Before, the character searched the inventory for it, said "Missing" and reset while standing on it.
+  - Planters: when a planter couldn't be fetched, the macro goes back for it up to three times instead of once.
+  - Planters: the search in the inventory starts at the bottom and stops as soon as the planters have gone by. A planter that isn't there is known after about 20 seconds instead of 105.
 - **Mark XXXII.IX (1.32.9):**
   - Quests page: "Do all quests" is a tick box instead of a button. Unticking it brings back the quests that were ticked before. When there is nothing to go back to, for example after the old button, it unticks every quest.
   - The box shows whether every quest is ticked: it goes off when you untick one yourself.

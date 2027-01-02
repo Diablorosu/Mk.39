@@ -1,9 +1,9 @@
 #!/bin/bash
-# run.sh [code|pages|start|play|snail|green|crab|quests|stack|trip]: tests the macro outside the game. Without a name: all ten at once, each with its own Wine and screen (about 3 minutes).
+# run.sh [code|pages|start|play|snail|green|crab|quests|stack|items|trip]: tests the macro outside the game. Without a name: all eleven at once, each with its own Wine and screen (about 3 minutes).
 # ACCEPT=1 run.sh code: keeps the present ways as the right ones.
 if [ $# != 1 ]; then
 	. "$(dirname "$0")/wine.sh"; base=$WORK; stopwine; n=0; bad=0
-	for t in ${@:-code pages start play snail green crab quests stack trip}; do
+	for t in ${@:-code pages start play snail green crab quests stack items trip}; do
 		n=$((n+1)); mkdir -p "$base/$t/home"; [ -d "$base/$t/wine" ] || { cp -al "$base/wine" "$base/$t/wine"; rm "$base/$t"/wine/*.reg; cp "$base"/wine/*.reg "$base/$t/wine/"; }
 		WORK=$base/$t SCREEN=:$((93+n)) RESULTS=$base/results "$0" $t > "$base/$t.txt" 2>&1 & jobs[n]=$!; names[n]=$t
 	done
@@ -50,6 +50,13 @@ stack() { # the Sticker Stack before a pretend game with its window
 	copy stack; cd "$WORK/stack" || exit 2; mkdir -p "$WORK/game"; cp submacros/AutoHotkey64.exe "$WORK/game/RobloxPlayerBeta.exe"
 	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/stackgame.ahk")" "$(winpath "$WORK/stack")" > "$RESULTS/stackgame.txt" 2>&1 &
 	sleep 4; inside Stack; [ -s "$RESULTS/stackgame.txt" ] && { say FAIL "stackgame"; head -5 "$RESULTS/stackgame.txt"; }; stopwine
+}
+items() { # the search for a planter before a pretend game with an inventory; an own planter that was lost track of
+	copy items; cd "$WORK/items" || exit 2; mkdir -p "$WORK/game"; cp submacros/AutoHotkey64.exe "$WORK/game/RobloxPlayerBeta.exe"
+	sed -i 's/^dm_OpenMenu(name := "", again := 0) {/dm_OpenMenu(name := "", again := 0) => 1\r\ndm_RealOpenMenu(name := "", again := 0) {/' lib/TopTabs.ahk
+	sed -i 's/dm_SeesE() ? dm_PlanterSign(name) : ""/TestKind/;s/dm_FetchPlanter(i, 1)/TestFetch(i, 1)/' modules/planters.ahk
+	W "$WINE" "$WORK/game/RobloxPlayerBeta.exe" /ErrorStdOut=UTF-8 "$(winpath "$TOOLS/test/itemgame.ahk")" "$(winpath "$WORK/items")" > "$RESULTS/itemgame.txt" 2>&1 &
+	sleep 4; inside Items; W import -window root "$RESULTS/items.png"; [ -s "$RESULTS/itemgame.txt" ] && { say FAIL "itemgame"; head -5 "$RESULTS/itemgame.txt"; }; stopwine
 }
 errors() { local f="$WORK/$1/settings/diagnostics/errors.txt"; [ -s "$f" ] && { say FAIL "errors while running ($1)"; head -5 "$f"; } || say PASS "no errors ($1)"; }
 start() { # the exe: in an empty folder, and over an older install

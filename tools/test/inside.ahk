@@ -793,3 +793,48 @@ TestStack() {
 	Try1("the game doesn't ask", "nnnn mute", "Sticker", 0, "", , "didn't ask")
 	Try1("the window doesn't open", "nnnn dead", "Sticker", 0, "", , "didn't open")
 }
+; the search for a planter in itemgame.ahk's inventory, and an own planter the macro had lost track of
+TestItems() {
+	global
+	MainGui.Hide(), dm_GamePlace(dm_Game()), dm_GameTop(dm_Game())
+	local low := "Basic Egg|Gold Egg|Diamond Egg|Star Egg|Gifted Gold Egg|Royal Jelly|Star Jelly|Rascal Bee Egg|Gifted Frosty Bee Egg|Festive Bee Jelly|Gummy Bee Jelly|Puppy Bee Jelly|Tabby Bee Jelly|Vicious Bee Jelly"
+		, high := "Ticket|Glitter|Glue|Oil|Enzymes|Treat|Star Treat|Strawberry|Pineapple|Blueberry|Neonberry|Moon Charm|Gingerbread Bear", bag := "|Pink Balloon|Red Balloon|White Balloon|Black Balloon|Soft Wax|Hard Wax|Caustic Wax|Swirled Wax|Slot Swapper|"
+	Try1(what, items, found, passed, most) {
+		FileAppend(items, "settings\test\items.txt", "UTF-8"), Sleep(500), WinActivate(dm_Game()), Sleep(200), began := A_TickCount
+		y := dm_InventorySearch("PesticidePlanter", "up", 4), rolled := 0
+		Sleep 100
+		try rolled := FileRead("settings\test\rolled.txt")
+		TestSay(!!y = found && ItemList.passed = passed && rolled <= most, "inventory: " what " (" (A_TickCount - began) // 1000 " s, " rolled " rows up)", "found " (!!y) ", passed " ItemList.passed)
+	}
+	Try1("a planter among others", high bag "Paper Planter|Plastic Planter|Candy Planter|Tacky Planter|Pesticide Planter|" low, 1, 0, 20)
+	Try1("the only planter", high bag "Pesticide Planter|" low, 1, 0, 20)
+	Try1("not there, stops after the planters", high bag "Paper Planter|Ticket Planter|Plastic Planter|Candy Planter|" low, 0, 1, 24)
+	Try1("not there, no planter at all", high bag low, 0, 1, 20)
+	Try1("nothing known above the planters: to the top", high "|Plastic Planter|" low, 0, 0, 200)
+	Try1("few items, all in sight at once", "Ticket|Soft Wax|Pesticide Planter|Basic Egg", 1, 0, 200)
+	TestSay(dm_PlanterRead(dm_Letters("Harvest the Pesticide`nPlanter")) = "PesticidePlanter" && dm_PlanterRead(dm_Letters("Harvest the Heat-Treated Planter")) = "HeatTreatedPlanter" && dm_PlanterRead(dm_Letters("Harvest The Planter Of Plenty")) = "PlanterOfPlenty"
+		&& dm_PlanterRead(dm_Letters("Harvest the Blue Clay Planter")) = "BlueClayPlanter" && dm_PlanterRead(dm_Letters("Spend 10 Tickets to Use the Ant Pass Dispenser")) = "", "planters: the sign's planter is known")
+	local i
+	Stands(what, sign, slot, wanted) {
+		TestKind := sign, TestFetched := "", said := dm_PlanterStands("PesticidePlanter", "Spider", slot)
+		TestSay(said = (wanted != "") && TestFetched = wanted, "planters: " what, "said " said ", fetched '" TestFetched "'")
+	}
+	Loop 3
+		dm_PlanterEmpty(A_Index)
+	Stands("no sign, nothing is fetched", "", 1, "")
+	Stands("a lost one is harvested where it stands", "PesticidePlanter", 2, "2 PesticidePlanter Spider Motivating 1 1")
+	Stands("one the macro knows of is left to its own trip", "PesticidePlanter", 1, "")
+	dm_PlanterEmpty(2)
+	Stands("another kind in the way is harvested too (own order)", "TackyPlanter", 0, "1 TackyPlanter Spider Motivating 1 1")
+	IniWrite "Spider:Motivating:1000", "settings\dm_config.ini", "Planters", "WherePesticidePlanter"
+	local times := 0
+	Loop 5
+		dm_PlanterEmpty(1), dm_PlanterEmpty(2), times += dm_PlanterBack("PesticidePlanter", 2)
+	TestSay(times = 3, "planters: goes back three times for one that couldn't be fetched", times)
+	dm_PlanterEmpty(2)
+}
+TestKind := "", TestFetched := ""
+TestFetch(i, there) {
+	global TestFetched := i " " PlanterName%i% " " PlanterField%i% " " PlanterNectar%i% " " there " " (PlanterHarvestTime%i% < nowUnix())
+	return 1
+}
