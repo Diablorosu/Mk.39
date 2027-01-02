@@ -180,10 +180,11 @@ dm_NectarPercent(nectar) {
 dm_Aside(name, set := 0) => !!(set ? dm_Until("Aside", name, set > 0 ? 3600 : 0) : dm_Until("Aside", name))
 dm_PlanterBack(name, i) {
 	global
-	local at := StrSplit(IniRead("settings\dm_config.ini", "Planters", "Where" name, ""), ":")
-	if (at.Length != 3)
+	local at := StrSplit(IniRead("settings\dm_config.ini", "Planters", "Where" name, ""), ":"), tries
+	if (at.Length < 3)
 		return 0
-	IniWrite "", "settings\dm_config.ini", "Planters", "Where" name
+	tries := (at.Length > 3) ? Integer(at[4]) : 0 ; up to three times, as a walk there can fail too
+	IniWrite tries < 2 ? at[1] ":" at[2] ":" at[3] ":" tries + 1 : "", "settings\dm_config.ini", "Planters", "Where" name
 	Loop 3
 		if (PlanterName%A_Index% = name || PlanterField%A_Index% = at[1])
 			return 0
@@ -396,9 +397,17 @@ dm_PlaceHere(name, field, slot, there) {
 	} else
 		dm_OpenMenu("itemmenu")
 	found := dm_TakeItem(name)
-	if (!found && slot) {
-		dm_setStatus("Searching", name " in the inventory, second look")
+	if !found {
 		dm_WalkWait "T120 L"
+		if dm_PlanterStands(name, field, slot)
+			return "full"
+	}
+	if (!found && slot && ItemList.passed) {
+		dm_Aside(name, 1)
+		if dm_PlanterBack(name, slot)
+			return "full"
+	} else if (!found && slot) {
+		dm_setStatus("Searching", name " in the inventory, second look")
 		Loop 5 {
 			dm_SendInput "{" ZoomOut "}"
 			Sleep 100
@@ -438,16 +447,61 @@ dm_PlaceHere(name, field, slot, there) {
 		slot ? dm_PlanterLimit(Max(0, MaxAllowedPlanters - 1), "3 Planters already placed!") : dm_setStatus("Error", "3 Planters already placed!")
 		Sleep 500
 	}
-	return result
+	return (result = "taken" && dm_PlanterStands("", field, slot)) ? "full" : result
 }
-dm_FetchPlanter(i) {
+; an own planter the macro no longer knows of stands where the character wants to place one: taken over and harvested, or kept until it is ripe
+dm_PlanterStands(name, field, slot) {
+	global
+	local kind := dm_SeesE() ? dm_PlanterSign(name) : "", i := slot, one, nectar := ""
+	if (kind = "")
+		return 0
+	Loop 3 {
+		if (PlanterName%A_Index% = kind || PlanterField%A_Index% = field)
+			return 0
+		if (!i && PlanterName%A_Index% = "None")
+			i := A_Index
+	}
+	if (!i || !(one := dm_PlanterRow(kind, field)))
+		return 0
+	nectar := FieldNectar().Get(field, "")
+	dm_setStatus("Found", kind " still stands in " field)
+	dm_PlanterFill(i, kind, field, nectar, nowUnix() - 1), dm_PlanterSet("PlanterHarvestFull", i, "Full")
+	IniWrite nowUnix() - Round(one.hours * 3600), "settings\dm_config.ini", "Planters", "PlanterPlaced" i
+	dm_OpenMenu(), dm_FetchPlanter(i, 1)
+	return 1
+}
+dm_PlanterSign(name) { ; "Harvest the Pesticide Planter"
+	local look, letters, kind, harvest := 0
+	if !dm_Ocr.Ready()
+		return ""
+	Loop 2 {
+		for look in [[3, 1], [2, 0], [2, 1], [3, 0]] {
+			if (kind := dm_PlanterRead(letters := dm_Letters(dm_SignText(, look*))))
+				return kind
+			harvest := harvest || letters ~= "harvest.*pian"
+		}
+		Sleep 300
+	}
+	return harvest ? name : ""
+}
+dm_PlanterRead(letters) {
+	local kind, hours
+	if (letters ~= "harvest")
+		for kind, hours in PlanterHours()
+			if InStr(letters, dm_Letters(RegExReplace(kind, "Planter$")))
+				return kind
+	return ""
+}
+dm_FetchPlanter(i, there := 0) {
 	global
 	local name := PlanterName%i%, field := PlanterField%i%, cycles := PlanterMode = 1, loot := cycles ? MGatherPlanterLoot : GatherPlanterLoot
 		, hold := cycles && MPuffModeA = 1 && MPuffMode%i% = 1 && !PlanterHarvestNow%i%, grown := cycles ? PlanterHarvestFull%i% == "Full" : HarvestFullGrown = 1
 	dm_setShiftLock(0)
-	dm_Reset(1, 0)
-	dm_setStatus("Traveling", name " (" field ")")
-	dm_gotoPlanter(field)
+	if !there {
+		dm_Reset(1, 0)
+		dm_setStatus("Traveling", name " (" field ")")
+		dm_gotoPlanter(field)
+	}
 	dm_setStatus(hold ? "Checking" : "Collecting", name " (" field ")")
 	if !dm_PlanterInReach(name, field) {
 		dm_setStatus("Checking", "Phantom Planter: " name)

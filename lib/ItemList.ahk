@@ -1,11 +1,14 @@
 ﻿class ItemList {
-	static window := 0, height := 0
+	static window := 0, height := 0, passed := 0
 	static Find(key, down, first, firstDown, ends, most) {
+		this.passed := 0, above := (!down && ends && key ~= "i)Planter") ? this.AbovePlanters() : 0
 		dm_OpenMenu("itemmenu")
 		if !this.Measure()
 			return 0
 		this.key := key, looks := 0, left := first
 		Loop 3 {
+			if (A_Index > 1)
+				above := 0
 			if (A_Index = 2)
 				dm_SendEvent("{Click " windowX + windowWidth // 2 " " windowY + windowHeight // 2 " 0}"), Sleep(200)
 			else if (A_Index = 3)
@@ -23,6 +26,13 @@
 					if ends
 						this.ToEnd(down)
 				} else {
+					if above { ; planters stand near the end: once what lies above them shows, they have all gone by
+						high := dm_Text.Best(this.view, bitmaps, above, 0, 0, 306, this.height, 420) != ""
+						if !before
+							high ? above := 0 : seen := 0
+						else if (high && ++seen = 2)
+							return (this.passed := 1, 0)
+					}
 					now := this.Names()
 					if before
 						this.Differ(before, now) ? (moved++, same := 0) : same++
@@ -37,6 +47,19 @@
 				return 0
 		}
 		return 0
+	}
+	static AbovePlanters() {
+		static list := 0
+		if !list {
+			list := [], items := InventoryItems()
+			for i, name in items
+				if (name ~= "Planter$") {
+					Loop 16
+						list.Push(dm_ItemKey(items[i - A_Index]))
+					break
+				}
+		}
+		return list
 	}
 	static Turn(down) {
 		dm_SendEvent "{Click " windowX + 30 " " windowY + this.top + 50 " 0}"
