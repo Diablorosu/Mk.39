@@ -1,5 +1,8 @@
 # Changes in Mk.39 Macro
 
+- **Mark XXXII.XV (1.32.15):**
+  - Camera: every turn is now made one key press at a time, as on walks since Mark XXXI.XXVII. Sent together, the game could lose some of them in a field full of effects, and the walk home from Blue Flower Field then ended in the Blue HQ.
+  - Gathering: each single step of the camera is checked, not only the whole turn.
 - **Mark XXXII.XIV (1.32.14):**
   - Gathering: when the game stands still for a few seconds while the camera turns, the macro waits for it instead of turning a second time.
 - **Mark XXXII.XIII (1.32.13):**

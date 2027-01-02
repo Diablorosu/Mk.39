@@ -96,21 +96,24 @@
 	; turns the camera and looks whether it did: a turn the game doesn't take leaves every later way, also the one home, in a wrong direction
 	static Turn(steps) {
 		static view := 0
-		if !steps
-			return
-		view := view || WalkView()
-		Loop 2 {
-			view.Take(), DllCall("RtlMoveMemory", "Ptr", view.first, "Ptr", view.now, "UPtr", view.now.Size)
-			dm_SendInput("{" (steps > 0 ? RotRight : RotLeft) " " Abs(steps) "}"), most := looks := 0, began := A_TickCount
-			while (looks < 3 && A_TickCount - began < 4000) { ; the game can stand still for seconds: it takes the keys when it goes on
-				Sleep 200
-				view.Take(), most := Max(most, view.Compare(view.first)), looks += most > 2
-				if (most >= 35)
-					return
+		view := view || WalkView(), key := steps > 0 ? RotRight : RotLeft
+		Loop Abs(steps) {
+			step := A_Index
+			Loop 2 {
+				view.Take(), DllCall("RtlMoveMemory", "Ptr", view.first, "Ptr", view.now, "UPtr", view.now.Size)
+				dm_SendInput("{" key " down}")
+				Sleep 50
+				dm_SendInput("{" key " up}"), most := looks := 0, began := A_TickCount
+				while (looks < 3 && A_TickCount - began < 4000) { ; the game can stand still for seconds: it takes the keys when it goes on
+					Sleep looks ? 150 : 60
+					view.Take(), most := Max(most, view.Compare(view.first)), looks += most > 2
+					if (most >= 35)
+						continue 3
+				}
+				dm_AppendFile("settings\walk_log.txt", FormatTime(, "HH:mm:ss") " turn " step " of " steps (dm_GameInFront() ? "" : ", the game isn't in front") ": the picture changed " most "%`n")
+				if !looks
+					return dm_SendInput("{" key " " Abs(steps) - step "}")
 			}
-			dm_AppendFile("settings\walk_log.txt", FormatTime(, "HH:mm:ss") " turn by " steps (dm_GameInFront() ? "" : ", the game isn't in front") ": the picture changed " most "%`n")
-			if !looks
-				return
 		}
 	}
 	static Posts(view) {
