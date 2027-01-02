@@ -1,5 +1,28 @@
-﻿Send(keys) => (dm_KeysAllowed(keys) && ((A_SendMode = "Event") ? SendEvent(keys) : SendInput(keys)))
-dm_SendInput(keys) => (dm_KeysAllowed(keys) && SendInput(keys))
+﻿Send(keys) => (dm_KeysAllowed(keys) && !dm_Turns(keys) && ((A_SendMode = "Event") ? SendEvent(keys) : SendInput(keys)))
+dm_SendInput(keys) => (dm_KeysAllowed(keys) && !dm_Turns(keys) && SendInput(keys))
+; camera keys go one at a time: of several at once the game can lose some in a field full of effects, and every later way goes wrong
+dm_Turns(keys)
+{
+	static camera := "^(.*?)\{(sc033|sc034|sc149|sc151) (\d+)\}"
+	if !RegExMatch(keys, camera)
+		return 0
+	while RegExMatch(keys, camera, &m)
+	{
+		if (m[1] != "")
+			SendInput m[1]
+		Loop Integer(m[3])
+		{
+			SendInput "{" m[2] " down}"
+			Sleep 40
+			SendInput "{" m[2] " up}"
+			Sleep 40
+		}
+		keys := SubStr(keys, m.Len + 1)
+	}
+	if (keys != "")
+		SendInput keys
+	return 1
+}
 dm_SendEvent(keys) => (dm_KeysAllowed(keys) && SendEvent(keys))
 Click(options*)
 {
